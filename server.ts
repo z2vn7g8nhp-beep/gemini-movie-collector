@@ -10,6 +10,11 @@ import {
   searchCoverCandidates,
   searchOnlineMedia,
 } from './src/services/mediaSearchEngine.ts';
+import { fetchOfficialSeriesSeasons } from './src/services/seriesSeasons.ts';
+import {
+  buildSeasonCacheKey,
+  type OfficialSeriesSeasonsResult,
+} from './src/utils/seasonMetadata.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -465,6 +470,72 @@ async function createServer() {
       sourceUrl,
       mode: 'server',
     });
+    res.json(payload);
+  });
+
+  // 3.7. Official Series Seasons & Episode Counts Lookup (Cinemeta / TVMaze / Bangumi)
+  const seriesSeasonsCache = new Map<
+    string,
+    { data: OfficialSeriesSeasonsResult; expiresAt: number }
+  >();
+
+  app.get('/api/series-seasons', async (req: Request, res: Response) => {
+    const title = String(req.query.title || '').trim();
+    const originalTitle = String(req.query.originalTitle || '').trim() || undefined;
+    const year = String(req.query.year || '').trim() || undefined;
+    const subtitle = String(req.query.subtitle || '').trim() || undefined;
+    const sourceUrl = String(req.query.sourceUrl || '').trim() || undefined;
+    const imdbId = String(req.query.imdbId || '').trim() || undefined;
+    const rawTags = String(req.query.tags || '').trim();
+    const tags = rawTags
+      ? rawTags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : undefined;
+
+    if (!title && !originalTitle && !imdbId && !sourceUrl) {
+      res.status(400).json({
+        error: '缺少查询参数',
+        seasons: [],
+        mediaKind: 'unknown',
+        fetchedAt: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const params = {
+      title,
+      originalTitle,
+      year,
+      subtitle,
+      tags,
+      sourceUrl,
+      imdbId,
+    };
+    const cacheKey = buildSeasonCacheKey(params);
+    const cached = seriesSeasonsCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.json(cached.data);
+      return;
+    }
+
+    const payload = await fetchOfficialSeriesSeasons({
+      ...params,
+      mode: 'server',
+    });
+
+    if (seriesSeasonsCache.size > 200) {
+      const oldestKey = seriesSeasonsCache.keys().next().value;
+      if (oldestKey !== undefined) seriesSeasonsCache.delete(oldestKey);
+    }
+    const ttlMs =
+      payload.seasons.length > 0 ? 12 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    seriesSeasonsCache.set(cacheKey, {
+      data: payload,
+      expiresAt: Date.now() + ttlMs,
+    });
+
     res.json(payload);
   });
 

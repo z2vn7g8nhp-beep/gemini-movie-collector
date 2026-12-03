@@ -79,6 +79,13 @@ import {
   loadPersistedRuntimeMode,
   savePersistedRuntimeMode,
 } from '../utils/relationsCache';
+import {
+  readCachedSeasonMetadata,
+  writeCachedSeasonMetadata,
+  type OfficialSeriesSeasonsResult,
+  type SeasonLookupParams,
+} from '../utils/seasonMetadata';
+import { fetchOfficialSeriesSeasons } from './seriesSeasons';
 
 export interface OnlineSearchResponse {
   results: OnlineSearchResult[];
@@ -2493,3 +2500,65 @@ export async function fetchCharacterDossier(
 
   return { profile, sources: uniqueSources };
 }
+
+/**
+ * Fetches official per-season episode counts for a TV series / anime.
+ * Checks localStorage cache first for instant display, then queries `/api/series-seasons`
+ * in server mode or Cinemeta/TVMaze/Bangumi directly in static browser mode.
+ */
+export async function fetchSeriesSeasons(
+  params: SeasonLookupParams,
+  signal?: AbortSignal
+): Promise<OfficialSeriesSeasonsResult> {
+  const cached = readCachedSeasonMetadata(params);
+  if (cached) {
+    return cached;
+  }
+
+  const mode = await detectRuntimeMode();
+  if (mode === 'server') {
+    const qs = new URLSearchParams();
+    if (params.title) qs.set('title', params.title);
+    if (params.originalTitle) qs.set('originalTitle', params.originalTitle);
+    if (params.year) qs.set('year', params.year);
+    if (params.subtitle) qs.set('subtitle', params.subtitle);
+    if (params.sourceUrl) qs.set('sourceUrl', params.sourceUrl);
+    if (params.imdbId) qs.set('imdbId', params.imdbId);
+    if (params.tags && params.tags.length > 0) {
+      qs.set('tags', params.tags.slice(0, 6).join(','));
+    }
+
+    try {
+      const res = await fetch(`/api/series-seasons?${qs.toString()}`, {
+        signal,
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as OfficialSeriesSeasonsResult;
+        if (data && Array.isArray(data.seasons)) {
+          writeCachedSeasonMetadata(params, data);
+          return data;
+        }
+      }
+    } catch {
+      if (signal?.aborted) {
+        return {
+          seasons: [],
+          mediaKind: 'unknown',
+          fetchedAt: new Date().toISOString(),
+        };
+      }
+    }
+  }
+
+  const browserResult = await fetchOfficialSeriesSeasons({
+    ...params,
+    mode: 'browser',
+    signal,
+  });
+  if (!signal?.aborted) {
+    writeCachedSeasonMetadata(params, browserResult);
+  }
+  return browserResult;
+}
+

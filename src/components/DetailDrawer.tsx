@@ -45,9 +45,14 @@ import {
   type OnlineRelationsResponse,
   fetchCharacterDossier,
   fetchOnlineRelations,
+  fetchSeriesSeasons,
   getRuntimeModeSync,
   searchOnline,
 } from '../services/archiveApi';
+import {
+  readCachedSeasonMetadata,
+  type OfficialSeriesSeasonsResult,
+} from '../utils/seasonMetadata';
 import {
   CATEGORY_LABELS,
   findExistingItemByTitle,
@@ -398,6 +403,68 @@ function DetailDrawerShell({
     }).catch(() => {});
     return () => { active = false; };
   }, [savedItem.id, imdbId, needsProfile, bodyHydrated, phase]);
+
+  // Official per-season episode counts (cached synchronously for instant display, fetched in background)
+  const seasonLookupParams = useMemo(
+    () => ({
+      title: savedItem.title,
+      originalTitle: savedItem.originalTitle,
+      year: savedItem.year,
+      subtitle: savedItem.subtitle,
+      tags: savedItem.tags,
+      sourceUrl: savedItem.sourceUrl,
+      imdbId: extractImdbIdFromUrl(savedItem.sourceUrl) ?? undefined,
+    }),
+    [
+      savedItem.title,
+      savedItem.originalTitle,
+      savedItem.year,
+      savedItem.subtitle,
+      savedItem.tags,
+      savedItem.sourceUrl,
+    ]
+  );
+
+  const [seasonMeta, setSeasonMeta] = useState<OfficialSeriesSeasonsResult | null>(
+    () =>
+      savedItem.category === 'film'
+        ? readCachedSeasonMetadata(seasonLookupParams)
+        : null
+  );
+  const [seasonsLoading, setSeasonsLoading] = useState(false);
+
+  useEffect(() => {
+    if (savedItem.category !== 'film') {
+      setSeasonMeta(null);
+      setSeasonsLoading(false);
+      return;
+    }
+
+    const cached = readCachedSeasonMetadata(seasonLookupParams);
+    if (cached) {
+      setSeasonMeta(cached);
+      setSeasonsLoading(false);
+      return;
+    }
+
+    setSeasonMeta(null);
+    const controller = new AbortController();
+    setSeasonsLoading(true);
+    fetchSeriesSeasons(seasonLookupParams, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setSeasonMeta(res);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setSeasonsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [savedItem.id, savedItem.category, seasonLookupParams]);
 
   const item = useMemo(() => {
     if (!imdbId || !needsProfile || resolvedFilm?.externalId !== 'imdb-' + imdbId) return savedItem;
@@ -1087,11 +1154,9 @@ function DetailDrawerShell({
   const handleChangeProgress = async (next: ArchiveItem['progress']) => {
     await onUpdateItem(item.id, { progress: next });
     if (!next) {
-      setSavedFeedback('已清除进度');
-    } else if (next.unit === 'percent') {
-      setSavedFeedback(`观影与阅读进度已更新至 ${next.current}%`);
+      setSavedFeedback('已清除追剧标记');
     } else {
-      setSavedFeedback(`进度已更新 · ${formatProgressCompact(next)}`);
+      setSavedFeedback(`已标记 ${formatProgressCompact(next)}`);
     }
   };
 
@@ -1398,6 +1463,8 @@ function DetailDrawerShell({
     item.category === 'film' ? (
       <WatchProgressSection
         progress={item.progress}
+        officialSeasons={seasonMeta?.seasons}
+        seasonsSource={seasonMeta?.source}
         onChangeProgress={handleChangeProgress}
       />
     ) : null;
@@ -1449,7 +1516,13 @@ function DetailDrawerShell({
         </div>
 
         {/* Sticky Sheet Header */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 py-1.5 min-[420px]:px-5 md:py-2.5 dark:border-[#2E2924] dark:bg-[#141210]/95">
+        <div
+          className={`flex shrink-0 items-center justify-between gap-2 bg-[#F7F5F0]/95 px-4 py-1.5 min-[420px]:px-5 md:border-b md:border-[#E4DFD5] md:py-2.5 dark:bg-[#141210]/95 dark:md:border-[#2E2924] ${
+            item.category === 'film' || Boolean(item.progress)
+              ? 'border-b border-[#EAE4D9]/55 dark:border-[#25211C]'
+              : 'border-b border-[#E4DFD5] dark:border-[#2E2924]'
+          }`}
+        >
           <div className="min-w-0 flex-1 overflow-hidden">
             <div
               key={item.id}
@@ -1574,6 +1647,9 @@ function DetailDrawerShell({
             itemId={item.id}
             itemTitle={item.title}
             progress={item.progress}
+            officialSeasons={seasonMeta?.seasons}
+            seasonsLoading={seasonsLoading}
+            seasonsSource={seasonMeta?.source}
             onChangeProgress={handleChangeProgress}
           />
         )}
@@ -1582,7 +1658,7 @@ function DetailDrawerShell({
         <nav
           aria-label="档案快捷定位"
           data-testid="dossier-section-nav"
-          className="no-scrollbar relative flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#EAE4D9] bg-[#FAF8F3] px-4 min-[420px]:px-5 dark:border-[#2E2924] dark:bg-[#191613]"
+          className="no-scrollbar relative flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 min-[420px]:px-5 md:bg-[#FAF8F3] dark:border-[#2E2924] dark:bg-[#141210]/95 dark:md:bg-[#191613]"
         >
           {buildDossierSectionTabs({
             relatedCount: relatedItems.length,

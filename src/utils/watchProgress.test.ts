@@ -6,10 +6,12 @@ import {
   computeProgressPercent,
   formatProgressCompact,
   formatProgressVerbose,
-  resolveProgressSliderSpec,
-  applyProgressSliderValue,
-  formatProgressSliderReadout,
-  formatProgressAriaValueText,
+  resolveEpisodeSliderSpec,
+  applyEpisodeSliderValue,
+  stepSeasonProgress,
+  selectSeasonProgress,
+  formatEpisodeCounter,
+  formatEpisodeAriaValueText,
 } from './watchProgress';
 
 describe('watchProgress utilities', () => {
@@ -28,38 +30,17 @@ describe('watchProgress utilities', () => {
     });
   });
 
-  it('drops season when unit is part or chapter and clamps percent to 0..100', () => {
-    const partNormalized = normalizeWatchProgress({
+  it('drops season when unit is part', () => {
+    const normalized = normalizeWatchProgress({
       season: 3,
       current: 2,
       total: 4,
       unit: 'part',
     });
-    assert.equal(partNormalized.season, undefined);
-    assert.equal(partNormalized.unit, 'part');
-    assert.equal(partNormalized.current, 2);
-    assert.equal(partNormalized.total, 4);
-
-    const chapterNormalized = normalizeWatchProgress({
-      season: 2,
-      current: 14,
-      total: 30,
-      unit: 'chapter',
-    });
-    assert.equal(chapterNormalized.season, undefined);
-    assert.equal(chapterNormalized.unit, 'chapter');
-    assert.equal(chapterNormalized.current, 14);
-    assert.equal(chapterNormalized.total, 30);
-
-    const percentNormalized = normalizeWatchProgress({
-      current: 145,
-      unit: 'percent',
-    });
-    assert.deepEqual(percentNormalized, {
-      current: 100,
-      total: 100,
-      unit: 'percent',
-    });
+    assert.equal(normalized.season, undefined);
+    assert.equal(normalized.unit, 'part');
+    assert.equal(normalized.current, 2);
+    assert.equal(normalized.total, 4);
   });
 
   it('increments progress and detects completion boundary', () => {
@@ -82,25 +63,14 @@ describe('watchProgress utilities', () => {
     assert.equal(stepDown.changed, true);
     assert.equal(stepDown.justCompleted, false);
     assert.equal(stepDown.next.current, 6);
-
-    const pctStep = incrementWatchProgress(
-      { current: 85, total: 100, unit: 'percent' },
-      1
-    );
-    assert.equal(pctStep.next.current, 95);
-    assert.equal(pctStep.changed, true);
   });
 
-  it('computes percentage safely and formats compact/verbose strings for all units', () => {
+  it('computes percentage safely and formats compact/verbose strings', () => {
     assert.equal(
       computeProgressPercent({ current: 3, total: 12, unit: 'episode' }),
       25
     );
     assert.equal(computeProgressPercent({ current: 5, unit: 'episode' }), null);
-    assert.equal(
-      computeProgressPercent({ current: 64, total: 100, unit: 'percent' }),
-      64
-    );
     assert.equal(
       formatProgressCompact({ season: 2, current: 5, total: 10, unit: 'episode' }),
       'S2 · E5/10'
@@ -110,111 +80,128 @@ describe('watchProgress utilities', () => {
       '第 3/4 部'
     );
     assert.equal(
-      formatProgressCompact({ current: 9, total: 24, unit: 'chapter' }),
-      '第 9/24 章'
-    );
-    assert.equal(
-      formatProgressCompact({ current: 48, total: 100, unit: 'percent' }),
-      '进度 48%'
-    );
-    assert.equal(
       formatProgressVerbose({ season: 1, current: 8, total: 8, unit: 'episode' }),
       '第 1 季 · 已追完 8 集'
     );
-    assert.equal(
-      formatProgressVerbose({ current: 12, total: 12, unit: 'chapter' }),
-      '已读完 12 章'
-    );
-    assert.equal(
-      formatProgressVerbose({ current: 42, total: 100, unit: 'percent' }),
-      '已观影 / 阅读 42%'
-    );
   });
 
-  it('resolves slider specs for uninitialized, bounded, and open-ended progress', () => {
-    const emptySpec = resolveProgressSliderSpec(undefined);
-    assert.equal(emptySpec.min, 0);
-    assert.equal(emptySpec.max, 100);
+  it('resolves season-episode slider specs with ticks for standard seasons', () => {
+    const emptySpec = resolveEpisodeSliderSpec(undefined);
+    assert.equal(emptySpec.unit, 'episode');
+    assert.equal(emptySpec.season, 1);
+    assert.equal(emptySpec.max, 12);
     assert.equal(emptySpec.value, 0);
-    assert.equal(emptySpec.unit, 'percent');
+    assert.equal(emptySpec.tickCount, 12);
     assert.equal(emptySpec.isInitialized, false);
-    assert.equal(emptySpec.isCompleted, false);
 
-    const draftEmptySpec = resolveProgressSliderSpec(undefined, 68);
-    assert.equal(draftEmptySpec.value, 68);
-    assert.equal(draftEmptySpec.percent, 68);
-
-    const boundedSpec = resolveProgressSliderSpec(
-      { season: 1, current: 6, total: 12, unit: 'episode' },
-      9
+    const activeSpec = resolveEpisodeSliderSpec(
+      { season: 2, current: 6, total: 24, unit: 'episode' },
+      { draftCurrent: 12 }
     );
-    assert.equal(boundedSpec.max, 12);
-    assert.equal(boundedSpec.value, 9);
-    assert.equal(boundedSpec.percent, 75);
-    assert.equal(boundedSpec.isCompleted, false);
+    assert.equal(activeSpec.season, 2);
+    assert.equal(activeSpec.value, 12);
+    assert.equal(activeSpec.percent, 50);
+    assert.equal(activeSpec.tickCount, 24);
 
-    const openEndedSpec = resolveProgressSliderSpec({
-      current: 20,
-      unit: 'chapter',
+    const longSpec = resolveEpisodeSliderSpec({
+      season: 1,
+      current: 15,
+      total: 40,
+      unit: 'episode',
     });
-    assert.equal(openEndedSpec.hasExplicitTotal, false);
-    assert.equal(openEndedSpec.max, 36);
-    assert.equal(openEndedSpec.value, 20);
-    assert.equal(openEndedSpec.isCompleted, false);
+    assert.equal(longSpec.tickCount, 0);
   });
 
-  it('applies slider drag commits cleanly and formats mobile slider readouts', () => {
-    const initCommit = applyProgressSliderValue(
-      undefined,
-      65,
-      '2026-12-02T10:00:00.000Z'
-    );
-    assert.equal(initCommit.changed, true);
-    assert.equal(initCommit.justCompleted, false);
-    assert.deepEqual(initCommit.next, {
-      current: 65,
-      total: 100,
-      unit: 'percent',
+  it('applies episode drags and steps seasons cleanly', () => {
+    const firstDrag = applyEpisodeSliderValue(undefined, 5, {
+      season: 1,
+      total: 12,
+      nowIso: '2026-12-02T10:00:00.000Z',
+    });
+    assert.equal(firstDrag.changed, true);
+    assert.equal(firstDrag.justCompleted, false);
+    assert.deepEqual(firstDrag.next, {
+      unit: 'episode',
+      season: 1,
+      current: 5,
+      total: 12,
       updatedAt: '2026-12-02T10:00:00.000Z',
     });
 
-    const epComplete = applyProgressSliderValue(
-      { season: 1, current: 5, total: 12, unit: 'episode' },
+    const completed = applyEpisodeSliderValue(firstDrag.next, 12, {
+      nowIso: '2026-12-02T10:05:00.000Z',
+    });
+    assert.equal(completed.changed, true);
+    assert.equal(completed.justCompleted, true);
+    assert.equal(completed.next.current, 12);
+
+    // Advancing season after completing S1 resets episode to 0 for S2
+    const nextSeason = stepSeasonProgress(
+      completed.next,
+      1,
+      1,
       12,
-      '2026-12-02T11:00:00.000Z'
+      '2026-12-02T10:10:00.000Z'
     );
-    assert.equal(epComplete.changed, true);
-    assert.equal(epComplete.justCompleted, true);
-    assert.equal(epComplete.next.current, 12);
-    assert.equal(epComplete.next.season, 1);
+    assert.equal(nextSeason.season, 2);
+    assert.equal(nextSeason.current, 0);
+    assert.equal(nextSeason.total, 12);
 
-    const noOp = applyProgressSliderValue(epComplete.next, 12);
-    assert.equal(noOp.changed, false);
-    assert.equal(noOp.justCompleted, false);
+    // Stepping season while mid-season keeps current episode
+    const midStep = stepSeasonProgress(firstDrag.next, 1);
+    assert.equal(midStep.season, 2);
+    assert.equal(midStep.current, 5);
 
-    assert.equal(formatProgressSliderReadout(undefined, 0), '0%');
-    assert.equal(formatProgressSliderReadout(undefined, 70), '70%');
+    assert.equal(formatEpisodeCounter(4, 12, 'episode'), 'E4/12');
+    assert.equal(formatEpisodeCounter(2, 3, 'part'), '2/3部');
     assert.equal(
-      formatProgressSliderReadout(
-        { season: 2, current: 4, total: 10, unit: 'episode' },
-        7
-      ),
-      'S2 7/10集'
+      formatEpisodeAriaValueText(2, 4, 12, 'episode'),
+      '第 2 季 第 4 / 12 集'
     );
-    assert.equal(
-      formatProgressSliderReadout(
-        { current: 8, total: 20, unit: 'chapter' },
-        15
-      ),
-      '15/20章'
+  });
+
+  it('auto-populates official per-season episode counts on scrub and season switch', () => {
+    const breakingBadSeasons = [
+      { season: 1, episodeCount: 7 },
+      { season: 2, episodeCount: 13 },
+      { season: 5, episodeCount: 16 },
+    ];
+
+    const initialSpec = resolveEpisodeSliderSpec(undefined, {
+      officialSeasons: breakingBadSeasons,
+    });
+    assert.equal(initialSpec.season, 1);
+    assert.equal(initialSpec.max, 7);
+    assert.equal(initialSpec.tickCount, 7);
+
+    const scrubbed = applyEpisodeSliderValue(undefined, 7, {
+      officialSeasons: breakingBadSeasons,
+      nowIso: '2026-12-02T12:00:00.000Z',
+    });
+    assert.equal(scrubbed.next.total, 7);
+    assert.equal(scrubbed.justCompleted, true);
+
+    const stepped = stepSeasonProgress(
+      scrubbed.next,
+      1,
+      1,
+      12,
+      '2026-12-02T12:01:00.000Z',
+      breakingBadSeasons
     );
-    assert.equal(
-      formatProgressAriaValueText(
-        { current: 8, total: 20, unit: 'chapter' },
-        10,
-        20
-      ),
-      '已读至第 10 / 20 章（50%）'
+    assert.equal(stepped.season, 2);
+    assert.equal(stepped.total, 13);
+    assert.equal(stepped.current, 0);
+
+    const jumped = selectSeasonProgress(
+      stepped,
+      5,
+      breakingBadSeasons,
+      12,
+      '2026-12-02T12:02:00.000Z'
     );
+    assert.equal(jumped.season, 5);
+    assert.equal(jumped.total, 16);
+    assert.equal(jumped.current, 0);
   });
 });
