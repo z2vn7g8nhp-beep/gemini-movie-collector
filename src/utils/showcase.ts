@@ -5,7 +5,7 @@ import type {
   ShowcasePrimaryMode,
   ShowcaseSecondaryMode,
 } from '../types/archive';
-import { computeItemCompleteness, pickDailySpotlightItem } from './collector';
+import { pickDailySpotlightItem } from './collector';
 
 export const VALID_PRIMARY_MODES: ReadonlySet<ShowcasePrimaryMode> = new Set([
   'daily',
@@ -167,6 +167,8 @@ export function isShowcaseCustomized(config?: ShowcaseConfig | null): boolean {
   );
 }
 
+export type SpotlightQuoteSource = 'custom' | 'quote' | 'notes' | 'whisper';
+
 export interface ResolvedPrimaryShowcase {
   mode: ShowcasePrimaryMode;
   badgeText: string;
@@ -174,12 +176,93 @@ export interface ResolvedPrimaryShowcase {
   title: string;
   subtitle?: string;
   quote: string;
+  quoteSource?: SpotlightQuoteSource;
   coverUrl?: string;
   category: ArchiveCategory;
   canShuffle: boolean;
   poolCount: number;
   isCustomOnly: boolean;
   fallbackHint?: string;
+}
+
+const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+export interface SpotlightDateStamp {
+  monthDay: string;
+  weekdayLabel: string;
+}
+
+/**
+ * Formats a YYYY-MM-DD local date key into a quiet archival date stamp (e.g. "12.02" / "周三").
+ */
+export function formatSpotlightDateStamp(todayKey: string): SpotlightDateStamp {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(todayKey.trim());
+  if (!match) {
+    return { monthDay: '', weekdayLabel: '' };
+  }
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10);
+  const day = Number.parseInt(match[3], 10);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return { monthDay: '', weekdayLabel: '' };
+  }
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return { monthDay: '', weekdayLabel: '' };
+  }
+  return {
+    monthDay: `${match[2]}.${match[3]}`,
+    weekdayLabel: WEEKDAY_LABELS[date.getDay()] ?? '',
+  };
+}
+
+const FAVORITE_WHISPERS = [
+  '挚爱私藏，推开藏馆便与心动重逢。',
+  '念念不忘的心头挚爱，值得每日再看一眼。',
+  '岁月流转，心爱之作始终停留在展厅最亮的一隅。',
+];
+
+const CATEGORY_WHISPERS: Record<ArchiveCategory, string[]> = {
+  film: [
+    '藏馆灯暖，今日翻开这一页银幕记忆。',
+    '一帧光影，一格旧梦，愿今日也有好心情。',
+    '熄灯开场，在私藏展厅与好戏温柔重逢。',
+  ],
+  person: [
+    '在万千胶片里，重逢这位令人心动的银幕同行者。',
+    '光影流年，收藏每一段值得细细回味的银幕风采。',
+    '推开今日展厅，与钟爱的影人打个照面。',
+  ],
+  character: [
+    '银幕上的灵魂微光，仍在私藏展厅静静呼吸。',
+    '那些令人心动的瞬间，已被时间温柔封存。',
+    '跨越银幕的偏爱，每次打开都能收获好心情。',
+  ],
+};
+
+/**
+ * Generates a warm, deterministic curatorial whisper when an item has no quote or personal note yet,
+ * keeping the daily showcase emotionally resonant instead of showing mechanical task prompts.
+ */
+export function buildSpotlightWhisper(
+  item: ArchiveItem,
+  todayKey: string
+): string {
+  const pool =
+    item.status === 'favorite'
+      ? FAVORITE_WHISPERS
+      : CATEGORY_WHISPERS[item.category] ?? CATEGORY_WHISPERS.film;
+
+  const seed = `${todayKey}::${item.id}`;
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return pool[hash % pool.length] ?? pool[0];
 }
 
 export function getFavoriteShowcasePool(items: ArchiveItem[]): ArchiveItem[] {
@@ -212,11 +295,21 @@ export function resolvePrimaryShowcase(
       : null;
     const title = config.customTitle || linkedItem?.title || '我的私人光影展厅';
     const subtitle = config.customSubtitle || linkedItem?.originalTitle;
+    const hasCustomQuote = Boolean(config.customQuote);
+    const hasLinkedQuote = Boolean(linkedItem?.quote?.trim());
+    const hasLinkedNotes = Boolean(linkedItem?.notes?.trim());
     const quote =
       config.customQuote ||
-      linkedItem?.quote ||
-      linkedItem?.notes ||
+      (hasLinkedQuote ? `“${linkedItem!.quote!.trim()}”` : '') ||
+      linkedItem?.notes?.trim() ||
       '在这里定制你的当期主题展签、观影寄语或精选海报封面。';
+    const quoteSource: SpotlightQuoteSource = hasCustomQuote
+      ? 'custom'
+      : hasLinkedQuote
+        ? 'quote'
+        : hasLinkedNotes
+          ? 'notes'
+          : 'whisper';
     const coverUrl = config.customCoverUrl || linkedItem?.coverUrl;
 
     return {
@@ -226,6 +319,7 @@ export function resolvePrimaryShowcase(
       title,
       subtitle,
       quote,
+      quoteSource,
       coverUrl,
       category: linkedItem?.category ?? 'film',
       canShuffle: false,
@@ -287,15 +381,29 @@ export function resolvePrimaryShowcase(
 
   if (!chosen) return null;
 
-  const comp = computeItemCompleteness(chosen);
   const defaultBadge =
     config.primaryMode === 'watching' && chosen.status === 'watchlist'
       ? '待看片单'
       : PRIMARY_MODE_META[config.primaryMode].defaultBadge;
 
-  const defaultQuote = chosen.quote
-    ? `“${chosen.quote}”`
-    : chosen.notes || comp.nextHint;
+  const trimmedQuote = chosen.quote?.trim() || '';
+  const trimmedNotes = chosen.notes?.trim() || '';
+
+  let quote: string;
+  let quoteSource: SpotlightQuoteSource;
+  if (config.customQuote) {
+    quote = config.customQuote;
+    quoteSource = 'custom';
+  } else if (trimmedQuote) {
+    quote = `“${trimmedQuote}”`;
+    quoteSource = 'quote';
+  } else if (trimmedNotes) {
+    quote = trimmedNotes;
+    quoteSource = 'notes';
+  } else {
+    quote = buildSpotlightWhisper(chosen, todayKey);
+    quoteSource = 'whisper';
+  }
 
   return {
     mode: config.primaryMode,
@@ -303,7 +411,8 @@ export function resolvePrimaryShowcase(
     item: chosen,
     title: chosen.title,
     subtitle: chosen.originalTitle,
-    quote: config.customQuote || defaultQuote,
+    quote,
+    quoteSource,
     coverUrl: chosen.coverUrl,
     category: chosen.category,
     canShuffle,

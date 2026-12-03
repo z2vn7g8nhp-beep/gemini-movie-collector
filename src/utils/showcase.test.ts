@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEED_COLLECTION } from '../data/seedCollection';
 import {
+  buildSpotlightWhisper,
   computeWarmGlowAnchor,
   DEFAULT_SHOWCASE_CONFIG,
   DEFAULT_WARM_GLOW_ANCHOR,
+  formatSpotlightDateStamp,
   getSecondaryFavorites,
   getSecondaryQuotes,
   getSecondaryRecent,
@@ -174,3 +176,50 @@ test('computeWarmGlowAnchor normalizes and clamps pointer positions safely', () 
     DEFAULT_WARM_GLOW_ANCHOR
   );
 });
+
+test('formatSpotlightDateStamp formats valid YYYY-MM-DD keys and rejects invalid dates', () => {
+  assert.deepEqual(formatSpotlightDateStamp('2026-12-02'), {
+    monthDay: '12.02',
+    weekdayLabel: '周三',
+  });
+  assert.deepEqual(formatSpotlightDateStamp('2026-01-01'), {
+    monthDay: '01.01',
+    weekdayLabel: '周四',
+  });
+  assert.deepEqual(formatSpotlightDateStamp('invalid'), {
+    monthDay: '',
+    weekdayLabel: '',
+  });
+  assert.deepEqual(formatSpotlightDateStamp('2026-02-31'), {
+    monthDay: '',
+    weekdayLabel: '',
+  });
+});
+
+test('resolvePrimaryShowcase uses a warm poetic whisper instead of mechanical hint when quote and notes are empty', () => {
+  const bareItem = {
+    ...SEED_COLLECTION[0],
+    id: 'bare-1',
+    title: '行尸走肉',
+    status: 'watched' as const,
+    rating: 0,
+    quote: '',
+    notes: '',
+  };
+
+  const resolved = resolvePrimaryShowcase(
+    [bareItem],
+    { primaryMode: 'daily', secondaryMode: 'albums' },
+    '2026-12-02'
+  );
+  assert.ok(resolved);
+  assert.equal(resolved.quoteSource, 'whisper');
+  assert.equal(resolved.quote, buildSpotlightWhisper(bareItem, '2026-12-02'));
+  assert.equal(resolved.quote.includes('补齐'), false);
+
+  const favBareItem = { ...bareItem, id: 'fav-bare', status: 'favorite' as const };
+  const favWhisper = buildSpotlightWhisper(favBareItem, '2026-12-02');
+  assert.ok(favWhisper.length > 6);
+  assert.equal(favWhisper.includes('补齐'), false);
+});
+

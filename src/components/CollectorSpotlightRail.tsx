@@ -35,6 +35,7 @@ import {
 } from '../utils/collector';
 import {
   computeWarmGlowAnchor,
+  formatSpotlightDateStamp,
   getSecondaryFavorites,
   getSecondaryQuotes,
   getSecondaryRecent,
@@ -138,6 +139,11 @@ export function CollectorSpotlightRail({
   );
   const unlockedStampCount = stamps.filter((s) => s.unlocked).length;
 
+  const dateStamp = useMemo(
+    () => formatSpotlightDateStamp(todayKey),
+    [todayKey]
+  );
+
   const primaryShowcase = useMemo(
     () =>
       resolvePrimaryShowcase(items, showcaseConfig, todayKey, shuffleOffset),
@@ -193,6 +199,9 @@ export function CollectorSpotlightRail({
   const spotlightComp = spotlightItem
     ? computeItemCompleteness(spotlightItem)
     : null;
+  const isBelovedSpotlight = Boolean(
+    spotlightItem?.status === 'favorite' || primaryShowcase?.mode === 'pinned'
+  );
   const showSecondary =
     showcaseConfig.secondaryMode !== 'hidden' && items.length > 0;
   const activeQuoteEntry =
@@ -234,8 +243,28 @@ export function CollectorSpotlightRail({
         data-testid="collector-spotlight-collapsed"
         className="mx-auto max-w-[1180px] px-4 pt-2.5 pb-0.5 min-[420px]:px-5 md:px-8 md:pt-4"
       >
-        <div className="gallery-card-dark flex items-center justify-between gap-2 border border-[#342F28] px-3 py-2 text-[#F5F1E8] sm:gap-2.5 sm:px-4 sm:py-2.5">
+        <div className="gallery-card-dark flex items-center justify-between gap-2 border border-[#E4C37A]/22 px-3 py-2 text-[#F5F1E8] sm:gap-2.5 sm:px-4 sm:py-2.5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+            {primaryShowcase.coverUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (spotlightItem) onOpenDetail(spotlightItem);
+                  else onOpenShowcaseCustomizer();
+                }}
+                aria-label={`查看「${primaryShowcase.title}」`}
+                className="h-7 w-5 shrink-0 overflow-hidden rounded-[4px] ring-1 ring-[#E4C37A]/35 cursor-pointer"
+              >
+                <ArchivalImage
+                  src={primaryShowcase.coverUrl}
+                  alt={primaryShowcase.title}
+                  title={primaryShowcase.title}
+                  category={primaryShowcase.category}
+                  compact
+                  className="h-full w-full"
+                />
+              </button>
+            )}
             <button
               type="button"
               onClick={onJumpToProfile}
@@ -258,7 +287,7 @@ export function CollectorSpotlightRail({
               }}
               className="min-w-0 flex-1 truncate text-left text-xs text-[#E5DED2] transition-colors hover:text-[#F2D68A] cursor-pointer"
             >
-              <span className="mr-1.5 hidden font-mono text-[10px] text-[#A59C8E] sm:inline">
+              <span className="mr-1.5 hidden font-mono text-[10px] text-[#B5AA9A] sm:inline">
                 {primaryShowcase.badgeText}
               </span>
               <span className="font-editorial text-[13px] text-[#FAF7F0] sm:text-sm">
@@ -322,27 +351,56 @@ export function CollectorSpotlightRail({
             data-testid="daily-spotlight-card"
             data-showcase-mode={primaryShowcase.mode}
             onPointerMove={handleCardPointerMove}
-            className={`gallery-card-dark showcase-card-warm showcase-card-warm-dark flex flex-col justify-between overflow-hidden border border-[#342F28] p-5 sm:p-6 text-[#F5F1E8] ${
+            className={`spotlight-hero-plaque showcase-card-warm showcase-card-warm-dark flex flex-col justify-between overflow-hidden border p-4 sm:p-6 text-[#F5F1E8] ${
               showSecondary ? 'lg:col-span-7' : 'lg:col-span-12'
             }`}
           >
+            {/* Atmospheric Cinema Backdrop: Soft blurred light-spill from the featured artwork + museum scrim */}
+            <div aria-hidden="true" className="spotlight-ambient-layer">
+              {primaryShowcase.coverUrl && (
+                <div className="absolute -inset-8 scale-125 opacity-[0.55] blur-2xl saturate-[1.35]">
+                  <ArchivalImage
+                    src={primaryShowcase.coverUrl}
+                    alt=""
+                    title={primaryShowcase.title}
+                    category={primaryShowcase.category}
+                    compact
+                    className="h-full w-full"
+                  />
+                </div>
+              )}
+              <div className="spotlight-ambient-scrim" />
+              {/* Delicate Museum Brass Inner Fillet & Micro Registration Ticks */}
+              <div className="absolute inset-[6px] rounded-[14px] border border-[#E4C37A]/[0.11]">
+                <span className="absolute -top-px -left-px h-2.5 w-2.5 rounded-tl-[6px] border-t border-l border-[#E4C37A]/35" />
+                <span className="absolute -top-px -right-px h-2.5 w-2.5 rounded-tr-[6px] border-t border-r border-[#E4C37A]/35" />
+                <span className="absolute -bottom-px -left-px h-2.5 w-2.5 rounded-bl-[6px] border-b border-l border-[#E4C37A]/35" />
+                <span className="absolute -bottom-px -right-px h-2.5 w-2.5 rounded-br-[6px] border-b border-r border-[#E4C37A]/35" />
+              </div>
+            </div>
+
             <div>
-              {/* Top Ritual Strip: Curator Rank + Customize Button + Daily Check-In Stamp */}
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+              {/* Top Ritual Strip: Curator Rank + Quiet Date Stamp + Refined Controls + Daily Seal */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#E4C37A]/[0.15] pb-3">
                 <button
                   type="button"
                   onClick={onJumpToProfile}
                   aria-label={`查看馆主印记：Lv.${rank.level} ${rank.title}`}
-                  className="flex min-w-0 items-center gap-2 text-left cursor-pointer group"
+                  className="flex min-w-0 items-center gap-1.5 text-left cursor-pointer group"
                 >
                   <Award
-                    className="h-4 w-4 shrink-0 text-[#D4AF6A]"
+                    className="h-3.5 w-3.5 shrink-0 text-[#E4C37A]"
                     aria-hidden="true"
                   />
-                  <span className="truncate text-[13px] font-medium tracking-[0.02em] text-[#FAF7F0] group-hover:underline md:text-xs">
+                  <span className="truncate text-[12.5px] font-medium tracking-[0.02em] text-[#FAF6EC] group-hover:text-[#F4D990] transition-colors">
                     Lv.{rank.level} {rank.title}
                   </span>
-                  <span className="hidden font-mono text-[11px] tabular-nums text-[#9F9689] shrink-0 min-[420px]:inline">
+                  {dateStamp.monthDay && (
+                    <span className="hidden font-mono text-[11px] tabular-nums text-[#C0B6A5] shrink-0 sm:inline">
+                      · {dateStamp.monthDay} {dateStamp.weekdayLabel}
+                    </span>
+                  )}
+                  <span className="hidden font-mono text-[11px] tabular-nums text-[#A49A8A] shrink-0 md:inline">
                     · 印记 {unlockedStampCount}/{stamps.length}
                   </span>
                 </button>
@@ -355,9 +413,9 @@ export function CollectorSpotlightRail({
                       onClick={onToggleCollapsed}
                       aria-label="收起顶部策展台，直达海报墙"
                       title="收起展台，首屏直达海报"
-                      className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2 text-[12px] font-medium text-[#D4CBBF] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/10 hover:text-white active:scale-[0.97]"
+                      className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg border border-white/[0.11] bg-black/20 text-[#DDD4C6] backdrop-blur-xs cursor-pointer transition-colors hover:border-[#E4C37A]/50 hover:bg-white/[0.12] hover:text-[#FAF6EC] active:scale-[0.97] sm:w-auto sm:gap-1 sm:px-2.5 sm:text-[11.5px]"
                     >
-                      <ChevronUp className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+                      <ChevronUp className="h-3.5 w-3.5 text-[#E4C37A]" aria-hidden="true" />
                       <span className="hidden sm:inline">收起</span>
                     </button>
                   )}
@@ -366,14 +424,14 @@ export function CollectorSpotlightRail({
                     data-testid="open-showcase-customizer-btn"
                     onClick={() => onOpenShowcaseCustomizer('primary')}
                     aria-label="自定义顶栏展示区内容"
-                    title="自定义顶栏展示区"
-                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2 text-[12px] font-medium text-[#E5DEC9] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/10 active:scale-[0.97] min-[420px]:px-2.5"
+                    title="自定义顶栏展品与心肝置顶"
+                    className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg border border-white/[0.11] bg-black/20 text-[#EFE7D8] backdrop-blur-xs cursor-pointer transition-colors hover:border-[#E4C37A]/55 hover:bg-white/[0.12] active:scale-[0.97] sm:w-auto sm:gap-1 sm:px-2.5 sm:text-[11.5px]"
                   >
                     <SlidersHorizontal
-                      className="h-3.5 w-3.5 text-[#D4AF6A]"
+                      className="h-3.5 w-3.5 text-[#E4C37A]"
                       aria-hidden="true"
                     />
-                    <span className="hidden min-[420px]:inline">自定义</span>
+                    <span className="hidden sm:inline">自定义</span>
                   </button>
 
                   <button
@@ -385,10 +443,10 @@ export function CollectorSpotlightRail({
                         : '今日巡馆打卡'
                     }
                     data-testid="daily-checkin-btn"
-                    className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`inline-flex h-[32px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 sm:px-3 text-[11.5px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                       streak.checkedInToday
-                        ? 'border border-[#C9A45C]/45 bg-[#C9A45C]/12 text-[#E4C37A]'
-                        : 'bg-[#B43B2B] text-white active:scale-[0.97] hover:bg-[#932D20]'
+                        ? 'border border-[#D8B467]/50 bg-[#D8B467]/16 text-[#F3D88E]'
+                        : 'bg-gradient-to-b from-[#C84735] to-[#A63324] text-[#FFFDF9] shadow-[inset_0_1px_0_rgba(255,235,220,0.28),0_4px_12px_-4px_rgba(180,59,43,0.62)] active:scale-[0.97] hover:from-[#D24E3B] hover:to-[#AE3627]'
                     }`}
                   >
                     {streak.checkedInToday ? (
@@ -408,8 +466,8 @@ export function CollectorSpotlightRail({
                 </div>
               </div>
 
-              {/* Spotlight Body */}
-              <div className="mt-5 flex gap-4 sm:gap-5">
+              {/* Spotlight Hero Body: Museum-Mounted Edge-to-Edge Poster + Luminous Editorial Copy */}
+              <div className="mt-4 sm:mt-5 flex items-start gap-4 sm:gap-5">
                 <button
                   type="button"
                   onClick={() => {
@@ -424,58 +482,64 @@ export function CollectorSpotlightRail({
                       ? `以实体藏卡赏析「${primaryShowcase.title}」`
                       : `编辑自定义展签「${primaryShowcase.title}」`
                   }
-                  className="gallery-cover-frame group w-[92px] min-[420px]:w-[102px] sm:w-[116px] shrink-0 border border-white/14 bg-[#12110F] cursor-pointer active:scale-[0.98] transition-transform"
+                  className={`spotlight-poster-mat ${
+                    isBelovedSpotlight ? 'spotlight-poster-mat-beloved' : ''
+                  } group self-start aspect-[3/4] w-[108px] min-[400px]:w-[116px] sm:w-[136px] shrink-0 cursor-pointer active:scale-[0.98]`}
                 >
-                  <ArchivalImage
-                    src={primaryShowcase.coverUrl}
-                    alt={primaryShowcase.title}
-                    title={primaryShowcase.title}
-                    category={primaryShowcase.category}
-                    compact
-                    className="aspect-[3/4] w-full rounded-[9px]"
-                    imgClassName="group-hover:scale-[1.04]"
-                  />
+                  <div className="relative h-full w-full overflow-hidden rounded-[10px] bg-[#14110E]">
+                    <ArchivalImage
+                      src={primaryShowcase.coverUrl}
+                      alt={primaryShowcase.title}
+                      title={primaryShowcase.title}
+                      category={primaryShowcase.category}
+                      compact
+                      className="h-full w-full rounded-[10px]"
+                      imgClassName="group-hover:scale-[1.04]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[10px] bg-gradient-to-b from-white/[0.1] via-transparent to-black/[0.22] ring-1 ring-inset ring-white/[0.12]"
+                    />
+                  </div>
                 </button>
 
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-2 text-[11px] tracking-[0.04em] text-[#A59C8E]">
-                    <span
-                      data-testid="spotlight-badge-text"
-                      className="truncate font-mono tabular-nums"
-                    >
-                      {primaryShowcase.badgeText}
-                      {spotlightItem
-                        ? ` · ${spotlightItem.accessionNo} · ${CATEGORY_LABELS[spotlightItem.category]}`
-                        : ' · 私人策展'}
-                    </span>
-
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      {primaryShowcase.canShuffle && (
-                        <button
-                          type="button"
-                          data-testid="spotlight-shuffle-btn"
-                          onClick={() => setShuffleOffset((n) => n + 1)}
-                          aria-label="切换下一件展示藏品"
-                          className="inline-flex min-h-[28px] items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-[#E4C37A] whitespace-nowrap cursor-pointer transition-colors hover:bg-white/10"
-                        >
-                          <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                          <span>换一件</span>
-                        </button>
-                      )}
-                      {spotlightComp && (
-                        <span
-                          className={`shrink-0 whitespace-nowrap font-mono tabular-nums ${
-                            spotlightComp.tier === 'masterpiece'
-                              ? 'font-medium text-[#E4C37A]'
-                              : 'text-[#CFC7B9]'
-                          }`}
-                        >
-                          {spotlightComp.tierLabel} {spotlightComp.score}/5
-                        </span>
-                      )}
+                <div className="flex min-w-0 flex-1 flex-col self-stretch">
+                  {/* Exhibition Kicker + Clean Shuffle Trigger (Zero Truncation) */}
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        data-testid="spotlight-badge-text"
+                        className="shrink-0 whitespace-nowrap font-medium tracking-[0.06em] text-[#E8C87D]"
+                      >
+                        {primaryShowcase.badgeText}
+                      </span>
+                      <span aria-hidden="true" className="text-[#8E8475]">
+                        ·
+                      </span>
+                      <span className="truncate font-mono text-[10.5px] tabular-nums text-[#B8AFA0]">
+                        {spotlightItem
+                          ? `${CATEGORY_LABELS[spotlightItem.category]}${
+                              spotlightItem.year ? ` · ${spotlightItem.year}` : ''
+                            }`
+                          : '私人策展'}
+                      </span>
                     </div>
+
+                    {primaryShowcase.canShuffle && (
+                      <button
+                        type="button"
+                        data-testid="spotlight-shuffle-btn"
+                        onClick={() => setShuffleOffset((n) => n + 1)}
+                        aria-label="切换下一件展示藏品"
+                        className="inline-flex h-[26px] shrink-0 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-[#E8C87D] whitespace-nowrap cursor-pointer transition-colors hover:bg-white/[0.1] hover:text-[#F9E3A6] active:scale-[0.96]"
+                      >
+                        <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                        <span>换一件</span>
+                      </button>
+                    )}
                   </div>
 
+                  {/* Hero Serif Title */}
                   <button
                     type="button"
                     onClick={() => {
@@ -485,65 +549,105 @@ export function CollectorSpotlightRail({
                         onOpenShowcaseCustomizer();
                       }
                     }}
-                    className="mt-2 text-left cursor-pointer group"
+                    className="mt-1.5 text-left cursor-pointer group"
                   >
                     <h2
                       data-testid="spotlight-headline"
-                      className="truncate font-editorial text-[22px] font-medium leading-snug tracking-[0.02em] text-[#FAF7F0] transition-colors group-hover:text-[#F2D68A] sm:text-[25px]"
+                      className="line-clamp-2 font-editorial text-[22px] min-[400px]:text-[24px] sm:text-[27px] font-medium leading-[1.24] tracking-[0.02em] text-[#FBF7EE] transition-colors group-hover:text-[#F5DC93]"
                     >
                       {primaryShowcase.title}
                     </h2>
                   </button>
 
-                  {primaryShowcase.subtitle && (
-                    <p className="mt-0.5 truncate text-xs tracking-[0.02em] text-[#9E9588]">
-                      {primaryShowcase.subtitle}
-                    </p>
+                  {/* Subtitle + Quiet Typographic Rating / Beloved Heart */}
+                  {(primaryShowcase.subtitle ||
+                    (spotlightItem &&
+                      (spotlightItem.rating > 0 ||
+                        spotlightItem.status === 'favorite'))) && (
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
+                      {primaryShowcase.subtitle && (
+                        <p className="max-w-full truncate tracking-[0.02em] text-[#B3A99A]">
+                          {primaryShowcase.subtitle}
+                        </p>
+                      )}
+                      {spotlightItem && spotlightItem.rating > 0 && (
+                        <span
+                          className="shrink-0 whitespace-nowrap font-mono text-[11px] tabular-nums text-[#E8C87D]"
+                          aria-label={`评分 ${spotlightItem.rating} 星`}
+                        >
+                          {'★'.repeat(Math.min(5, Math.round(spotlightItem.rating)))}
+                        </span>
+                      )}
+                      {spotlightItem?.status === 'favorite' && (
+                        <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-[#F29C89]">
+                          <Heart className="h-3 w-3 fill-current" aria-hidden="true" />
+                          <span>挚爱</span>
+                        </span>
+                      )}
+                    </div>
                   )}
 
+                  {/* Poetic Quote / Curatorial Whisper */}
                   <p
                     data-testid="spotlight-quote"
-                    className="mt-2.5 line-clamp-2 text-[14px] leading-[1.65] text-[#D3CBBF] md:text-[13px]"
+                    className={`mt-2.5 line-clamp-2 leading-[1.65] ${
+                      primaryShowcase.quoteSource === 'quote' ||
+                      primaryShowcase.quoteSource === 'custom'
+                        ? 'font-editorial text-[13.5px] sm:text-[14px] text-[#EAE2D4]'
+                        : 'text-[12.5px] sm:text-[13px] text-[#CFC6B6]'
+                    }`}
                   >
                     {primaryShowcase.quote}
                   </p>
 
                   {primaryShowcase.fallbackHint && (
-                    <p className="mt-1.5 text-[11px] text-[#A59D90]">
+                    <p className="mt-1 text-[11px] text-[#A89E8E]">
                       {primaryShowcase.fallbackHint}
                     </p>
                   )}
 
-                  {/* Refined Hairline Completeness Bar when backed by an archive item */}
+                  {/* Luster / Completeness Bar Paired Cleanly with Tier Label */}
                   {spotlightComp && (
-                    <div className="mt-auto pt-3.5">
-                      <div className="grid max-w-[200px] grid-cols-5 gap-1">
+                    <div
+                      className="mt-auto flex items-center gap-2.5 pt-3"
+                      title={spotlightComp.nextHint}
+                    >
+                      <div className="grid max-w-[148px] flex-1 grid-cols-5 gap-1">
                         {[0, 1, 2, 3, 4].map((idx) => (
                           <span
                             key={idx}
-                            className={`h-[2.5px] rounded-full ${
+                            className={`h-[3px] rounded-full transition-colors ${
                               idx < spotlightComp.score
                                 ? spotlightComp.tier === 'masterpiece'
-                                  ? 'bg-[#D4AF6A]'
-                                  : 'bg-[#C94D3B]'
-                                : 'bg-white/15'
+                                  ? 'bg-gradient-to-r from-[#D4AF6A] to-[#F3D88E]'
+                                  : 'bg-gradient-to-r from-[#C84B39] to-[#DF6855]'
+                                : 'bg-white/[0.16]'
                             }`}
                           />
                         ))}
                       </div>
+                      <span
+                        className={`shrink-0 whitespace-nowrap font-mono text-[10.5px] tabular-nums ${
+                          spotlightComp.tier === 'masterpiece'
+                            ? 'font-medium text-[#E8C87D]'
+                            : 'text-[#BDB3A3]'
+                        }`}
+                      >
+                        {spotlightComp.tierLabel} {spotlightComp.score}/5
+                      </span>
                     </div>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Action Row: Single Dominant Primary CTA + Calm Secondary Editorial Triggers */}
+            {/* Action Row: Single Dominant Warm-Ivory Primary CTA + Balanced Secondary Triggers */}
             {spotlightItem && spotlightComp ? (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5">
+              <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4C37A]/[0.14] pt-3.5">
                 <button
                   type="button"
                   onClick={() => onOpenDetail(spotlightItem)}
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#FAF7F0] px-4 text-[13px] font-medium text-[#1A1816] whitespace-nowrap cursor-pointer transition-colors hover:bg-[#EFE9DC] active:scale-[0.98] md:text-xs"
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-[10px] bg-[#F7F2E7] px-3.5 sm:px-4 text-[12.5px] font-medium text-[#181512] shadow-[0_2px_10px_-3px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.92)] whitespace-nowrap cursor-pointer transition-all hover:bg-[#FFFBF2] active:scale-[0.98]"
                 >
                   <span>
                     {spotlightComp.tier === 'masterpiece' ? '查看档案' : '点亮典藏'}
@@ -554,9 +658,9 @@ export function CollectorSpotlightRail({
                   <button
                     type="button"
                     onClick={() => onOpenCardModal(spotlightItem)}
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-3 text-[12px] font-medium text-[#ECE6DA] whitespace-nowrap cursor-pointer transition-colors hover:border-white/25 hover:bg-white/10 active:scale-[0.98]"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.13] bg-white/[0.06] px-2.5 sm:px-3 text-[12px] font-medium text-[#F0EAE0] whitespace-nowrap cursor-pointer transition-colors hover:border-[#E4C37A]/45 hover:bg-white/[0.12] active:scale-[0.98]"
                   >
-                    <Layers className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+                    <Layers className="h-3.5 w-3.5 shrink-0 text-[#E4C37A]" aria-hidden="true" />
                     <span>实体藏卡</span>
                   </button>
 
@@ -565,19 +669,19 @@ export function CollectorSpotlightRail({
                     onClick={onTriggerRandomEncounter}
                     data-testid="random-encounter-btn"
                     aria-label="随机邂逅一件馆藏"
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#C9A45C]/45 bg-[#C9A45C]/10 px-3 text-[12px] font-medium text-[#F2D68A] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors hover:border-[#C9A45C]/75 hover:bg-[#C9A45C]/20"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-[#D4AF6A]/42 bg-[#D4AF6A]/[0.1] px-2.5 sm:px-3 text-[12px] font-medium text-[#F4D990] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors hover:border-[#E4C37A]/75 hover:bg-[#D4AF6A]/[0.2]"
                   >
-                    <Dices className="h-3.5 w-3.5 shrink-0 text-[#E4C37A]" aria-hidden="true" />
+                    <Dices className="h-3.5 w-3.5 shrink-0 text-[#E8C87D]" aria-hidden="true" />
                     <span>随机邂逅</span>
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5">
+              <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4C37A]/[0.14] pt-3.5">
                 <button
                   type="button"
                   onClick={() => onOpenShowcaseCustomizer('primary')}
-                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#FAF7F0] px-4 text-[13px] font-medium text-[#1A1816] whitespace-nowrap cursor-pointer transition-colors hover:bg-[#EFE9DC] active:scale-[0.98] md:text-xs"
+                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] bg-[#F7F2E7] px-4 text-[12.5px] font-medium text-[#181512] shadow-[0_2px_10px_-3px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.92)] whitespace-nowrap cursor-pointer transition-all hover:bg-[#FFFBF2] active:scale-[0.98]"
                 >
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#8E6523]" aria-hidden="true" />
                   <span>编辑自定义展签</span>
@@ -588,16 +692,16 @@ export function CollectorSpotlightRail({
                     type="button"
                     onClick={onTriggerRandomEncounter}
                     data-testid="random-encounter-btn"
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#C9A45C]/45 bg-[#C9A45C]/10 px-3 text-[12px] font-medium text-[#F2D68A] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors hover:bg-[#C9A45C]/20"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-[#D4AF6A]/42 bg-[#D4AF6A]/[0.1] px-3 text-[12px] font-medium text-[#F4D990] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors hover:bg-[#D4AF6A]/[0.2]"
                   >
-                    <Dices className="h-3.5 w-3.5 shrink-0 text-[#E4C37A]" aria-hidden="true" />
+                    <Dices className="h-3.5 w-3.5 shrink-0 text-[#E8C87D]" aria-hidden="true" />
                     <span>随机邂逅</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onJumpToSearch()}
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/8 px-3 text-[12px] font-medium text-[#FAF7F0] whitespace-nowrap cursor-pointer transition-colors hover:bg-white/15"
+                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-white/15 bg-white/8 px-3 text-[12px] font-medium text-[#FAF7F0] whitespace-nowrap cursor-pointer transition-colors hover:bg-white/15"
                   >
                     <span>联网收录藏品</span>
                   </button>
