@@ -18,7 +18,7 @@ export interface WatchLogEntry {
   note?: string;
 }
 
-export type ProgressUnit = 'episode' | 'part';
+export type ProgressUnit = 'episode' | 'part' | 'chapter' | 'percent';
 
 export interface WatchProgress {
   season?: number;

@@ -75,9 +75,11 @@ import { DetailCrossJumpBar } from './DetailCrossJumpBar';
 import { DetailMedalShowcase } from './DetailMedalShowcase';
 import { DetailRelationGraph } from './DetailRelationGraph';
 import { DetailTagManager } from './DetailTagManager';
+import { MobileTopProgressSlider } from './MobileTopProgressSlider';
 import { PersonNetworkGraph } from './PersonNetworkGraph';
 import { WatchLogSection } from './WatchLogSection';
 import { WatchProgressSection } from './WatchProgressSection';
+import { formatProgressCompact } from '../utils/watchProgress';
 import {
   type DrawerPhase,
   type DrawerPresenceState,
@@ -1084,7 +1086,13 @@ function DetailDrawerShell({
 
   const handleChangeProgress = async (next: ArchiveItem['progress']) => {
     await onUpdateItem(item.id, { progress: next });
-    setSavedFeedback(next ? '追更进度已更新' : '已清除追更进度');
+    if (!next) {
+      setSavedFeedback('已清除进度');
+    } else if (next.unit === 'percent') {
+      setSavedFeedback(`观影与阅读进度已更新至 ${next.current}%`);
+    } else {
+      setSavedFeedback(`进度已更新 · ${formatProgressCompact(next)}`);
+    }
   };
 
   const posterPlateBlock = (
@@ -1434,14 +1442,14 @@ function DetailDrawerShell({
           className="shrink-0"
         >
         <div
-          className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden"
+          className="flex shrink-0 justify-center pt-2 pb-0.5 md:hidden"
           aria-hidden="true"
         >
-          <div className="h-1.5 w-10 rounded-full bg-[#D3CCC0] dark:bg-[#423B33]" />
+          <div className="h-1 w-9 rounded-full bg-[#D3CCC0] dark:bg-[#423B33]" />
         </div>
 
         {/* Sticky Sheet Header */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 py-2 min-[420px]:px-5 md:py-2.5 dark:border-[#2E2924] dark:bg-[#141210]/95">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 py-1.5 min-[420px]:px-5 md:py-2.5 dark:border-[#2E2924] dark:bg-[#141210]/95">
           <div className="min-w-0 flex-1 overflow-hidden">
             <div
               key={item.id}
@@ -1560,6 +1568,16 @@ function DetailDrawerShell({
         </div>
         </div>
 
+        {/* Mobile-Only Compact Top Progress Slider (Replaces Body Count Increment Buttons on Mobile) */}
+        {(item.category === 'film' || Boolean(item.progress)) && (
+          <MobileTopProgressSlider
+            itemId={item.id}
+            itemTitle={item.title}
+            progress={item.progress}
+            onChangeProgress={handleChangeProgress}
+          />
+        )}
+
         {/* Scroll-Spy Section Anchor Strip + Hairline Reading Progress */}
         <nav
           aria-label="档案快捷定位"
@@ -1581,7 +1599,7 @@ function DetailDrawerShell({
                 data-testid={`dossier-nav-${tab.id}`}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => handleJumpToSection(tab.id)}
-                className={`relative min-h-[38px] shrink-0 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`relative min-h-[34px] shrink-0 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer md:min-h-[38px] ${
                   isActive
                     ? 'text-[#1A1816] dark:text-[#F5F1E8]'
                     : isUnsavedNotes
@@ -1726,7 +1744,7 @@ function DetailDrawerShell({
                     </div>
 
                     {watchProgressBlock && (
-                      <div className="mb-4">{watchProgressBlock}</div>
+                      <div className="mb-4 hidden md:block">{watchProgressBlock}</div>
                     )}
                     {accessionLedgerBlock}
                     {crossJumpBlock}

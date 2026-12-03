@@ -11,6 +11,7 @@ import type { ProgressUnit, WatchProgress } from '../types/archive';
 import {
   computeProgressPercent,
   formatProgressVerbose,
+  getProgressUnitShortLabel,
   incrementWatchProgress,
   normalizeWatchProgress,
 } from '../utils/watchProgress';
@@ -64,7 +65,12 @@ export function WatchProgressSection({
       unit,
       season: unit === 'episode' && season.trim() ? Number(season) : undefined,
       current: current.trim() ? Number(current) : 0,
-      total: total.trim() ? Number(total) : undefined,
+      total:
+        unit === 'percent'
+          ? 100
+          : total.trim()
+            ? Number(total)
+            : undefined,
       updatedAt: new Date().toISOString(),
     });
     setSaving(true);
@@ -96,7 +102,7 @@ export function WatchProgressSection({
         <div className="flex items-center gap-1.5">
           <Tv className="h-3.5 w-3.5 text-[#B43B2B] dark:text-[#E27B6A]" />
           <h4 className="text-xs font-semibold tracking-wide text-[#1A1816] dark:text-[#F3EFE6]">
-            追更与系列进度
+            追更与阅读进度
           </h4>
         </div>
 
@@ -125,14 +131,14 @@ export function WatchProgressSection({
             className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#DCD5C8] bg-[#FFFDF9] px-2.5 py-1 text-[11px] font-medium text-[#4D4740] transition-colors hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#3A332A] dark:bg-[#24201B] dark:text-[#D5CEC2] dark:hover:border-[#D4AF6A]/60 dark:hover:text-[#F3EFE6]"
           >
             <Plus className="h-3 w-3" />
-            开启追剧 / 系列追踪
+            开启追更 / 阅读追踪
           </button>
         ) : null}
       </div>
 
       {!progress && !editing && (
         <p className="mt-1.5 text-[11px] leading-relaxed text-[#8C857B] dark:text-[#9A9184]">
-          适用于剧集分季追更或系列电影进度打卡，支持列表卡片一键 +1。
+          适用于剧集分季追更、系列电影或原著章节进度记录，支持快捷更新。
         </p>
       )}
 
@@ -176,7 +182,7 @@ export function WatchProgressSection({
                 type="button"
                 onClick={() => handleStep(-1)}
                 disabled={saving || progress.current <= 0}
-                aria-label="进度减 1"
+                aria-label="进度回退"
                 data-testid="watch-progress-dec-btn"
                 className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#DCD5C8] bg-[#FFFDF9] text-[#4D4740] transition-colors hover:border-[#1A1816] hover:text-[#1A1816] disabled:opacity-40 dark:border-[#3A332A] dark:bg-[#24201B] dark:text-[#D5CEC2] dark:hover:border-[#D4AF6A]/60"
               >
@@ -193,7 +199,13 @@ export function WatchProgressSection({
                 className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-[#1A1816] px-2.5 text-xs font-medium text-[#F7F5F0] transition-colors hover:bg-[#B43B2B] disabled:opacity-40 dark:bg-[#C9A45C] dark:text-[#161310] dark:hover:bg-[#DFBD78]"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {progress.unit === 'part' ? '看完下一部' : '追完下一集'}
+                {progress.unit === 'part'
+                  ? '看完下一部'
+                  : progress.unit === 'chapter'
+                    ? '读完下一章'
+                    : progress.unit === 'percent'
+                      ? '推进 10%'
+                      : '追完下一集'}
               </button>
             </div>
 
@@ -213,34 +225,40 @@ export function WatchProgressSection({
 
       {editing && (
         <form onSubmit={handleSaveForm} className="mt-3 space-y-3">
-          <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#EFEAE0] p-1 dark:bg-[#15120F]">
-            <button
-              type="button"
-              onClick={() => setUnit('episode')}
-              className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-                unit === 'episode'
-                  ? 'bg-[#FFFDF9] text-[#1A1816] shadow-xs dark:bg-[#29241E] dark:text-[#F3EFE6]'
-                  : 'text-[#736C62] dark:text-[#9A9184]'
-              }`}
-            >
-              剧集分季（集）
-            </button>
-            <button
-              type="button"
-              onClick={() => setUnit('part')}
-              className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-                unit === 'part'
-                  ? 'bg-[#FFFDF9] text-[#1A1816] shadow-xs dark:bg-[#29241E] dark:text-[#F3EFE6]'
-                  : 'text-[#736C62] dark:text-[#9A9184]'
-              }`}
-            >
-              系列电影（部）
-            </button>
+          <div className="grid grid-cols-4 gap-1 rounded-lg bg-[#EFEAE0] p-1 dark:bg-[#15120F]">
+            {(
+              [
+                ['episode', '剧集(集)'],
+                ['part', '系列(部)'],
+                ['chapter', '阅读(章)'],
+                ['percent', '进度(%)'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => {
+                  setUnit(val);
+                  if (val === 'percent') setTotal('100');
+                }}
+                className={`rounded-md py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  unit === val
+                    ? 'bg-[#FFFDF9] text-[#1A1816] shadow-xs dark:bg-[#29241E] dark:text-[#F3EFE6]'
+                    : 'text-[#736C62] dark:text-[#9A9184]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <div
             className={`grid gap-2 ${
-              unit === 'episode' ? 'grid-cols-3' : 'grid-cols-2'
+              unit === 'episode'
+                ? 'grid-cols-3'
+                : unit === 'percent'
+                  ? 'grid-cols-1'
+                  : 'grid-cols-2'
             }`}
           >
             {unit === 'episode' && (
@@ -260,33 +278,35 @@ export function WatchProgressSection({
             )}
             <label className="block">
               <span className="mb-1 block text-[11px] text-[#7A7369] dark:text-[#9A9184]">
-                已看（{unit === 'part' ? '部' : '集'}）
+                当前（{getProgressUnitShortLabel(unit)}）
               </span>
               <input
                 type="number"
                 min={0}
-                max={9999}
+                max={unit === 'percent' ? 100 : 9999}
                 value={current}
                 onChange={(e) => setCurrent(e.target.value)}
                 data-testid="watch-progress-current-input"
                 className="w-full rounded-lg border border-[#DCD5C8] bg-[#FFFDF9] px-2.5 py-1.5 font-mono text-xs text-[#1A1816] dark:border-[#3A332A] dark:bg-[#15120F] dark:text-[#F3EFE6]"
               />
             </label>
-            <label className="block">
-              <span className="mb-1 block text-[11px] text-[#7A7369] dark:text-[#9A9184]">
-                总计（选填）
-              </span>
-              <input
-                type="number"
-                min={1}
-                max={9999}
-                placeholder="如 12"
-                value={total}
-                onChange={(e) => setTotal(e.target.value)}
-                data-testid="watch-progress-total-input"
-                className="w-full rounded-lg border border-[#DCD5C8] bg-[#FFFDF9] px-2.5 py-1.5 font-mono text-xs text-[#1A1816] dark:border-[#3A332A] dark:bg-[#15120F] dark:text-[#F3EFE6]"
-              />
-            </label>
+            {unit !== 'percent' && (
+              <label className="block">
+                <span className="mb-1 block text-[11px] text-[#7A7369] dark:text-[#9A9184]">
+                  总计（选填）
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={9999}
+                  placeholder="如 12"
+                  value={total}
+                  onChange={(e) => setTotal(e.target.value)}
+                  data-testid="watch-progress-total-input"
+                  className="w-full rounded-lg border border-[#DCD5C8] bg-[#FFFDF9] px-2.5 py-1.5 font-mono text-xs text-[#1A1816] dark:border-[#3A332A] dark:bg-[#15120F] dark:text-[#F3EFE6]"
+                />
+              </label>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-2">
