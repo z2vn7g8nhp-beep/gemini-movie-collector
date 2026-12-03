@@ -4,6 +4,8 @@ import {
   BookOpen,
   CalendarCheck2,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Dices,
   Grid3x3,
@@ -65,6 +67,8 @@ interface CollectorSpotlightRailProps {
   onOpenShowcaseCustomizer: (initialTab?: 'primary' | 'secondary') => void;
   onFilterFavorites?: () => void;
   onOpenQuotesWall?: () => void;
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
 const TARGET_PRESETS = [3, 5, 8, 10, 12];
@@ -88,6 +92,8 @@ export function CollectorSpotlightRail({
   onOpenShowcaseCustomizer,
   onFilterFavorites,
   onOpenQuotesWall,
+  collapsed = false,
+  onToggleCollapsed,
 }: CollectorSpotlightRailProps) {
   const [showCreateAlbum, setShowCreateAlbum] = useState(false);
   const [albumName, setAlbumName] = useState('');
@@ -221,6 +227,88 @@ export function CollectorSpotlightRail({
     });
   };
 
+  if (collapsed && primaryShowcase) {
+    return (
+      <section
+        aria-label="藏馆顶部展示区（已折叠）"
+        data-testid="collector-spotlight-collapsed"
+        className="mx-auto max-w-[1180px] px-4 pt-2.5 pb-0.5 min-[420px]:px-5 md:px-8 md:pt-4"
+      >
+        <div className="gallery-card-dark flex items-center justify-between gap-2 border border-[#342F28] px-3 py-2 text-[#F5F1E8] sm:gap-2.5 sm:px-4 sm:py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={onJumpToProfile}
+              className="inline-flex min-h-[32px] shrink-0 items-center gap-1 text-xs font-medium text-[#E4C37A] hover:underline cursor-pointer"
+            >
+              <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap sm:hidden">Lv.{rank.level}</span>
+              <span className="hidden whitespace-nowrap sm:inline">
+                Lv.{rank.level} {rank.title}
+              </span>
+            </button>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (spotlightItem) onOpenDetail(spotlightItem);
+                else onOpenShowcaseCustomizer();
+              }}
+              className="min-w-0 flex-1 truncate text-left text-xs text-[#E5DED2] transition-colors hover:text-[#F2D68A] cursor-pointer"
+            >
+              <span className="mr-1.5 hidden font-mono text-[10px] text-[#A59C8E] sm:inline">
+                {primaryShowcase.badgeText}
+              </span>
+              <span className="font-editorial text-[13px] text-[#FAF7F0] sm:text-sm">
+                {primaryShowcase.title}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void onCheckInToday()}
+              data-testid="daily-checkin-btn"
+              className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                streak.checkedInToday
+                  ? 'border border-[#C9A45C]/45 bg-[#C9A45C]/12 text-[#E4C37A]'
+                  : 'bg-[#B43B2B] text-white hover:bg-[#932D20]'
+              }`}
+            >
+              {streak.checkedInToday ? (
+                <>
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  <span>已打卡</span>
+                </>
+              ) : (
+                <>
+                  <CalendarCheck2 className="h-3 w-3" aria-hidden="true" />
+                  <span>打卡</span>
+                </>
+              )}
+            </button>
+            {onToggleCollapsed && (
+              <button
+                type="button"
+                data-testid="spotlight-expand-btn"
+                onClick={onToggleCollapsed}
+                aria-label="展开策展台"
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 text-[11px] font-medium text-[#EFEAE0] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/60 hover:bg-white/14"
+              >
+                <span className="sm:hidden">展台</span>
+                <span className="hidden sm:inline">展开策展台</span>
+                <ChevronDown className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label="藏馆顶部展示区"
@@ -260,18 +348,32 @@ export function CollectorSpotlightRail({
                 </button>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                  {onToggleCollapsed && (
+                    <button
+                      type="button"
+                      data-testid="spotlight-collapse-btn"
+                      onClick={onToggleCollapsed}
+                      aria-label="收起顶部策展台，直达海报墙"
+                      title="收起展台，首屏直达海报"
+                      className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2 text-[12px] font-medium text-[#D4CBBF] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/10 hover:text-white active:scale-[0.97]"
+                    >
+                      <ChevronUp className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+                      <span className="hidden sm:inline">收起</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     data-testid="open-showcase-customizer-btn"
                     onClick={() => onOpenShowcaseCustomizer('primary')}
                     aria-label="自定义顶栏展示区内容"
-                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 text-[12px] font-medium text-[#E5DEC9] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/10 active:scale-[0.97]"
+                    title="自定义顶栏展示区"
+                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2 text-[12px] font-medium text-[#E5DEC9] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/10 active:scale-[0.97] min-[420px]:px-2.5"
                   >
                     <SlidersHorizontal
                       className="h-3.5 w-3.5 text-[#D4AF6A]"
                       aria-hidden="true"
                     />
-                    <span>自定义</span>
+                    <span className="hidden min-[420px]:inline">自定义</span>
                   </button>
 
                   <button

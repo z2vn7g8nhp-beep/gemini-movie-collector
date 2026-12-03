@@ -40,6 +40,8 @@ interface ServerArchiveItem {
   relatedWorkTitle?: string;
   portrayedBy?: string;
   characterProfile?: Record<string, any>;
+  watchLogs?: Array<Record<string, any>>;
+  progress?: Record<string, any>;
   sourceName?: string;
   sourceUrl?: string;
   createdAt: string;
@@ -306,6 +308,11 @@ async function createServer() {
         } else if (typeof val === 'string') {
           updated[field] = val.trim();
         }
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
+      if (patch.progress === null || patch.progress === undefined) {
+        delete updated.progress;
       }
     }
     const next = [...items];

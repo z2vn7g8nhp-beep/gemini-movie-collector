@@ -1,4 +1,4 @@
-import type { ArchiveItem } from '../types/archive';
+import type { ArchiveCategory, ArchiveItem } from '../types/archive';
 
 export type DossierSectionId = 'overview' | 'relations' | 'notes' | 'graph';
 
@@ -16,26 +16,40 @@ export interface AccessionMetadataRow {
   mono?: boolean;
 }
 
+export function getDossierSectionOrder(
+  category?: ArchiveCategory
+): DossierSectionId[] {
+  if (category === 'person') {
+    return ['overview', 'graph', 'relations', 'notes'];
+  }
+  return ['overview', 'relations', 'notes', 'graph'];
+}
+
 export function buildDossierSectionTabs(params: {
   relatedCount: number;
   tagCount: number;
   hasUnsavedChanges: boolean;
+  category?: ArchiveCategory;
 }): DossierSectionTab[] {
-  const { relatedCount, tagCount, hasUnsavedChanges } = params;
+  const { relatedCount, tagCount, hasUnsavedChanges, category } = params;
   const networkCount = relatedCount + tagCount;
-  return [
-    { id: 'overview', label: '档案概览' },
-    {
+  const tabMap: Record<DossierSectionId, DossierSectionTab> = {
+    overview: { id: 'overview', label: '档案概览' },
+    relations: {
       id: 'relations',
       label: '标签与脉络',
       count: networkCount > 0 ? networkCount : undefined,
     },
-    {
+    notes: {
       id: 'notes',
       label: hasUnsavedChanges ? '手记 · 未保存' : '手记与编辑',
     },
-    { id: 'graph', label: '关联图谱' },
-  ];
+    graph: {
+      id: 'graph',
+      label: category === 'person' ? '动态图谱' : '关联图谱',
+    },
+  };
+  return getDossierSectionOrder(category).map((id) => tabMap[id]);
 }
 
 /**
@@ -46,9 +60,9 @@ export function computeActiveDossierSection(
   scrollTop: number,
   sectionOffsets: Partial<Record<DossierSectionId, number>>,
   maxScrollTop: number,
-  thresholdPx = 96
+  thresholdPx = 96,
+  order: DossierSectionId[] = ['overview', 'relations', 'notes', 'graph']
 ): DossierSectionId {
-  const order: DossierSectionId[] = ['overview', 'relations', 'notes', 'graph'];
   if (scrollTop <= 24) return 'overview';
 
   if (maxScrollTop > 40 && scrollTop >= maxScrollTop - 24) {

@@ -1023,3 +1023,25 @@ html.dark {
 .dark .archive-card-located {
   animation: archiveCardLocatedDark 900ms cubic-bezier(0.16, 1, 0.3, 1) 1;
 }
+
+@keyframes darkroomKenBurns {
+  0% {
+    transform: scale(1.0) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate3d(-0.6%, -0.8%, 0);
+  }
+}
+
+.darkroom-ken-burns {
+  animation: darkroomKenBurns 9s ease-out forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .darkroom-ken-burns {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+

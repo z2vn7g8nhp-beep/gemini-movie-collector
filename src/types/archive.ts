@@ -12,7 +12,20 @@ export interface WatchLogEntry {
   id: string;
   watchedAt: string; // YYYY-MM-DD
   medium?: WatchMedium;
+  venue?: string;
+  seat?: string;
+  companion?: string;
   note?: string;
+}
+
+export type ProgressUnit = 'episode' | 'part';
+
+export interface WatchProgress {
+  season?: number;
+  current: number;
+  total?: number;
+  unit: ProgressUnit;
+  updatedAt?: string;
 }
 
 export type DecadeFilterOption = 'all' | '2020s' | '2010s' | '2000s' | '1990s' | 'classic';
@@ -57,6 +70,7 @@ export interface ArchiveItem {
   portrayedBy?: string;
   characterProfile?: CharacterProfile;
   watchLogs?: WatchLogEntry[];
+  progress?: WatchProgress;
   sourceName?: string;
   sourceUrl?: string;
   createdAt: string;

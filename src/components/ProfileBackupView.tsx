@@ -40,6 +40,7 @@ import {
 } from '../utils/doubanRelay';
 import { ArchivalSealStamp } from './ArchivalSealStamp';
 import { CinemaMedalSvg } from './CinemaMedalSvg';
+import { CinephileReportSection } from './CinephileReportSection';
 import { CollectionStatsCapsule } from './CollectionStatsCapsule';
 import { MedalInspectModal } from './MedalInspectModal';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -55,6 +56,8 @@ interface ProfileBackupViewProps {
   onReplaceAll: (items: ArchiveItem[]) => Promise<void>;
   onFilterByTag?: (tag: string) => void;
   onFilterByCategory?: (category: ArchiveCategory) => void;
+  onSelectItem?: (itemId: string) => void;
+  onFilterByCreatorName?: (name: string) => void;
   onJumpToSearch?: () => void;
 }
 
@@ -69,6 +72,8 @@ export function ProfileBackupView({
   onReplaceAll,
   onFilterByTag,
   onFilterByCategory,
+  onSelectItem,
+  onFilterByCreatorName,
   onJumpToSearch,
 }: ProfileBackupViewProps) {
   const [jsonInput, setJsonInput] = useState('');
@@ -609,6 +614,14 @@ export function ProfileBackupView({
       </div>
         </div>
       </div>
+
+      {/* Cinephile Annual Archive Report: Heatmap, Decade Spectrum, Regions, Favorite Creators */}
+      <CinephileReportSection
+        items={items}
+        checkInDates={collector.checkInDates}
+        onSelectItem={onSelectItem}
+        onFilterByCreatorName={onFilterByCreatorName}
+      />
 
       {/* Bottom 2-Column Utilities & Data Management Shelf */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">

@@ -2,15 +2,19 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
+  Command,
   Compass,
   Dices,
   Grid3x3,
+  Image,
   LayoutGrid,
   List,
+  MonitorPlay,
   Quote,
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
@@ -19,7 +23,9 @@ import { ArchiveGrid, type ArchiveViewMode } from './components/ArchiveGrid';
 import { BatchActionBar } from './components/BatchActionBar';
 import { CollectibleCardModal } from './components/CollectibleCardModal';
 import { CollectorSpotlightRail } from './components/CollectorSpotlightRail';
+import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DailyCheckInBanner } from './components/DailyCheckInBanner';
+import { DarkroomExhibitionModal } from './components/DarkroomExhibitionModal';
 import { DetailDrawer } from './components/DetailDrawer';
 import { GlobalRelationMapModal } from './components/GlobalRelationMapModal';
 import { ManualCreateView } from './components/ManualCreateView';
@@ -125,18 +131,36 @@ import {
   serializeClearablePatch,
   shouldAcceptMutationResponse,
 } from './utils/interactionHelpers';
+import type { CommandPaletteAction } from './utils/commandPalette';
+import {
+  formatProgressCompact,
+  incrementWatchProgress,
+} from './utils/watchProgress';
+import { resolveInitialSpotlightCollapsed } from './utils/touchGestures';
 
 const LOCAL_STORAGE_KEY = 'cinearchive.collection.v2';
 const COLLECTOR_STORAGE_KEY = 'cinearchive.collector.v1';
 const VIEW_MODE_STORAGE_KEY = 'cinearchive.viewMode.v1';
+const SPOTLIGHT_COLLAPSED_KEY = 'cinearchive.spotlightCollapsed.v1';
 
 function loadViewMode(): ArchiveViewMode {
   try {
-    return window.localStorage.getItem(VIEW_MODE_STORAGE_KEY) === 'list'
-      ? 'list'
-      : 'grid';
+    const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === 'list' || saved === 'poster') return saved;
+    return 'grid';
   } catch {
     return 'grid';
+  }
+}
+
+function loadSpotlightCollapsed(): boolean {
+  try {
+    const saved = window.localStorage.getItem(SPOTLIGHT_COLLAPSED_KEY);
+    const isMobile =
+      typeof window !== 'undefined' && window.innerWidth < 768;
+    return resolveInitialSpotlightCollapsed(saved, isMobile);
+  } catch {
+    return false;
   }
 }
 
@@ -255,6 +279,9 @@ export default function App() {
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState<ArchiveViewMode>(() => loadViewMode());
+  const [spotlightCollapsed, setSpotlightCollapsed] = useState<boolean>(() =>
+    loadSpotlightCollapsed()
+  );
   const [theme, setTheme] = useState<ThemeMode>(() => loadSavedTheme());
   const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -308,6 +335,8 @@ export default function App() {
     'primary' | 'secondary'
   >('primary');
   const [editingAlbum, setEditingAlbum] = useState<CollectorAlbum | null>(null);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [darkroomOpen, setDarkroomOpen] = useState(false);
   const [pendingLinkSuggestion, setPendingLinkSuggestion] = useState<{
     sourceItemId: string;
     recommendations: LinkRecommendation[];
@@ -562,7 +591,9 @@ export default function App() {
       quotesWallOpen ||
       globalMapOpen ||
       showcaseCustomizerOpen ||
-      editingAlbum
+      editingAlbum ||
+      commandPaletteOpen ||
+      darkroomOpen
   );
   useEffect(() => {
     if (!hasBlockingOverlay) return;
@@ -583,6 +614,30 @@ export default function App() {
       // Ignore storage errors
     }
   }, [viewMode]);
+
+  const handleToggleSpotlightCollapsed = () => {
+    setSpotlightCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SPOTLIGHT_COLLAPSED_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  // Global Cmd/Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    const handleCommandK = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleCommandK);
+    return () => window.removeEventListener('keydown', handleCommandK);
+  }, []);
 
   // Global "/" shortcut to jump directly to library search on desktop
   useEffect(() => {
@@ -1308,6 +1363,190 @@ export default function App() {
     );
   };
 
+  const handleIncrementProgress = async (item: ArchiveItem) => {
+    if (!item.progress) return;
+    const result = incrementWatchProgress(item.progress, 1);
+    await handleUpdateItem(item.id, { progress: result.next });
+    const label = formatProgressCompact(result.next);
+    setNotice(
+      result.justCompleted
+        ? `已追完「${item.title}」· ${label}`
+        : `已更新「${item.title}」进度至 ${label}`
+    );
+  };
+
+  const commandPaletteActions = useMemo<CommandPaletteAction[]>(
+    () => [
+      {
+        id: 'darkroom',
+        label: '开启暗房巡礼',
+        subtitle: '全屏 Ken Burns 沉浸放映馆藏海报与金句',
+        keywords: ['暗房', '巡礼', '全屏', '放映', 'darkroom', 'slideshow', 'exhibition'],
+        group: 'action',
+      },
+      {
+        id: 'view-poster',
+        label: '切换至纯海报墙视图',
+        subtitle: '无边框高密度海报展示墙',
+        keywords: ['海报墙', '纯海报', 'poster', 'wall', 'view'],
+        group: 'action',
+      },
+      {
+        id: 'view-grid',
+        label: '切换至画廊网格视图',
+        subtitle: '经典带评分与进度条的画廊卡片',
+        keywords: ['网格', '画廊', 'grid', 'view'],
+        group: 'action',
+      },
+      {
+        id: 'view-list',
+        label: '切换至名录列表视图',
+        subtitle: '紧凑表格化编目视图',
+        keywords: ['列表', '名录', 'list', 'view'],
+        group: 'action',
+      },
+      {
+        id: 'toggle-spotlight',
+        label: spotlightCollapsed ? '展开今日策展导览' : '折叠今日策展导览',
+        subtitle: '调整首页首屏高度，直达海报画廊',
+        keywords: ['折叠', '展开', '导览', 'spotlight', '首屏'],
+        group: 'action',
+      },
+      {
+        id: 'toggle-theme',
+        label: theme === 'dark' ? '切换至宣纸浅色模式' : '切换至暗房深色模式',
+        subtitle: '在馆藏宣纸与胶片暗房视觉间切换',
+        keywords: ['主题', '深色', '浅色', '暗房', 'theme', 'dark', 'light'],
+        group: 'action',
+      },
+      {
+        id: 'blindbox',
+        label: '今晚看啥 · 盲盒选片',
+        subtitle: '从想看与馆藏中随机抽取一部作品',
+        keywords: ['盲盒', '随机', '今晚看啥', 'random', 'blindbox'],
+        group: 'action',
+      },
+      {
+        id: 'quotes-wall',
+        label: '打开光影金句本',
+        subtitle: '浏览已摘录的台词与影评金句',
+        keywords: ['金句', '台词', 'quote', 'quotes'],
+        group: 'action',
+      },
+      {
+        id: 'global-map',
+        label: '打开全局关系星图',
+        subtitle: '探索影视、影人与角色之间的影史脉络',
+        keywords: ['关系', '星图', '图谱', 'graph', 'map'],
+        group: 'action',
+      },
+      {
+        id: 'poster-export',
+        label: '海报墙拼图导出',
+        subtitle: '将当前筛选藏品生成高清分享海报',
+        keywords: ['导出', '拼图', '分享', 'export'],
+        group: 'action',
+      },
+      {
+        id: 'nav-library',
+        label: '前往藏馆画廊',
+        keywords: ['藏馆', '首页', '画廊', 'library', 'home'],
+        group: 'navigate',
+      },
+      {
+        id: 'nav-timeline',
+        label: '前往时光轴与票根册',
+        keywords: ['时光', '观影', '票根', 'timeline', 'tickets'],
+        group: 'navigate',
+      },
+      {
+        id: 'nav-search',
+        label: '前往全网收录搜索',
+        keywords: ['搜索', '收录', '联网', 'search'],
+        group: 'navigate',
+      },
+      {
+        id: 'nav-create',
+        label: '前往手动建档',
+        keywords: ['新建', '手动', '建档', 'create', 'add'],
+        group: 'navigate',
+      },
+      {
+        id: 'nav-profile',
+        label: '前往影迷年度报告与备份',
+        keywords: ['档案', '报告', '热力图', '备份', 'profile', 'report'],
+        group: 'navigate',
+      },
+    ],
+    [spotlightCollapsed, theme]
+  );
+
+  const handleRunCommandAction = (actionId: string) => {
+    switch (actionId) {
+      case 'darkroom':
+        if (displayItems.length === 0) {
+          setNotice('馆藏为空，先收录几部作品再开启暗房巡礼');
+          return;
+        }
+        setDarkroomOpen(true);
+        return;
+      case 'view-poster':
+        setActiveTab('library');
+        setViewMode('poster');
+        setNotice('已切换至纯海报墙视图');
+        return;
+      case 'view-grid':
+        setActiveTab('library');
+        setViewMode('grid');
+        return;
+      case 'view-list':
+        setActiveTab('library');
+        setViewMode('list');
+        return;
+      case 'toggle-spotlight':
+        setActiveTab('library');
+        handleToggleSpotlightCollapsed();
+        return;
+      case 'toggle-theme':
+        handleToggleTheme();
+        return;
+      case 'blindbox':
+        handleOpenWatchlistBlindBox();
+        return;
+      case 'quotes-wall':
+        setQuotesWallOpen(true);
+        return;
+      case 'global-map':
+        setGlobalMapInitialId(null);
+        setGlobalMapOpen(true);
+        return;
+      case 'poster-export':
+        setPosterWallConfig({
+          open: true,
+          itemIds: filteredItems.slice(0, 9).map((i) => i.id),
+          title: activeAlbum ? activeAlbum.name : '我的私人光影志',
+        });
+        return;
+      case 'nav-library':
+        setActiveTab('library');
+        return;
+      case 'nav-timeline':
+        setActiveTab('timeline');
+        return;
+      case 'nav-search':
+        setActiveTab('search');
+        return;
+      case 'nav-create':
+        setActiveTab('create');
+        return;
+      case 'nav-profile':
+        setActiveTab('profile');
+        return;
+      default:
+        return;
+    }
+  };
+
   const handleDeleteItem = async (id: string) => {
     const seq = (itemsMutationSeqRef.current += 1);
     const currentItems = itemsRef.current;
@@ -1553,6 +1792,14 @@ export default function App() {
     return n;
   }, [decadeFilter, regionFilter, ratingBucketFilter, completenessFilter]);
 
+  const activeMobileDrawerFilterCount = useMemo(() => {
+    let n = activeAdvancedFilterCount;
+    if (statusFilter !== 'all') n += 1;
+    if (activeTag.trim()) n += 1;
+    if (sortBy !== 'recent') n += 1;
+    return n;
+  }, [activeAdvancedFilterCount, statusFilter, activeTag, sortBy]);
+
   const activeFilterCount = useMemo(
     () =>
       countActiveLibraryFilters({
@@ -1655,6 +1902,8 @@ export default function App() {
               collector={collector}
               todayKey={todayKey}
               activeAlbumId={activeAlbumId}
+              collapsed={spotlightCollapsed}
+              onToggleCollapsed={handleToggleSpotlightCollapsed}
               onCheckInToday={handleCheckInToday}
               onOpenDetail={(it) => setSelectedItemId(it.id)}
               onOpenCardModal={(it) => setCardModalItemId(it.id)}
@@ -1692,19 +1941,19 @@ export default function App() {
               <section
                 aria-label="策展与视觉工坊"
                 data-testid="gallery-studio-bar"
-                className="mx-auto max-w-[1180px] px-4 pt-3.5 min-[420px]:px-5 md:px-8 md:pt-4"
+                className="mx-auto max-w-[1180px] px-4 pt-2.5 min-[420px]:px-5 md:px-8 md:pt-4"
               >
-                <div className="grid grid-cols-4 divide-x divide-[#EAE4D8] overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#FFFDF9]/92 shadow-[0_1px_2px_rgba(26,24,22,0.025)] dark:divide-[#2C2721] dark:border-[#2F2A24] dark:bg-[#1B1815]/92">
+                <div className="grid grid-cols-5 divide-x divide-[#EAE4D8] overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#FFFDF9]/92 shadow-[0_1px_2px_rgba(26,24,22,0.025)] dark:divide-[#2C2721] dark:border-[#2F2A24] dark:bg-[#1B1815]/92">
                   <button
                     type="button"
                     data-testid="studio-watchlist-blindbox-btn"
                     onClick={handleOpenWatchlistBlindBox}
-                    className="group flex min-h-[54px] flex-col items-center justify-center gap-1 px-2 py-2 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2.5 sm:px-3 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
+                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
                   >
                     <Dices className="h-4 w-4 shrink-0 text-[#B43B2B] dark:text-[#EB7865]" aria-hidden="true" />
                     <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[12px] font-medium sm:text-[13px]">今晚看啥</span>
-                      <span className="hidden text-[11px] text-[#8C857B] lg:inline dark:text-[#9A9184]">
+                      <span className="text-[11px] font-medium sm:text-[13px]">今晚看啥</span>
+                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
                         盲盒选片
                       </span>
                     </span>
@@ -1714,12 +1963,12 @@ export default function App() {
                     type="button"
                     data-testid="studio-quotes-wall-btn"
                     onClick={() => setQuotesWallOpen(true)}
-                    className="group flex min-h-[54px] flex-col items-center justify-center gap-1 px-2 py-2 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2.5 sm:px-3 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
+                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
                   >
                     <Quote className="h-4 w-4 shrink-0 text-[#9B7228] dark:text-[#E4C37A]" aria-hidden="true" />
                     <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[12px] font-medium sm:text-[13px]">金句本</span>
-                      <span className="hidden text-[11px] text-[#8C857B] lg:inline dark:text-[#9A9184]">
+                      <span className="text-[11px] font-medium sm:text-[13px]">金句本</span>
+                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
                         台词摘录
                       </span>
                     </span>
@@ -1732,13 +1981,28 @@ export default function App() {
                       setGlobalMapInitialId(null);
                       setGlobalMapOpen(true);
                     }}
-                    className="group flex min-h-[54px] flex-col items-center justify-center gap-1 px-2 py-2 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2.5 sm:px-3 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
+                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
                   >
                     <Compass className="h-4 w-4 shrink-0 text-[#467362] dark:text-[#7AB59E]" aria-hidden="true" />
                     <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[12px] font-medium sm:text-[13px]">关系星图</span>
-                      <span className="hidden text-[11px] text-[#8C857B] lg:inline dark:text-[#9A9184]">
+                      <span className="text-[11px] font-medium sm:text-[13px]">关系星图</span>
+                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
                         影史脉络
+                      </span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="studio-darkroom-btn"
+                    onClick={() => setDarkroomOpen(true)}
+                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
+                  >
+                    <MonitorPlay className="h-4 w-4 shrink-0 text-[#8E6523] dark:text-[#E4C37A]" aria-hidden="true" />
+                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                      <span className="text-[11px] font-medium sm:text-[13px]">暗房巡礼</span>
+                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
+                        全屏放映
                       </span>
                     </span>
                   </button>
@@ -1753,12 +2017,12 @@ export default function App() {
                         title: activeAlbum ? activeAlbum.name : '我的私人光影志',
                       })
                     }
-                    className="group flex min-h-[54px] flex-col items-center justify-center gap-1 px-2 py-2 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2.5 sm:px-3 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
+                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
                   >
                     <Grid3x3 className="h-4 w-4 shrink-0 text-[#3F3A34] dark:text-[#DDD6C9]" aria-hidden="true" />
                     <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[12px] font-medium sm:text-[13px]">海报墙</span>
-                      <span className="hidden text-[11px] text-[#8C857B] lg:inline dark:text-[#9A9184]">
+                      <span className="text-[11px] font-medium sm:text-[13px]">海报墙</span>
+                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
                         拼图导出
                       </span>
                     </span>
@@ -1768,7 +2032,7 @@ export default function App() {
             )}
 
             {/* Archival Catalog Search + Editorial Category & Filter Bar */}
-            <section className="mx-auto max-w-[1180px] px-4 pt-4 pb-2 min-[420px]:px-5 md:px-8 md:pt-5">
+            <section className="mx-auto max-w-[1180px] px-4 pt-3 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-5 md:pb-2">
               {/* Integrated Search Bar (Filter Library OR Submit to Online Search) */}
               <form
                 onSubmit={handleQuickBarSubmit}
@@ -1791,10 +2055,12 @@ export default function App() {
                     onChange={(e) => setLibraryQuery(e.target.value)}
                     placeholder={
                       items.length === 0
-                        ? '输入片名、导演、演员或角色，按回车即刻全网收录…'
-                        : '筛查馆藏，或回车全网搜片…'
+                        ? '输入片名、影人或角色，回车收录…'
+                        : '搜馆藏，或回车全网搜…'
                     }
-                    className="h-11 w-full rounded-xl border border-[#DFD9CE] bg-[#FFFDF9] pl-10 pr-10 text-[16px] text-[#1A1816] placeholder:text-[#8E867B] transition-colors focus:border-[#1A1816] focus:bg-white focus:outline-none md:h-10 md:pr-12 md:text-[13px] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#F3EFE6] dark:placeholder:text-[#857D71] dark:focus:border-[#D4AF6A] [&::-webkit-search-cancel-button]:hidden"
+                    className={`h-11 w-full rounded-xl border border-[#DFD9CE] bg-[#FFFDF9] pl-9 text-[15px] text-[#1A1816] placeholder:text-[#8E867B] transition-colors focus:border-[#1A1816] focus:bg-white focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#F3EFE6] dark:placeholder:text-[#857D71] dark:focus:border-[#D4AF6A] [&::-webkit-search-cancel-button]:hidden ${
+                      libraryQuery ? 'pr-9' : 'pr-3'
+                    }`}
                   />
                   {libraryQuery ? (
                     <button
@@ -1825,11 +2091,25 @@ export default function App() {
                 >
                   联网搜
                 </button>
+
+                <button
+                  type="button"
+                  data-testid="open-command-palette-btn"
+                  onClick={() => setCommandPaletteOpen(true)}
+                  aria-label="打开快捷指令面板"
+                  title="全局快捷指令面板 (⌘K / Ctrl+K)"
+                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#D5CEC2] bg-[#FFFDF9] px-3 text-[13px] font-medium text-[#564F47] whitespace-nowrap cursor-pointer transition-colors hover:border-[#1A1816] hover:text-[#1A1816] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#C4BCB0] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B43B2B] md:hidden dark:text-[#E4C37A]" aria-hidden="true" />
+                  <span className="md:hidden">快捷</span>
+                  <Command className="hidden h-3.5 w-3.5 shrink-0 md:inline-block" aria-hidden="true" />
+                  <span className="hidden font-mono text-[11px] md:inline">K</span>
+                </button>
               </form>
 
               {/* Editorial Underline Category Tabs + Quiet Filter/Sort/View Controls (Only when archive has items) */}
               {items.length > 0 && (
-                <div className="mt-4 flex flex-col gap-3 border-b border-[#E4DFD5] pb-3 lg:flex-row lg:items-end lg:justify-between lg:pb-0 dark:border-[#2E2924]">
+                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#E4DFD5] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#2E2924]">
                   <div
                     role="group"
                     aria-label="藏品分类"
@@ -1851,7 +2131,7 @@ export default function App() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setActiveCategory(cat.id)}
-                          className={`relative pb-2.5 pt-1 text-[14px] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 cursor-pointer transition-colors md:pb-3 md:text-[13px] ${
+                          className={`relative pb-2 pt-0.5 text-[14px] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 cursor-pointer transition-colors md:pb-3 md:pt-1 md:text-[13px] ${
                             active
                               ? 'text-[#1A1816] dark:text-[#FAF7F0]'
                               : 'text-[#746C61] hover:text-[#1A1816] dark:text-[#9E9588] dark:hover:text-[#F3EFE6]'
@@ -1880,9 +2160,7 @@ export default function App() {
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end lg:pb-2">
                     <div
-                      className={`grid w-full min-w-0 gap-2 sm:flex sm:w-auto sm:items-center ${
-                        tagRegistry.length > 0 ? 'grid-cols-3' : 'grid-cols-2'
-                      }`}
+                      className="hidden sm:flex sm:w-auto sm:items-center sm:gap-2"
                     >
                       <label htmlFor="mobile-status-filter" className="sr-only">
                         按状态筛选
@@ -1953,15 +2231,23 @@ export default function App() {
                           aria-expanded={advancedFiltersOpen}
                           onClick={() => setAdvancedFiltersOpen((v) => !v)}
                           className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                            advancedFiltersOpen || activeAdvancedFilterCount > 0
+                            advancedFiltersOpen ||
+                            activeAdvancedFilterCount > 0 ||
+                            activeMobileDrawerFilterCount > 0
                               ? 'border-[#1A1816] bg-[#1A1816] text-white dark:border-[#F3EFE6] dark:bg-[#F3EFE6] dark:text-[#141210]'
                               : 'border-[#E2DCD1] bg-[#FFFDF9] text-[#564F47] hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
                           }`}
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>筛选</span>
+                          <span className="sm:hidden">筛选与排序</span>
+                          <span className="hidden sm:inline">筛选</span>
+                          {activeMobileDrawerFilterCount > 0 && (
+                            <span className="font-mono text-[11px] tabular-nums sm:hidden">
+                              ({activeMobileDrawerFilterCount})
+                            </span>
+                          )}
                           {activeAdvancedFilterCount > 0 && (
-                            <span className="font-mono text-[11px] tabular-nums">
+                            <span className="hidden font-mono text-[11px] tabular-nums sm:inline">
                               ({activeAdvancedFilterCount})
                             </span>
                           )}
@@ -2008,7 +2294,7 @@ export default function App() {
                           {filteredItems.length} 件
                         </span>
 
-                        {/* Grid / List View Mode Switcher */}
+                        {/* Grid / Poster / List View Mode Switcher */}
                         <div
                           role="group"
                           aria-label="视图切换"
@@ -2019,6 +2305,7 @@ export default function App() {
                             data-testid="view-mode-grid"
                             aria-pressed={viewMode === 'grid'}
                             aria-label="画廊网格视图"
+                            title="画廊网格"
                             onClick={() => setViewMode('grid')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'grid'
@@ -2030,9 +2317,25 @@ export default function App() {
                           </button>
                           <button
                             type="button"
+                            data-testid="view-mode-poster"
+                            aria-pressed={viewMode === 'poster'}
+                            aria-label="纯海报墙视图"
+                            title="纯海报墙"
+                            onClick={() => setViewMode('poster')}
+                            className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
+                              viewMode === 'poster'
+                                ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                                : 'text-[#6E665C] hover:text-[#1A1816] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                            }`}
+                          >
+                            <Image className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
                             data-testid="view-mode-list"
                             aria-pressed={viewMode === 'list'}
                             aria-label="名录列表视图"
+                            title="名录列表"
                             onClick={() => setViewMode('list')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'list'
@@ -2049,12 +2352,84 @@ export default function App() {
                 </div>
               )}
 
-              {/* Collapsible Multi-Dimensional Faceted Filters */}
+              {/* Collapsible Multi-Dimensional Faceted Filters (Includes Status/Tag/Sort on Mobile) */}
               {items.length > 0 && advancedFiltersOpen && (
                 <div
                   data-testid="advanced-filters-panel"
                   className="mt-3 rounded-2xl border border-[#E4DFD5] bg-white p-3.5 dark:border-[#322D27] dark:bg-[#1D1A17]"
                 >
+                  {/* Mobile-Only Status / Tag / Sort Controls Inside Drawer */}
+                  <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-[#EFEAE0] pb-3 sm:hidden dark:border-[#2C2721]">
+                    <div>
+                      <label
+                        htmlFor="drawer-status-filter"
+                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                      >
+                        收藏状态
+                      </label>
+                      <select
+                        id="drawer-status-filter"
+                        value={statusFilter}
+                        onChange={(e) =>
+                          setStatusFilter(
+                            e.target.value as 'all' | CollectionStatus
+                          )
+                        }
+                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                      >
+                        <option value="all">全部状态</option>
+                        <option value="favorite">挚爱</option>
+                        <option value="watched">已看 / 已收录</option>
+                        <option value="watching">在追 / 关注中</option>
+                        <option value="watchlist">想看 / 待补档</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="drawer-sort-select"
+                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                      >
+                        排序方式
+                      </label>
+                      <select
+                        id="drawer-sort-select"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as SortOption)}
+                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                      >
+                        <option value="recent">最近收录</option>
+                        <option value="rating">评分最高</option>
+                        <option value="year">年代最新</option>
+                        <option value="title">名称排序</option>
+                      </select>
+                    </div>
+
+                    {tagRegistry.length > 0 && (
+                      <div className="col-span-2">
+                        <label
+                          htmlFor="drawer-tag-filter"
+                          className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        >
+                          标签筛选
+                        </label>
+                        <select
+                          id="drawer-tag-filter"
+                          value={activeTag}
+                          onChange={(e) => setActiveTag(e.target.value)}
+                          className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        >
+                          <option value="">全部标签</option>
+                          {tagRegistry.map((entry) => (
+                            <option key={entry.name} value={entry.name}>
+                              {entry.name} ({entry.count})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     <div>
                       <label
@@ -2279,6 +2654,7 @@ export default function App() {
                 setSelectedItemId(item.id);
               }}
               onQuickUpdateStatus={handleQuickUpdateStatus}
+              onIncrementProgress={handleIncrementProgress}
               onOpenCardModal={(item) => setCardModalItemId(item.id)}
               onJumpToSearch={jumpToSearch}
               onJumpToCreate={() => jumpToCreate()}
@@ -2364,6 +2740,14 @@ export default function App() {
             onReplaceAll={handleReplaceAll}
             onFilterByTag={handleFilterByTag}
             onFilterByCategory={handleFilterByCategory}
+            onSelectItem={(itemId) => setSelectedItemId(itemId)}
+            onFilterByCreatorName={(name) => {
+              setActiveTab('library');
+              setActiveCategory('all');
+              setActiveAlbumId('');
+              setActiveTag('');
+              setLibraryQuery(name);
+            }}
             onJumpToSearch={() => jumpToSearch()}
           />
         )}
@@ -2554,6 +2938,45 @@ export default function App() {
         allItems={displayItems}
         onClose={() => setShowcaseCustomizerOpen(false)}
         onSave={handleSaveShowcase}
+      />
+
+      <CommandPaletteModal
+        open={commandPaletteOpen}
+        items={displayItems}
+        albums={collector.albums}
+        actions={commandPaletteActions}
+        spotlightCollapsed={spotlightCollapsed}
+        theme={theme}
+        onClose={() => setCommandPaletteOpen(false)}
+        onSelectItem={(it) => {
+          setCommandPaletteOpen(false);
+          setSelectedItemId(it.id);
+        }}
+        onSelectAlbum={(alb) => {
+          setCommandPaletteOpen(false);
+          setActiveTab('library');
+          setActiveAlbumId(alb.id);
+          setActiveTag('');
+          setLocatedItemId(null);
+        }}
+        onRunAction={(actionId) => {
+          setCommandPaletteOpen(false);
+          handleRunCommandAction(actionId);
+        }}
+        onOnlineSearch={(q) => {
+          setCommandPaletteOpen(false);
+          jumpToSearch(q);
+        }}
+      />
+
+      <DarkroomExhibitionModal
+        open={darkroomOpen}
+        items={displayItems}
+        onClose={() => setDarkroomOpen(false)}
+        onInspectItem={(it) => {
+          setDarkroomOpen(false);
+          setSelectedItemId(it.id);
+        }}
       />
     </div>
   );

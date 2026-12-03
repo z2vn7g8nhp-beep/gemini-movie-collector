@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Heart, Layers, Star } from 'lucide-react';
+import { ArrowUpRight, Check, Heart, Layers, Plus, Star } from 'lucide-react';
 import type { ArchiveCategory, ArchiveItem, CollectionStatus } from '../types/archive';
 import {
   CATEGORY_LABELS,
@@ -14,13 +14,17 @@ import {
   type Point2D,
 } from '../utils/quickStatusMenu';
 import { getArchiveCardVisualClasses } from '../utils/uiHelpers';
+import {
+  computeProgressPercent,
+  formatProgressCompact,
+} from '../utils/watchProgress';
 import { ArchivalImage } from './ArchivalImage';
 import { QuickStatusPopover } from './QuickStatusPopover';
 import exhibitionFilmPlate from '../assets/images/film_mood_for_love_1795056021110.jpg';
 import exhibitionDirectorPlate from '../assets/images/person_director_portrait_1795056021998.jpg';
 import exhibitionCharacterPlate from '../assets/images/char_chow_mowan_1795056022176.jpg';
 
-export type ArchiveViewMode = 'grid' | 'list';
+export type ArchiveViewMode = 'grid' | 'poster' | 'list';
 
 const EXHIBITION_PLATES: Array<{
   num: string;
@@ -71,6 +75,7 @@ interface ArchiveGridProps {
   onToggleBatchSelect?: (id: string) => void;
   onSelectItem: (item: ArchiveItem) => void;
   onQuickUpdateStatus?: (item: ArchiveItem, status: CollectionStatus) => void;
+  onIncrementProgress?: (item: ArchiveItem) => void;
   onOpenCardModal?: (item: ArchiveItem) => void;
   onJumpToSearch: (query?: string, category?: ArchiveCategory) => void;
   onJumpToCreate: () => void;
@@ -97,6 +102,7 @@ export function ArchiveGrid({
   onToggleBatchSelect,
   onSelectItem,
   onQuickUpdateStatus,
+  onIncrementProgress,
   onOpenCardModal,
   onJumpToSearch,
   onJumpToCreate,
@@ -493,6 +499,164 @@ export function ArchiveGrid({
     );
   }
 
+  if (viewMode === 'poster') {
+    return (
+      <section
+        aria-label="纯海报墙陈列"
+        data-testid="archive-grid"
+        data-view-mode="poster"
+        className="mx-auto max-w-[1220px] px-3 pt-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[420px]:px-4 md:px-8 md:pb-16"
+      >
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 lg:gap-3.5">
+          {items.map((item) => {
+            const isFavorite = item.status === 'favorite';
+            const isSelected = batchMode && selectedIdSet.has(item.id);
+            const isLocated = !batchMode && locatedItemId === item.id;
+            const progressLabel = item.progress
+              ? formatProgressCompact(item.progress)
+              : '';
+
+            return (
+              <article
+                key={item.id}
+                className="group relative aspect-[2/3] overflow-hidden rounded-[10px] bg-[#1D1A17] shadow-[0_6px_18px_-12px_rgba(20,16,12,0.45)] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <button
+                  ref={(node) => setCardButtonRef(item.id, node)}
+                  type="button"
+                  data-testid={`archive-card-${item.id}`}
+                  data-status={item.status}
+                  data-located={isLocated ? 'true' : undefined}
+                  aria-current={isLocated ? 'true' : undefined}
+                  onClick={(e) => handleCardClick(item, e)}
+                  onPointerDown={(e) => handleCardPointerDown(item, e)}
+                  onPointerMove={handleCardPointerMove}
+                  onPointerUp={cancelLongPress}
+                  onPointerCancel={cancelLongPress}
+                  onPointerLeave={cancelLongPress}
+                  onContextMenu={(e) => handleCardContextMenu(item, e)}
+                  onKeyDown={(e) => handleCardKeyDown(item, e)}
+                  aria-pressed={batchMode ? isSelected : undefined}
+                  aria-label={`查看${CATEGORY_LABELS[item.category]}「${item.title}」详情`}
+                  className={`relative block h-full w-full text-left cursor-pointer ${
+                    isSelected
+                      ? 'ring-2 ring-[#B43B2B]'
+                      : isLocated
+                        ? 'ring-2 ring-[#B43B2B] dark:ring-[#E4C37A]'
+                        : isFavorite
+                          ? 'ring-1 ring-[#C9A45C]/70'
+                          : 'ring-1 ring-black/10 dark:ring-white/10'
+                  }`}
+                >
+                  <ArchivalImage
+                    src={item.coverUrl}
+                    alt={`${item.title}海报`}
+                    title={item.title}
+                    category={item.category}
+                    className="h-full w-full"
+                    imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                  />
+
+                  {/* Touch-Visible Minimalist Scrim on Mobile, Pure Hover/Focus Scrim on Desktop */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0B09]/96 via-[#0D0B09]/76 to-transparent px-2 pb-2 pt-9 opacity-100 transition-opacity duration-200 sm:px-2.5 sm:pb-2.5 sm:pt-10 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                    <p className="line-clamp-1 font-editorial text-[11px] font-medium text-[#FAF7F0] sm:text-[13px]">
+                      {item.title}
+                    </p>
+                    <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[9.5px] text-[#D4CBBF] tabular-nums sm:text-[10px]">
+                      <span className="truncate">
+                        {item.year || CATEGORY_LABELS[item.category]}
+                      </span>
+                      {item.rating > 0 && (
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[#E8C882]">
+                          <Star className="h-2.5 w-2.5 fill-current" />
+                          {item.rating}.0
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {batchMode && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 ${
+                        isSelected
+                          ? 'border-white bg-[#B43B2B] text-white'
+                          : 'border-white/90 bg-[#1A1816]/65 text-transparent'
+                      }`}
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+
+                  {!batchMode && progressLabel && (
+                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded bg-[#141210]/82 px-1.5 py-0.5 font-mono text-[9px] text-[#F2D68A] backdrop-blur-xs md:bottom-1.5 md:left-auto md:right-1.5 md:top-auto md:group-hover:opacity-0 transition-opacity">
+                      {progressLabel}
+                    </span>
+                  )}
+
+                  {!batchMode && isFavorite && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#191613]/75 text-[#F28C7B] backdrop-blur-xs md:hidden"
+                    >
+                      <Heart className="h-3 w-3 fill-current" />
+                    </span>
+                  )}
+                </button>
+
+                {/* Hover Quick Favorite & Card Buttons */}
+                {!batchMode && (onQuickUpdateStatus || onOpenCardModal) && (
+                  <div className="absolute right-2 top-2 hidden items-center gap-1 md:flex">
+                    {onQuickUpdateStatus && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onQuickUpdateStatus(
+                            item,
+                            isFavorite ? 'watched' : 'favorite'
+                          )
+                        }
+                        aria-label={
+                          isFavorite ? `取消挚爱「${item.title}」` : `标记挚爱「${item.title}」`
+                        }
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg border backdrop-blur-xs transition-all cursor-pointer ${
+                          isFavorite
+                            ? 'border-[#F28C7B]/55 bg-[#191613]/82 text-[#F28C7B] opacity-95'
+                            : 'border-white/20 bg-[#191613]/75 text-white/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[#F28C7B]'
+                        }`}
+                      >
+                        <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
+                    {onOpenCardModal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCardModal(item)}
+                        aria-label={`实体藏卡「${item.title}」`}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/75 text-[#F2D68A] opacity-0 backdrop-blur-xs transition-all group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        {quickMenu && quickMenuItem && onQuickUpdateStatus && (
+          <QuickStatusPopover
+            item={quickMenuItem}
+            anchor={quickMenu.anchor}
+            onSelectStatus={onQuickUpdateStatus}
+            onClose={() => setQuickMenu(null)}
+          />
+        )}
+      </section>
+    );
+  }
+
   if (viewMode === 'list') {
     return (
       <section
@@ -628,7 +792,7 @@ export function ArchiveGrid({
                     )}
                   </div>
 
-                  <div className="hidden shrink-0 flex-col items-end gap-1 text-right sm:flex">
+                    <div className="hidden shrink-0 flex-col items-end gap-1 text-right sm:flex">
                     <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums">
                       {item.rating > 0 ? (
                         <>
@@ -645,12 +809,33 @@ export function ArchiveGrid({
                       )}
                     </span>
                     <span className="font-mono text-[11px] tabular-nums text-[#7A7268] dark:text-[#9E9588]">
-                      {relatedSummary || `${completeness.tierLabel} ${completeness.score}/5`}
+                      {item.progress
+                        ? formatProgressCompact(item.progress)
+                        : relatedSummary || `${completeness.tierLabel} ${completeness.score}/5`}
                     </span>
                   </div>
                 </button>
 
-                <div className="hidden shrink-0 items-center gap-1.5 md:flex">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {!batchMode &&
+                    item.progress &&
+                    onIncrementProgress &&
+                    !(
+                      item.progress.total !== undefined &&
+                      item.progress.current >= item.progress.total
+                    ) && (
+                      <button
+                        type="button"
+                        data-testid={`card-progress-inc-${item.id}`}
+                        onClick={() => onIncrementProgress(item)}
+                        aria-label={`将「${item.title}」进度加 1`}
+                        title={`追更 +1（${formatProgressCompact(item.progress)}）`}
+                        className="inline-flex min-h-[38px] min-w-[44px] items-center justify-center gap-0.5 rounded-xl border border-[#DFD6C5] bg-[#FAF6EC] px-2.5 font-mono text-xs font-semibold text-[#1A1816] transition-colors hover:border-[#B43B2B] hover:text-[#B43B2B] active:scale-95 cursor-pointer md:h-9 md:min-h-0 md:min-w-0 dark:border-[#3E362B] dark:bg-[#241F19] dark:text-[#E8C882] dark:hover:border-[#D4AF6A]"
+                      >
+                        <Plus className="h-3 w-3" />1
+                      </button>
+                    )}
+                  <div className="hidden items-center gap-1.5 md:flex">
                   {!batchMode && onQuickUpdateStatus && (
                     <button
                       type="button"
@@ -688,6 +873,7 @@ export function ArchiveGrid({
                       <Layers className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
+                  </div>
                 </div>
               </article>
             );
@@ -719,13 +905,6 @@ export function ArchiveGrid({
           const completeness = computeItemCompleteness(item);
           const isMasterpiece = completeness.tier === 'masterpiece';
           const isFavorite = item.status === 'favorite';
-          const metaPrefix = [
-            item.accessionNo,
-            CATEGORY_LABELS[item.category],
-            item.year,
-          ]
-            .filter(Boolean)
-            .join(' · ');
           const statusLabel = getStatusLabel(item.status, item.category);
 
           const isSelected = batchMode && selectedIdSet.has(item.id);
@@ -818,7 +997,12 @@ export function ArchiveGrid({
                   {/* Museum Catalog Typography */}
                   <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3 min-[420px]:px-3.5">
                     <p className="truncate font-mono text-[10px] tracking-[0.02em] text-[#837B70] tabular-nums dark:text-[#9A9184]">
-                      <span>{metaPrefix}</span>
+                      <span className="hidden sm:inline">{item.accessionNo} · </span>
+                      <span>
+                        {[CATEGORY_LABELS[item.category], item.year]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
                       <span aria-hidden="true"> · </span>
                       <span
                         className={
@@ -892,6 +1076,47 @@ export function ArchiveGrid({
                     </div>
                   </div>
                 </button>
+
+                {/* Optional Series / Franchise Watch Progress Strip with Quick +1 (Sibling of Card Button) */}
+                {!batchMode && item.progress && (
+                  <div className="flex items-center justify-between gap-2 border-t border-[#EFEAE0] bg-[#FAF7F1]/85 px-3 py-1.5 dark:border-[#2C2721] dark:bg-[#171411]/85">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] tabular-nums text-[#625C54] dark:text-[#BFB6A7]">
+                        <span className="truncate font-medium text-[#1A1816] dark:text-[#EFEAE0]">
+                          {formatProgressCompact(item.progress)}
+                        </span>
+                        {computeProgressPercent(item.progress) !== null && (
+                          <span>{computeProgressPercent(item.progress)}%</span>
+                        )}
+                      </div>
+                      {computeProgressPercent(item.progress) !== null && (
+                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#E5DEC9] dark:bg-[#2B2620]">
+                          <div
+                            className="h-full rounded-full bg-[#B43B2B] dark:bg-[#C9A45C]"
+                            style={{
+                              width: `${computeProgressPercent(item.progress)}%`,
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    {onIncrementProgress &&
+                      !(
+                        item.progress.total !== undefined &&
+                        item.progress.current >= item.progress.total
+                      ) && (
+                        <button
+                          type="button"
+                          data-testid={`card-progress-inc-${item.id}`}
+                          onClick={() => onIncrementProgress(item)}
+                          aria-label={`「${item.title}」追更进度加 1`}
+                          className="inline-flex min-h-[32px] min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-lg border border-[#DCD5C8] bg-white px-2 font-mono text-[11px] font-semibold text-[#1A1816] transition-colors hover:border-[#B43B2B] hover:text-[#B43B2B] active:scale-95 cursor-pointer sm:min-h-[26px] sm:min-w-0 sm:rounded-md sm:px-1.5 sm:text-[10px] dark:border-[#3E362B] dark:bg-[#24201B] dark:text-[#E8C882] dark:hover:border-[#D4AF6A]"
+                        >
+                          <Plus className="h-3 w-3 sm:h-2.5 sm:w-2.5" />1
+                        </button>
+                      )}
+                  </div>
+                )}
 
                 {/* Desktop Hover Quick Actions (Sibling Buttons, Valid DOM) */}
                 {!batchMode && (onQuickUpdateStatus || onOpenCardModal) && (

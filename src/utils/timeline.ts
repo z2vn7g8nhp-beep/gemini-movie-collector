@@ -264,10 +264,11 @@ export function buildTimelineGroups(
   };
 }
 
-export type TimelineViewMode = 'collected' | 'watched' | 'era';
+export type TimelineViewMode = 'collected' | 'watched' | 'tickets' | 'era';
 
 export interface WatchedTimelineEvent {
   eventId: string;
+  logId?: string;
   item: ArchiveItem;
   watchedAt: string; // YYYY-MM-DD
   monthKey: string;
@@ -277,6 +278,9 @@ export interface WatchedTimelineEvent {
   watchNumber: number; // 1 = 首刷, 2 = 二刷, etc.
   totalWatches: number;
   medium?: string;
+  venue?: string;
+  seat?: string;
+  companion?: string;
   note?: string;
   isExplicitLog: boolean;
 }
@@ -325,6 +329,7 @@ export function buildWatchedTimeline(
         const parts = extractTimelineDateParts(`${log.watchedAt}T12:00:00`);
         events.push({
           eventId: `${item.id}-${log.id}`,
+          logId: log.id,
           item,
           watchedAt: log.watchedAt,
           monthKey: parts.monthKey,
@@ -334,6 +339,9 @@ export function buildWatchedTimeline(
           watchNumber: idx + 1,
           totalWatches: ascLogs.length,
           medium: log.medium,
+          venue: log.venue,
+          seat: log.seat,
+          companion: log.companion,
           note: log.note,
           isExplicitLog: true,
         });

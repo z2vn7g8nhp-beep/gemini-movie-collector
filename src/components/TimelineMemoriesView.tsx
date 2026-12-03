@@ -7,6 +7,7 @@ import {
   History,
   Repeat,
   Star,
+  Ticket,
 } from 'lucide-react';
 import type { ArchiveCategory, ArchiveItem, WatchMedium } from '../types/archive';
 import { CATEGORY_LABELS, getRelatedItems } from '../utils/archive';
@@ -20,7 +21,14 @@ import {
   type TimelineOrder,
   type TimelineViewMode,
 } from '../utils/timeline';
+import {
+  collectTicketStubs,
+  type ArchivalTicketStub,
+  type TicketFilterMode,
+} from '../utils/ticketStub';
 import { ArchivalImage } from './ArchivalImage';
+import { TicketStubCard } from './TicketStubCard';
+import { TicketStubModal } from './TicketStubModal';
 
 interface TimelineMemoriesViewProps {
   items: ArchiveItem[];
@@ -39,6 +47,7 @@ const CAT_FILTERS: Array<{ id: 'all' | ArchiveCategory; label: string }> = [
 const VIEW_MODES: Array<{ id: TimelineViewMode; label: string }> = [
   { id: 'collected', label: '按收录' },
   { id: 'watched', label: '按观影' },
+  { id: 'tickets', label: '票根册' },
   { id: 'era', label: '按年代' },
 ];
 
@@ -54,6 +63,9 @@ export function TimelineMemoriesView({
   const [selectedCategory, setSelectedCategory] = useState<
     'all' | ArchiveCategory
   >('all');
+  const [ticketFilter, setTicketFilter] = useState<TicketFilterMode>('all');
+  const [inspectingStub, setInspectingStub] =
+    useState<ArchivalTicketStub | null>(null);
 
   const timeline = useMemo(
     () =>
@@ -81,6 +93,15 @@ export function TimelineMemoriesView({
         category: selectedCategory,
       }),
     [items, order, selectedCategory]
+  );
+
+  const ticketBook = useMemo(
+    () =>
+      collectTicketStubs(items, {
+        order,
+        filter: ticketFilter,
+      }),
+    [items, order, ticketFilter]
   );
 
   const activeMonthMeta = useMemo(
@@ -135,9 +156,11 @@ export function TimelineMemoriesView({
         : `共珍藏 ${timeline.summary.totalItems} 段光影记忆`
       : viewMode === 'watched'
         ? `共记录 ${watchedTimeline.totalEvents} 次银幕相逢`
-        : eraTimeline.earliestYear && eraTimeline.latestYear
-          ? `${eraTimeline.earliestYear} — ${eraTimeline.latestYear} 影史纵览`
-          : '按上映年代回溯光影';
+        : viewMode === 'tickets'
+          ? `共收存 ${ticketBook.totalCount} 张纪念电影票根`
+          : eraTimeline.earliestYear && eraTimeline.latestYear
+            ? `${eraTimeline.earliestYear} — ${eraTimeline.latestYear} 影史纵览`
+            : '按上映年代回溯光影';
 
   const headerSubtitle =
     viewMode === 'collected'
@@ -148,7 +171,9 @@ export function TimelineMemoriesView({
           : '按收录顺序重温每一次心动'
       : viewMode === 'watched'
         ? `手动打卡 ${watchedTimeline.explicitLogCount} 次 · 重温二刷 ${watchedTimeline.rewatchCount} 次`
-        : `共跨越 ${eraTimeline.decades.length} 个年代 · ${eraTimeline.totalDatedItems} 件含年份档案`;
+        : viewMode === 'tickets'
+          ? `影院 / IMAX ${ticketBook.cinemaCount} 张 · 重温留念 ${ticketBook.rewatchCount} 张 · 点击任意票根高清导出`
+          : `共跨越 ${eraTimeline.decades.length} 个年代 · ${eraTimeline.totalDatedItems} 件含年份档案`;
 
   return (
     <section
@@ -166,7 +191,9 @@ export function TimelineMemoriesView({
                 ? '收录时间轴'
                 : viewMode === 'watched'
                   ? '观影与重温轴'
-                  : '作品年代史'}
+                  : viewMode === 'tickets'
+                    ? '复古票根收集本'
+                    : '作品年代史'}
             </p>
             <h2 className="mt-1 font-editorial text-[23px] font-medium leading-tight text-[#FAF7F0] min-[420px]:text-[25px] md:text-2xl">
               {headerTitle}
@@ -198,12 +225,12 @@ export function TimelineMemoriesView({
           </button>
         </div>
 
-        {/* 3-Perspective Segmented Switcher inside Dark Header */}
+        {/* 4-Perspective Segmented Switcher inside Dark Header */}
         <div
           role="tablist"
           aria-label="时间轴视角切换"
           data-testid="timeline-mode-switcher"
-          className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1"
+          className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-white/10 p-1"
         >
           {VIEW_MODES.map((m) => {
             const active = viewMode === m.id;
@@ -270,6 +297,29 @@ export function TimelineMemoriesView({
                 {watchedTimeline.rewatchCount}
               </p>
               <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">重温次数</p>
+            </div>
+          </div>
+        )}
+
+        {viewMode === 'tickets' && (
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-3.5 text-center">
+            <div>
+              <p className="font-mono text-[20px] font-medium tabular-nums text-[#FAF7F0] md:text-lg">
+                {ticketBook.totalCount}
+              </p>
+              <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">总藏票根</p>
+            </div>
+            <div>
+              <p className="font-mono text-[20px] font-medium tabular-nums text-[#E4C37A] md:text-lg">
+                {ticketBook.cinemaCount}
+              </p>
+              <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">影院场次</p>
+            </div>
+            <div>
+              <p className="font-mono text-[20px] font-medium tabular-nums text-[#FAF7F0] md:text-lg">
+                {ticketBook.rewatchCount}
+              </p>
+              <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">重温留念</p>
             </div>
           </div>
         )}
@@ -351,31 +401,64 @@ export function TimelineMemoriesView({
           </div>
         )}
 
-        {/* Category Segmented Toggle */}
-        <div
-          role="group"
-          aria-label="按类型筛选时间轴"
-          className="grid grid-cols-4 gap-1 rounded-xl bg-[#ECE8DF] p-1 sm:max-w-sm dark:bg-[#231F1B]"
-        >
-          {CAT_FILTERS.map((cat) => {
-            const active = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`min-h-[42px] rounded-lg px-2 text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[38px] md:text-xs ${
-                  active
-                    ? 'bg-white text-[#1A1816] shadow-xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                    : 'text-[#625C54] dark:text-[#A59D90] dark:hover:text-[#F3EFE6]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Category Segmented Toggle OR Ticket Filter */}
+        {viewMode === 'tickets' ? (
+          <div
+            role="group"
+            aria-label="筛选纪念票根"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-[#ECE8DF] p-1 sm:max-w-sm dark:bg-[#231F1B]"
+          >
+            {(
+              [
+                { id: 'all', label: `全部票根 (${ticketBook.totalCount})` },
+                { id: 'cinema', label: `影院场次 (${ticketBook.cinemaCount})` },
+                { id: 'rewatch', label: `重温二刷 (${ticketBook.rewatchCount})` },
+              ] as const
+            ).map((opt) => {
+              const active = ticketFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTicketFilter(opt.id)}
+                  className={`min-h-[42px] rounded-lg px-2 text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[38px] md:text-xs ${
+                    active
+                      ? 'bg-white text-[#1A1816] shadow-xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                      : 'text-[#625C54] dark:text-[#A59D90] dark:hover:text-[#F3EFE6]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            role="group"
+            aria-label="按类型筛选时间轴"
+            className="grid grid-cols-4 gap-1 rounded-xl bg-[#ECE8DF] p-1 sm:max-w-sm dark:bg-[#231F1B]"
+          >
+            {CAT_FILTERS.map((cat) => {
+              const active = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`min-h-[42px] rounded-lg px-2 text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[38px] md:text-xs ${
+                    active
+                      ? 'bg-white text-[#1A1816] shadow-xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                      : 'text-[#625C54] dark:text-[#A59D90] dark:hover:text-[#F3EFE6]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 3A. COLLECTED MODE */}
@@ -868,6 +951,45 @@ export function TimelineMemoriesView({
             )}
           </div>
         ))}
+
+      {/* 3D. VINTAGE TICKET STUB BINDER MODE */}
+      {viewMode === 'tickets' &&
+        (ticketBook.stubs.length === 0 ? (
+          <div
+            data-testid="timeline-tickets-empty"
+            className="rounded-2xl border border-[#E4DFD5] bg-white px-6 py-12 text-center dark:border-[#322D27] dark:bg-[#1D1A17]"
+          >
+            <Ticket className="mx-auto h-8 w-8 text-[#C4BCB0] dark:text-[#6E665C]" aria-hidden="true" />
+            <p className="mt-2.5 font-editorial text-base font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+              当前筛选下暂无纪念票根
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#7A7268] dark:text-[#A59D90]">
+              在任意影视档案中记录观影日期、影院厅号与座位号，或将影片标为「已看/挚爱」，即可收集专属复古检票票根。
+            </p>
+          </div>
+        ) : (
+          <div
+            data-testid="timeline-tickets-grid"
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+          >
+            {ticketBook.stubs.map((stub) => (
+              <TicketStubCard
+                key={stub.ticketId}
+                stub={stub}
+                onClick={() => setInspectingStub(stub)}
+              />
+            ))}
+          </div>
+        ))}
+
+      <TicketStubModal
+        stub={inspectingStub}
+        onClose={() => setInspectingStub(null)}
+        onOpenArchive={(itemId) => {
+          const match = items.find((i) => i.id === itemId);
+          if (match) onSelectItem(match);
+        }}
+      />
     </section>
   );
 }

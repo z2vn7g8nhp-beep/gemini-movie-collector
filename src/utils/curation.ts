@@ -130,6 +130,9 @@ export function addWatchLogToItem(
     id: entry.id || `wl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     watchedAt: cleanDate,
     medium: entry.medium || 'streaming',
+    venue: entry.venue?.trim() || undefined,
+    seat: entry.seat?.trim() || undefined,
+    companion: entry.companion?.trim() || undefined,
     note: entry.note?.trim() || undefined,
   };
   return sortWatchLogsDesc([nextEntry, ...(item.watchLogs || [])]);

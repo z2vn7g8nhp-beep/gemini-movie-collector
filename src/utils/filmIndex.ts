@@ -75,6 +75,98 @@ export function findIndexedFilmId(title: string, originalTitle?: string, year?: 
   return names.length && matches.length === 1 ? matches[0].id : undefined;
 }
 
+export interface IndexedFilmSummary {
+  id: string;
+  title: string;
+  originalTitle?: string;
+  year?: string;
+  kind?: string;
+}
+
+/**
+ * Resolves a film title (and optional originalTitle / year) to a local indexed IMDb record
+ * for zero-latency credit lookups when building person collaboration networks.
+ */
+export function findIndexedFilmByTitle(
+  title: string,
+  originalTitle?: string,
+  year?: string
+): IndexedFilmSummary | undefined {
+  const exactWithYear = findIndexedFilmId(title, originalTitle, year);
+  if (exactWithYear) {
+    const rec = byId.get(exactWithYear);
+    if (rec) {
+      return {
+        id: rec.id,
+        title: rec.title,
+        originalTitle: rec.originalTitle || undefined,
+        year: rec.year || undefined,
+        kind: rec.kind || undefined,
+      };
+    }
+  }
+
+  const candidateKeys = [title, originalTitle]
+    .filter((s): s is string => Boolean(s?.trim()))
+    .map((s) => normalizeEntityKey(s))
+    .filter((k) => k.length >= 2);
+  if (candidateKeys.length === 0) return undefined;
+
+  const exactMatches = records.filter((rec) =>
+    candidateKeys.some((key) => rec.keys.includes(key))
+  );
+  if (exactMatches.length === 0) return undefined;
+
+  if (year && /^\d{4}$/.test(year)) {
+    const sameYear = exactMatches.find((rec) => rec.year === year);
+    if (sameYear) {
+      return {
+        id: sameYear.id,
+        title: sameYear.title,
+        originalTitle: sameYear.originalTitle || undefined,
+        year: sameYear.year || undefined,
+        kind: sameYear.kind || undefined,
+      };
+    }
+    const nearYear = exactMatches.find(
+      (rec) => rec.year && Math.abs(Number(rec.year) - Number(year)) <= 1
+    );
+    if (nearYear) {
+      return {
+        id: nearYear.id,
+        title: nearYear.title,
+        originalTitle: nearYear.originalTitle || undefined,
+        year: nearYear.year || undefined,
+        kind: nearYear.kind || undefined,
+      };
+    }
+  }
+
+  // Prefer movie over series if ambiguous, and prefer records with exact title match
+  const primaryKey = candidateKeys[0];
+  const ranked = [...exactMatches].sort((a, b) => {
+    const aDirect = normalizeEntityKey(a.title) === primaryKey ? 2 : 0;
+    const bDirect = normalizeEntityKey(b.title) === primaryKey ? 2 : 0;
+    if (bDirect !== aDirect) return bDirect - aDirect;
+    const aMovie = a.kind === 'movie' ? 1 : 0;
+    const bMovie = b.kind === 'movie' ? 1 : 0;
+    if (bMovie !== aMovie) return bMovie - aMovie;
+    return Number(b.year || 0) - Number(a.year || 0);
+  });
+
+  const best = ranked[0];
+  return best
+    ? {
+        id: best.id,
+        title: best.title,
+        originalTitle: best.originalTitle || undefined,
+        year: best.year || undefined,
+        kind: best.kind || undefined,
+      }
+    : undefined;
+}
+
+
 export function searchFilmIndex(query: string): OnlineSearchResult[] {
   const direct = parseImdbUrlOrId(query);
   const key = normalizeEntityKey(query);

@@ -13,12 +13,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Columns2,
   ExternalLink,
   ImagePlus,
   Layers,
   Link2,
   Loader2,
   Maximize2,
+  PanelRight,
   PencilLine,
   Pin,
   Plus,
@@ -73,7 +75,9 @@ import { DetailCrossJumpBar } from './DetailCrossJumpBar';
 import { DetailMedalShowcase } from './DetailMedalShowcase';
 import { DetailRelationGraph } from './DetailRelationGraph';
 import { DetailTagManager } from './DetailTagManager';
+import { PersonNetworkGraph } from './PersonNetworkGraph';
 import { WatchLogSection } from './WatchLogSection';
+import { WatchProgressSection } from './WatchProgressSection';
 import {
   type DrawerPhase,
   type DrawerPresenceState,
@@ -91,7 +95,23 @@ import {
   buildDossierSectionTabs,
   computeActiveDossierSection,
   computeReadingProgress,
+  getDossierSectionOrder,
 } from '../utils/dossierLayout';
+import {
+  detectDownwardDismiss,
+  detectHorizontalSwipe,
+  type TouchPoint,
+} from '../utils/touchGestures';
+
+const DRAWER_WIDE_STORAGE_KEY = 'cinearchive.drawerWide.v1';
+
+function loadDrawerWideMode(): boolean {
+  try {
+    return window.localStorage.getItem(DRAWER_WIDE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function retainKnownLists(next: OnlineRelationsResponse, previous: OnlineRelationsResponse | null) {
   if (!previous) return next;
@@ -274,7 +294,38 @@ function DetailDrawerShell({
     useState<DrawerSwitchDirection>('neutral');
   const [hasSwitchedItem, setHasSwitchedItem] = useState(false);
   const [bodyHydrated, setBodyHydrated] = useState(() => prefersReducedMotion);
+  const [wideMode, setWideMode] = useState<boolean>(() => loadDrawerWideMode());
+  const [isLgViewport, setIsLgViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : false
+  );
   const pendingSectionJumpRef = useRef<DossierSectionId | null>(null);
+  const dismissSwipeStartRef = useRef<TouchPoint | null>(null);
+  const heroSwipeStartRef = useRef<TouchPoint | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsLgViewport(e.matches);
+    setIsLgViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const handleToggleWideMode = () => {
+    setWideMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(DRAWER_WIDE_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const useWideLayout = wideMode && isLgViewport;
 
   const motionClasses = useMemo(
     () => getDrawerMotionClasses(phase, prefersReducedMotion),
@@ -891,14 +942,16 @@ function DetailDrawerShell({
           notes: getOffset(editFormRef.current),
           graph: getOffset(graphSectionRef.current),
         },
-        Math.max(0, el.scrollHeight - el.clientHeight)
+        Math.max(0, el.scrollHeight - el.clientHeight),
+        96,
+        getDossierSectionOrder(item.category)
       );
       if (nextActive !== activeSectionRef.current) {
         activeSectionRef.current = nextActive;
         setActiveSection(nextActive);
       }
     });
-  }, [bodyHydrated]);
+  }, [bodyHydrated, item.category]);
 
   const handleQuickRating = (starVal: number) => {
     const nextRating = rating === starVal ? 0 : starVal;
@@ -1029,6 +1082,318 @@ function DetailDrawerShell({
     onClose();
   };
 
+  const handleChangeProgress = async (next: ArchiveItem['progress']) => {
+    await onUpdateItem(item.id, { progress: next });
+    setSavedFeedback(next ? '追更进度已更新' : '已清除追更进度');
+  };
+
+  const posterPlateBlock = (
+    <div
+      className={
+        useWideLayout
+          ? 'mx-auto w-full max-w-[264px]'
+          : 'w-[114px] shrink-0 self-start min-[420px]:w-[126px] sm:w-[140px]'
+      }
+    >
+      <button
+        type="button"
+        data-testid="poster-lightbox-trigger"
+        onClick={() => {
+          if (item.coverUrl) {
+            setPosterLightboxOpen(true);
+          } else {
+            setCoverPickerOpen(true);
+          }
+        }}
+        aria-label={
+          item.coverUrl
+            ? `放大赏析「${item.title}」海报`
+            : `为「${item.title}」选择封面`
+        }
+        className="gallery-cover-frame group relative block w-full overflow-hidden rounded-[12px] border border-[#DFD8CA] shadow-[0_12px_28px_-14px_rgba(24,18,12,0.38)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B43B2B] dark:border-[#3A342C] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.75)]"
+      >
+        <ArchivalImage
+          src={item.coverUrl}
+          alt={`${item.title}封面`}
+          title={item.title}
+          category={item.category}
+          className="aspect-[3/4] w-full rounded-[11px]"
+          imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        />
+        {item.coverUrl && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/72 text-[#F5F1E8] opacity-85 backdrop-blur-xs transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        data-testid="change-cover-btn"
+        onClick={() => setCoverPickerOpen(true)}
+        className="mt-2 inline-flex min-h-[34px] w-full items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[#625C54] transition-colors hover:bg-[#ECE6DB]/80 hover:text-[#1A1816] whitespace-nowrap cursor-pointer md:text-[11px] dark:text-[#A89F92] dark:hover:bg-[#27221D] dark:hover:text-[#F3EFE6]"
+      >
+        <ImagePlus className="h-3.5 w-3.5 shrink-0 text-[#B43B2B] dark:text-[#EB7865]" aria-hidden="true" />
+        <span>更换封面</span>
+      </button>
+    </div>
+  );
+
+  const identityHeaderBlock = (
+    <>
+      {/* Unboxed Completeness Kicker */}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+        <span
+          className={`font-medium tracking-[0.04em] ${
+            completeness.tier === 'masterpiece'
+              ? 'text-[#8E6523] dark:text-[#E4C37A]'
+              : 'text-[#6E675E] dark:text-[#B8AFA2]'
+          }`}
+        >
+          {completeness.tierLabel}级
+        </span>
+        <span className="font-mono tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+          {completeness.score}/{completeness.maxScore}
+        </span>
+        <span
+          aria-hidden="true"
+          className="inline-grid w-14 grid-cols-5 gap-0.5"
+        >
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <span
+              key={idx}
+              className={`h-[2px] rounded-full ${
+                idx < completeness.score
+                  ? completeness.tier === 'masterpiece'
+                    ? 'bg-[#A67C37] dark:bg-[#D4AF6A]'
+                    : 'bg-[#B43B2B] dark:bg-[#E06856]'
+                  : 'bg-[#DDD6C9] dark:bg-[#353029]'
+              }`}
+            />
+          ))}
+        </span>
+        {completeness.tier !== 'masterpiece' && completeness.missingLabels[0] && (
+          <button
+            type="button"
+            onClick={handleJumpToEditNotes}
+            className="text-[#8E6523] underline decoration-[#CBB896] underline-offset-4 transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#E4C37A] dark:decoration-[#6B593B] dark:hover:text-[#F5DC9B]"
+          >
+            补齐「{completeness.missingLabels[0]}」
+          </button>
+        )}
+      </div>
+
+      {/* Title & Subtitle */}
+      <h2
+        id="detail-drawer-title"
+        className={`mt-2 font-editorial font-medium leading-[1.2] tracking-[0.01em] text-[#1A1816] dark:text-[#F5F1E8] ${
+          useWideLayout
+            ? 'text-[34px]'
+            : 'text-[24px] min-[420px]:text-[26px] sm:text-[28px]'
+        }`}
+      >
+        {charTitleParts.primaryName}
+      </h2>
+      {isCharacter && charTitleParts.secondaryAlias && (
+        <p className="mt-0.5 text-[14px] font-medium text-[#524C44] dark:text-[#C4BCB0]">
+          {charTitleParts.secondaryAlias}
+        </p>
+      )}
+      {item.originalTitle && (
+        <p className="mt-1 break-words text-[13px] tracking-[0.01em] text-[#7A7268] md:text-xs dark:text-[#A59D90]">
+          {item.originalTitle}
+        </p>
+      )}
+
+      {isCharacter ? (
+        <div className="mt-2 space-y-1 text-[13px] text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+          {(item.relatedWorkTitle || linkedWorkItem) && (
+            <p className="truncate">
+              <span className="text-[#8C857B] dark:text-[#9A9184]">出处：</span>
+              {linkedWorkItem ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectRelated(linkedWorkItem)}
+                  className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
+                >
+                  《{linkedWorkItem.title}》
+                </button>
+              ) : (
+                <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                  《{item.relatedWorkTitle}》
+                </span>
+              )}
+            </p>
+          )}
+          {(item.portrayedBy || linkedActorItem) && (
+            <p className="truncate">
+              <span className="text-[#8C857B] dark:text-[#9A9184]">饰演：</span>
+              {linkedActorItem ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectRelated(linkedActorItem)}
+                  className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
+                >
+                  {linkedActorItem.title}
+                </button>
+              ) : (
+                <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                  {item.portrayedBy}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+      ) : (
+        item.subtitle && (
+          <p className="mt-1.5 text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C8C0B4]">
+            {item.subtitle}
+          </p>
+        )
+      )}
+    </>
+  );
+
+  const quickControlsBlock = (
+    <>
+      {/* Instant 1-Click 5-Star Rating */}
+      <div
+        data-testid="hero-quick-rating"
+        className={`${useWideLayout ? 'mt-0' : 'mt-3.5'} flex items-center gap-0.5 sm:gap-1`}
+        onMouseLeave={() => setHoverRating(null)}
+      >
+        {[1, 2, 3, 4, 5].map((starVal) => {
+          const displayVal = hoverRating ?? item.rating;
+          const filled = starVal <= displayVal;
+          return (
+            <button
+              key={starVal}
+              type="button"
+              data-testid={`hero-star-${starVal}`}
+              onMouseEnter={() => setHoverRating(starVal)}
+              onClick={() => void handleQuickRating(starVal)}
+              aria-label={
+                item.rating === starVal
+                  ? `取消 ${starVal} 星评分`
+                  : `评为 ${starVal} 星`
+              }
+              aria-pressed={item.rating >= starVal}
+              className="flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 active:scale-95 cursor-pointer disabled:opacity-50 sm:h-8 sm:w-8"
+            >
+              <Star
+                className={`h-[19px] w-[19px] transition-colors sm:h-[18px] sm:w-[18px] ${
+                  filled
+                    ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
+                    : 'text-[#CFC7B9] hover:text-[#B43B2B]/60 dark:text-[#4D453C] dark:hover:text-[#EB7865]/70'
+                }`}
+              />
+            </button>
+          );
+        })}
+        <span className="ml-1.5 shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[#625C54] dark:text-[#B8AFA2]">
+          {item.rating > 0 ? (
+            <>
+              <span>{item.rating}.0</span>
+              <span className="hidden sm:inline"> / 5</span>
+            </>
+          ) : (
+            '点击评分'
+          )}
+        </span>
+      </div>
+
+      {/* Instant 1-Click 4-State Status Switcher */}
+      <div
+        data-testid="hero-quick-status"
+        role="group"
+        aria-label="快捷切换收藏状态"
+        className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl border border-[#E2DBD0] bg-[#FAF8F3]/90 p-1 dark:border-[#322D27] dark:bg-[#1B1815]/90"
+      >
+        {STATUS_CHOICES.map((st) => {
+          const active = item.status === st;
+          const isFav = st === 'favorite';
+          return (
+            <button
+              key={st}
+              type="button"
+              data-testid={`hero-status-${st}`}
+              aria-pressed={active}
+              onClick={() => void handleQuickStatus(st)}
+              className={`min-h-[38px] rounded-lg px-1.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 sm:min-h-[34px] ${
+                active
+                  ? isFav
+                    ? 'bg-[#221D17] text-[#F2D68A] shadow-xs dark:bg-[#E4C37A] dark:text-[#141210]'
+                    : 'bg-[#1A1816] text-[#F7F5F0] shadow-xs dark:bg-[#F3EFE6] dark:text-[#141210]'
+                  : 'text-[#625C54] hover:bg-[#EFEAE0] hover:text-[#1A1816] dark:text-[#A59D90] dark:hover:bg-[#2A2520] dark:hover:text-[#F3EFE6]'
+              }`}
+            >
+              {getStatusLabel(st, item.category)}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  const accessionLedgerBlock = (
+    <dl
+      data-testid="dossier-accession-ledger"
+      className={`grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[#E6E0D5] pt-4 dark:border-[#2C2721] ${
+        useWideLayout ? '' : 'sm:grid-cols-3'
+      }`}
+    >
+      {accessionMetadataRows.map((row) => (
+        <div key={row.key} className="min-w-0">
+          <dt className="text-[11px] tracking-[0.06em] text-[#8C857B] dark:text-[#8E8578]">
+            {row.label}
+          </dt>
+          <dd
+            className={`mt-0.5 truncate text-[13px] font-medium text-[#1A1816] md:text-xs dark:text-[#EFEAE0] ${
+              row.mono ? 'font-mono tabular-nums' : ''
+            }`}
+          >
+            {row.href ? (
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex max-w-full items-center gap-1 text-[#1A1816] underline decoration-[#C9C0B1] underline-offset-4 transition-colors hover:text-[#B43B2B] dark:text-[#EFEAE0] dark:decoration-[#5A5247] dark:hover:text-[#E4C37A]"
+              >
+                <span className="truncate">{row.value}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
+            ) : (
+              row.value
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+
+  const crossJumpBlock = (
+    <DetailCrossJumpBar
+      item={item}
+      allItems={allItems}
+      albums={albums}
+      onJumpToAlbum={(albumId, focusItemId) =>
+        onJumpToAlbum?.(albumId, focusItemId)
+      }
+      onJumpToTag={(tag, focusItemId) => onFilterByTag(tag, focusItemId)}
+      onAddToAlbum={onAddToAlbum}
+    />
+  );
+
+  const watchProgressBlock =
+    item.category === 'film' ? (
+      <WatchProgressSection
+        progress={item.progress}
+        onChangeProgress={handleChangeProgress}
+      />
+    ) : null;
+
   return (
     <div
       role="dialog"
@@ -1047,9 +1412,27 @@ function DetailDrawerShell({
       <div
         data-testid="detail-drawer-panel"
         data-state={phase}
-        className={`archive-sidebar-panel relative flex max-h-[92dvh] w-full max-w-full flex-col overflow-hidden rounded-t-3xl bg-[#F7F5F0] shadow-[0_-14px_34px_-12px_rgba(20,16,12,0.28)] [contain:layout_style] will-change-transform md:h-full md:max-h-full md:max-w-[600px] md:rounded-none md:border-l md:border-[#DFD9CD] md:shadow-[-18px_0_38px_-14px_rgba(20,16,12,0.24)] dark:bg-[#141210] ${motionClasses.panel}`}
+        data-wide-mode={useWideLayout ? 'true' : 'false'}
+        className={`archive-sidebar-panel relative flex h-[94dvh] max-h-[94dvh] w-full max-w-full flex-col overflow-hidden rounded-t-3xl bg-[#F7F5F0] shadow-[0_-14px_34px_-12px_rgba(20,16,12,0.28)] [contain:layout_style] will-change-transform transition-[max-width] duration-200 md:h-full md:max-h-full md:max-w-[600px] md:rounded-none md:border-l md:border-[#DFD9CD] md:shadow-[-18px_0_38px_-14px_rgba(20,16,12,0.24)] dark:bg-[#141210] ${
+          wideMode ? 'lg:max-w-[1140px] xl:max-w-[1200px]' : ''
+        } ${motionClasses.panel}`}
       >
-        {/* Mobile Drag Handle */}
+        {/* Mobile Swipe-Down-to-Dismiss Handle + Sticky Header */}
+        <div
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            if (t) dismissSwipeStartRef.current = { x: t.clientX, y: t.clientY };
+          }}
+          onTouchEnd={(e) => {
+            const start = dismissSwipeStartRef.current;
+            dismissSwipeStartRef.current = null;
+            const t = e.changedTouches[0];
+            if (start && t && detectDownwardDismiss(start, { x: t.clientX, y: t.clientY })) {
+              onClose();
+            }
+          }}
+          className="shrink-0"
+        >
         <div
           className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden"
           aria-hidden="true"
@@ -1058,7 +1441,7 @@ function DetailDrawerShell({
         </div>
 
         {/* Sticky Sheet Header */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 py-2.5 min-[420px]:px-5 dark:border-[#2E2924] dark:bg-[#141210]/95">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 py-2 min-[420px]:px-5 md:py-2.5 dark:border-[#2E2924] dark:bg-[#141210]/95">
           <div className="min-w-0 flex-1 overflow-hidden">
             <div
               key={item.id}
@@ -1073,8 +1456,8 @@ function DetailDrawerShell({
               <span className="hidden truncate min-[420px]:inline">{CATEGORY_LABELS[item.category]}档案</span>
               {positionLabel && (
                 <>
-                  <span aria-hidden="true" className="hidden sm:inline">·</span>
-                  <span className="hidden text-[#8C857B] sm:inline dark:text-[#9A9184]">{positionLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="shrink-0 text-[#8C857B] dark:text-[#9A9184]">{positionLabel}</span>
                 </>
               )}
             </div>
@@ -1106,6 +1489,31 @@ function DetailDrawerShell({
                 </button>
               </div>
             )}
+            <button
+              type="button"
+              data-testid="drawer-wide-toggle-btn"
+              aria-pressed={wideMode}
+              onClick={handleToggleWideMode}
+              aria-label={wideMode ? '切换回侧栏模式' : '切换至宽屏展厅模式'}
+              title={wideMode ? '切换回侧栏模式' : '展开为宽屏杂志展厅'}
+              className={`hidden h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors lg:inline-flex ${
+                wideMode
+                  ? 'border-[#1A1816] bg-[#1A1816] text-[#F5F1E8] dark:border-[#E4C37A] dark:bg-[#2A241A] dark:text-[#F5DC9B]'
+                  : 'border-[#DCD6CB] bg-white text-[#4B453E] hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+              }`}
+            >
+              {wideMode ? (
+                <>
+                  <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>侧栏模式</span>
+                </>
+              ) : (
+                <>
+                  <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>宽屏展厅</span>
+                </>
+              )}
+            </button>
             {onTogglePinShowcase && (
               <button
                 type="button"
@@ -1150,6 +1558,7 @@ function DetailDrawerShell({
             </button>
           </div>
         </div>
+        </div>
 
         {/* Scroll-Spy Section Anchor Strip + Hairline Reading Progress */}
         <nav
@@ -1161,6 +1570,7 @@ function DetailDrawerShell({
             relatedCount: relatedItems.length,
             tagCount: item.tags.length,
             hasUnsavedChanges: isDirty,
+            category: item.category,
           }).map((tab) => {
             const isActive = activeSection === tab.id;
             const isUnsavedNotes = tab.id === 'notes' && isDirty;
@@ -1214,308 +1624,114 @@ function DetailDrawerShell({
             data-testid="detail-drawer-content"
             data-item-id={item.id}
             data-transition-dir={switchDirection}
-            className={contentSwitchClass}
+            className={`${contentSwitchClass} ${useWideLayout ? 'relative' : ''}`}
           >
-              {/* Atmospheric Cinematic Hero */}
-              <div className="relative -mx-4 -mt-5 overflow-hidden px-4 pt-5 pb-5 min-[420px]:-mx-5 min-[420px]:px-5 sm:-mx-6 sm:px-6">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]"
-                >
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(201,164,92,0.12),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,106,0.14),transparent_60%)]" />
-                  {bodyHydrated && phase === 'open' && item.coverUrl && (
-                    <img
-                      src={item.coverUrl}
-                      alt=""
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full scale-105 object-cover opacity-[0.12] blur-lg saturate-110 transition-opacity duration-300 dark:opacity-[0.18]"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/35 via-[#F7F5F0]/78 to-[#F7F5F0] dark:from-[#141210]/40 dark:via-[#141210]/78 dark:to-[#141210]" />
-                </div>
-
-                <div className="relative flex gap-4 sm:gap-5">
-                  {/* Framed Poster Plate (Click to Lightbox + Quiet Inline Cover Action) */}
-                  <div className="w-[114px] shrink-0 self-start min-[420px]:w-[126px] sm:w-[140px]">
-                    <button
-                      type="button"
-                      data-testid="poster-lightbox-trigger"
-                      onClick={() => {
-                        if (item.coverUrl) {
-                          setPosterLightboxOpen(true);
-                        } else {
-                          setCoverPickerOpen(true);
-                        }
-                      }}
-                      aria-label={
-                        item.coverUrl
-                          ? `放大赏析「${item.title}」海报`
-                          : `为「${item.title}」选择封面`
-                      }
-                      className="gallery-cover-frame group relative block w-full overflow-hidden rounded-[12px] border border-[#DFD8CA] shadow-[0_12px_28px_-14px_rgba(24,18,12,0.38)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B43B2B] dark:border-[#3A342C] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.75)]"
-                    >
-                      <ArchivalImage
-                        src={item.coverUrl}
-                        alt={`${item.title}封面`}
-                        title={item.title}
-                        category={item.category}
-                        className="aspect-[3/4] w-full rounded-[11px]"
-                        imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                      />
-                      {item.coverUrl && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/72 text-[#F5F1E8] opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100"
-                        >
-                          <Maximize2 className="h-3.5 w-3.5" />
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="change-cover-btn"
-                      onClick={() => setCoverPickerOpen(true)}
-                      className="mt-2 inline-flex min-h-[34px] w-full items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[#625C54] transition-colors hover:bg-[#ECE6DB]/80 hover:text-[#1A1816] whitespace-nowrap cursor-pointer md:text-[11px] dark:text-[#A89F92] dark:hover:bg-[#27221D] dark:hover:text-[#F3EFE6]"
-                    >
-                      <ImagePlus className="h-3.5 w-3.5 shrink-0 text-[#B43B2B] dark:text-[#EB7865]" aria-hidden="true" />
-                      <span>更换封面</span>
-                    </button>
-                  </div>
-
-                  {/* Editorial Identity + Instant Inline Controls */}
-                  <div className="min-w-0 flex-1 pt-0.5">
-                    {/* Unboxed Completeness Kicker */}
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-                      <span
-                        className={`font-medium tracking-[0.04em] ${
-                          completeness.tier === 'masterpiece'
-                            ? 'text-[#8E6523] dark:text-[#E4C37A]'
-                            : 'text-[#6E675E] dark:text-[#B8AFA2]'
-                        }`}
-                      >
-                        {completeness.tierLabel}级
-                      </span>
-                      <span className="font-mono tabular-nums text-[#8C857B] dark:text-[#8E8578]">
-                        {completeness.score}/{completeness.maxScore}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="inline-grid w-14 grid-cols-5 gap-0.5"
-                      >
-                        {[0, 1, 2, 3, 4].map((idx) => (
-                          <span
-                            key={idx}
-                            className={`h-[2px] rounded-full ${
-                              idx < completeness.score
-                                ? completeness.tier === 'masterpiece'
-                                  ? 'bg-[#A67C37] dark:bg-[#D4AF6A]'
-                                  : 'bg-[#B43B2B] dark:bg-[#E06856]'
-                                : 'bg-[#DDD6C9] dark:bg-[#353029]'
-                            }`}
-                          />
-                        ))}
-                      </span>
-                      {completeness.tier !== 'masterpiece' && completeness.missingLabels[0] && (
-                        <button
-                          type="button"
-                          onClick={handleJumpToEditNotes}
-                          className="text-[#8E6523] underline decoration-[#CBB896] underline-offset-4 transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#E4C37A] dark:decoration-[#6B593B] dark:hover:text-[#F5DC9B]"
-                        >
-                          补齐「{completeness.missingLabels[0]}」
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Title & Subtitle */}
-                    <h2
-                      id="detail-drawer-title"
-                      className="mt-2 font-editorial text-[24px] font-medium leading-[1.22] tracking-[0.01em] text-[#1A1816] min-[420px]:text-[26px] sm:text-[28px] dark:text-[#F5F1E8]"
-                    >
-                      {charTitleParts.primaryName}
-                    </h2>
-                    {isCharacter && charTitleParts.secondaryAlias && (
-                      <p className="mt-0.5 text-[14px] font-medium text-[#524C44] dark:text-[#C4BCB0]">
-                        {charTitleParts.secondaryAlias}
-                      </p>
-                    )}
-                    {item.originalTitle && (
-                      <p className="mt-1 break-words text-[13px] tracking-[0.01em] text-[#7A7268] md:text-xs dark:text-[#A59D90]">
-                        {item.originalTitle}
-                      </p>
-                    )}
-
-                    {isCharacter ? (
-                      <div className="mt-2 space-y-1 text-[13px] text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
-                        {(item.relatedWorkTitle || linkedWorkItem) && (
-                          <p className="truncate">
-                            <span className="text-[#8C857B] dark:text-[#9A9184]">出处：</span>
-                            {linkedWorkItem ? (
-                              <button
-                                type="button"
-                                onClick={() => onSelectRelated(linkedWorkItem)}
-                                className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
-                              >
-                                《{linkedWorkItem.title}》
-                              </button>
-                            ) : (
-                              <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
-                                《{item.relatedWorkTitle}》
-                              </span>
-                            )}
-                          </p>
-                        )}
-                        {(item.portrayedBy || linkedActorItem) && (
-                          <p className="truncate">
-                            <span className="text-[#8C857B] dark:text-[#9A9184]">饰演：</span>
-                            {linkedActorItem ? (
-                              <button
-                                type="button"
-                                onClick={() => onSelectRelated(linkedActorItem)}
-                                className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
-                              >
-                                {linkedActorItem.title}
-                              </button>
-                            ) : (
-                              <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
-                                {item.portrayedBy}
-                              </span>
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      item.subtitle && (
-                        <p className="mt-1.5 text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C8C0B4]">
-                          {item.subtitle}
-                        </p>
-                      )
-                    )}
-
-                    {/* Instant 1-Click 5-Star Rating */}
-                    <div
-                      data-testid="hero-quick-rating"
-                      className="mt-3.5 flex items-center gap-0.5 sm:gap-1"
-                      onMouseLeave={() => setHoverRating(null)}
-                    >
-                      {[1, 2, 3, 4, 5].map((starVal) => {
-                        const displayVal = hoverRating ?? item.rating;
-                        const filled = starVal <= displayVal;
-                        return (
-                          <button
-                            key={starVal}
-                            type="button"
-                            data-testid={`hero-star-${starVal}`}
-                            onMouseEnter={() => setHoverRating(starVal)}
-                            onClick={() => void handleQuickRating(starVal)}
-                            aria-label={
-                              item.rating === starVal
-                                ? `取消 ${starVal} 星评分`
-                                : `评为 ${starVal} 星`
-                            }
-                            aria-pressed={item.rating >= starVal}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 active:scale-95 cursor-pointer disabled:opacity-50 sm:h-8 sm:w-8"
-                          >
-                            <Star
-                              className={`h-[17px] w-[17px] transition-colors sm:h-[18px] sm:w-[18px] ${
-                                filled
-                                  ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
-                                  : 'text-[#CFC7B9] hover:text-[#B43B2B]/60 dark:text-[#4D453C] dark:hover:text-[#EB7865]/70'
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
-                      <span className="ml-1.5 shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[#625C54] dark:text-[#B8AFA2]">
-                        {item.rating > 0 ? (
-                          <>
-                            <span>{item.rating}.0</span>
-                            <span className="hidden sm:inline"> / 5</span>
-                          </>
-                        ) : (
-                          '点击评分'
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Instant 1-Click 4-State Status Switcher */}
-                    <div
-                      data-testid="hero-quick-status"
-                      role="group"
-                      aria-label="快捷切换收藏状态"
-                      className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl border border-[#E2DBD0] bg-[#FAF8F3]/90 p-1 dark:border-[#322D27] dark:bg-[#1B1815]/90"
-                    >
-                      {STATUS_CHOICES.map((st) => {
-                        const active = item.status === st;
-                        const isFav = st === 'favorite';
-                        return (
-                          <button
-                            key={st}
-                            type="button"
-                            data-testid={`hero-status-${st}`}
-                            aria-pressed={active}
-                            onClick={() => void handleQuickStatus(st)}
-                            className={`min-h-[34px] rounded-lg px-1.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 ${
-                              active
-                                ? isFav
-                                  ? 'bg-[#221D17] text-[#F2D68A] shadow-xs dark:bg-[#E4C37A] dark:text-[#141210]'
-                                  : 'bg-[#1A1816] text-[#F7F5F0] shadow-xs dark:bg-[#F3EFE6] dark:text-[#141210]'
-                                : 'text-[#625C54] hover:bg-[#EFEAE0] hover:text-[#1A1816] dark:text-[#A59D90] dark:hover:bg-[#2A2520] dark:hover:text-[#F3EFE6]'
-                            }`}
-                          >
-                            {getStatusLabel(st, item.category)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Museum Accession Metadata Ledger */}
-              <dl
-                data-testid="dossier-accession-ledger"
-                className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[#E6E0D5] pt-4 sm:grid-cols-3 dark:border-[#2C2721]"
+            {useWideLayout && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-5 -right-6 -left-6 h-[240px] overflow-hidden [contain:strict]"
               >
-                {accessionMetadataRows.map((row) => (
-                  <div key={row.key} className="min-w-0">
-                    <dt className="text-[11px] tracking-[0.06em] text-[#8C857B] dark:text-[#8E8578]">
-                      {row.label}
-                    </dt>
-                    <dd
-                      className={`mt-0.5 truncate text-[13px] font-medium text-[#1A1816] md:text-xs dark:text-[#EFEAE0] ${
-                        row.mono ? 'font-mono tabular-nums' : ''
-                      }`}
-                    >
-                      {row.href ? (
-                        <a
-                          href={row.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex max-w-full items-center gap-1 text-[#1A1816] underline decoration-[#C9C0B1] underline-offset-4 transition-colors hover:text-[#B43B2B] dark:text-[#EFEAE0] dark:decoration-[#5A5247] dark:hover:text-[#E4C37A]"
-                        >
-                          <span className="truncate">{row.value}</span>
-                          <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        </a>
-                      ) : (
-                        row.value
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(201,164,92,0.12),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,106,0.14),transparent_60%)]" />
+                {bodyHydrated && phase === 'open' && item.coverUrl && (
+                  <img
+                    src={item.coverUrl}
+                    alt=""
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full scale-105 object-cover opacity-[0.1] blur-lg saturate-110 transition-opacity duration-300 dark:opacity-[0.16]"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/35 via-[#F7F5F0]/80 to-[#F7F5F0] dark:from-[#141210]/40 dark:via-[#141210]/80 dark:to-[#141210]" />
+              </div>
+            )}
 
-              {/* Quick Cross-Jump Strip: Album & Tag Index */}
-              <DetailCrossJumpBar
-                item={item}
-                allItems={allItems}
-                albums={albums}
-                onJumpToAlbum={(albumId, focusItemId) =>
-                  onJumpToAlbum?.(albumId, focusItemId)
-                }
-                onJumpToTag={(tag, focusItemId) => onFilterByTag(tag, focusItemId)}
-                onAddToAlbum={onAddToAlbum}
-              />
+            <div
+              className={
+                useWideLayout
+                  ? 'relative grid grid-cols-12 items-start gap-8 pt-1'
+                  : ''
+              }
+            >
+              {useWideLayout && (
+                <aside
+                  data-testid="drawer-wide-left-col"
+                  className="col-span-4 sticky top-4 space-y-4"
+                >
+                  {posterPlateBlock}
+                  <div>{quickControlsBlock}</div>
+                  {watchProgressBlock}
+                  {accessionLedgerBlock}
+                  {crossJumpBlock}
+                </aside>
+              )}
+
+              <div
+                data-testid={useWideLayout ? 'drawer-wide-right-col' : undefined}
+                className={useWideLayout ? 'col-span-8 min-w-0' : ''}
+              >
+                {useWideLayout ? (
+                  <div className="pb-2">{identityHeaderBlock}</div>
+                ) : (
+                  <>
+                    {/* Atmospheric Cinematic Hero (Swipe Left/Right on Mobile to Browse Adjacent Items) */}
+                    <div
+                      onTouchStart={(e) => {
+                        const t = e.touches[0];
+                        if (t) heroSwipeStartRef.current = { x: t.clientX, y: t.clientY };
+                      }}
+                      onTouchEnd={(e) => {
+                        const start = heroSwipeStartRef.current;
+                        heroSwipeStartRef.current = null;
+                        const t = e.changedTouches[0];
+                        if (!start || !t) return;
+                        const dir = detectHorizontalSwipe(start, {
+                          x: t.clientX,
+                          y: t.clientY,
+                        });
+                        if (dir === 'left' && onNextItem) handleNextItem();
+                        else if (dir === 'right' && onPrevItem) handlePrevItem();
+                      }}
+                      className="relative -mx-4 -mt-5 overflow-hidden px-4 pt-5 pb-5 min-[420px]:-mx-5 min-[420px]:px-5 sm:-mx-6 sm:px-6"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]"
+                      >
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(201,164,92,0.16),transparent_64%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,106,0.18),transparent_62%)]" />
+                        {bodyHydrated && phase === 'open' && item.coverUrl && (
+                          <img
+                            src={item.coverUrl}
+                            alt=""
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full scale-110 object-cover opacity-[0.2] blur-xl saturate-125 transition-opacity duration-300 dark:opacity-[0.26]"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/28 via-[#F7F5F0]/76 to-[#F7F5F0] dark:from-[#141210]/30 dark:via-[#141210]/76 dark:to-[#141210]" />
+                      </div>
+
+                      <div className="relative flex gap-3.5 sm:gap-5">
+                        {posterPlateBlock}
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          {identityHeaderBlock}
+                          {quickControlsBlock}
+                        </div>
+                      </div>
+
+                      {(onPrevItem || onNextItem) && (
+                        <div className="relative mt-3 flex items-center justify-center gap-2 font-mono text-[10px] tracking-[0.08em] text-[#8C857B] md:hidden dark:text-[#9A9184]">
+                          <span>← 左右滑动海报区切换上下件档案 →</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {watchProgressBlock && (
+                      <div className="mb-4">{watchProgressBlock}</div>
+                    )}
+                    {accessionLedgerBlock}
+                    {crossJumpBlock}
+                  </>
+                )}
 
               {/* Editorial Pull Quote */}
               {item.quote && (
@@ -1611,6 +1827,21 @@ function DetailDrawerShell({
               {/* Below-the-fold heavy modules mount seamlessly once the entry glide settles */}
               {bodyHydrated ? (
                 <>
+              {/* Dynamic D3 Force-Directed Relation Network for Person Archives */}
+              {item.category === 'person' && (
+                <div ref={graphSectionRef} className="scroll-mt-3">
+                  <PersonNetworkGraph
+                    person={item}
+                    allItems={allItems}
+                    onlineRelations={onlineRelations}
+                    relationsLoading={relationsLoading}
+                    onSelectItem={onSelectRelated}
+                    onCollectAndLink={onCollectAndLink}
+                    onOpenGlobalMap={onOpenGlobalMap}
+                  />
+                </div>
+              )}
+
               {/* Dedicated Tag Management: Autocomplete + Instant Same-Tag Filtering */}
               <div ref={relationsSectionRef} className="scroll-mt-3">
                 <DetailTagManager
@@ -2505,15 +2736,17 @@ function DetailDrawerShell({
 
           </form>
 
-          {/* Bottom Deep Relation SVG Network Graph Preview */}
-          <div ref={graphSectionRef} className="scroll-mt-3">
-            <DetailRelationGraph
-              item={item}
-              allItems={allItems}
-              onSelectItem={onSelectRelated}
-              onOpenGlobalMap={onOpenGlobalMap}
-            />
-          </div>
+          {/* Bottom Deep Relation SVG Network Graph Preview (Films & Characters) */}
+          {item.category !== 'person' && (
+            <div ref={graphSectionRef} className="scroll-mt-3">
+              <DetailRelationGraph
+                item={item}
+                allItems={allItems}
+                onSelectItem={onSelectRelated}
+                onOpenGlobalMap={onOpenGlobalMap}
+              />
+            </div>
+          )}
 
           {/* Quiet Destructive Action Row */}
           <div className="mt-5 flex items-center justify-between border-t border-[#E4DFD5] pt-3 dark:border-[#2E2924]">
@@ -2549,6 +2782,8 @@ function DetailDrawerShell({
               ) : (
                 <div className="mt-6 h-48" aria-hidden="true" />
               )}
+              </div>
+            </div>
           </div>
         </div>
 

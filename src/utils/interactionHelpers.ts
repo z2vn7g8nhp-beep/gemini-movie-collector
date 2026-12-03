@@ -34,6 +34,11 @@ export function serializeClearablePatch(
       }
     }
   }
+  if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
+    if (patch.progress === undefined || patch.progress === null) {
+      payload.progress = null;
+    }
+  }
   return payload;
 }
 
@@ -61,6 +66,13 @@ export function applyItemPatch(
       } else if (typeof raw === 'string') {
         next[field] = raw.trim();
       }
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
+    const rawProgress = (patch as Record<string, unknown>).progress;
+    if (rawProgress === null || rawProgress === undefined) {
+      delete next.progress;
     }
   }
 
