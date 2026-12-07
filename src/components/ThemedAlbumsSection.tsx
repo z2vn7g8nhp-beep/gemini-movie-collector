@@ -157,11 +157,11 @@ export function ThemedAlbumsSection({
                       : ''
                   }`}
                 >
-                  {/* Tactile Left Binder Spine Margin with 3 blush-lilac pearl ring punch holes */}
+                    {/* Tactile Left Binder Spine Margin with 3 blush-lilac pearl ring punch holes */}
                   <div className="relative flex">
                     <div
                       aria-hidden="true"
-                      className="flex w-[16px] shrink-0 flex-col items-center justify-evenly bg-gradient-to-b from-[#FDF0F7] via-[#F6EEFC] to-[#FCF1F6] py-5 dark:bg-[#1B152C]"
+                      className="flex w-[18px] shrink-0 flex-col items-center justify-evenly bg-gradient-to-b from-[#FDF0F7] via-[#F6EEFC] to-[#FCF1F6] py-6 dark:bg-[#1B152C]"
                     >
                       <span className="h-[7px] w-[7px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
                       <span className="h-[7px] w-[7px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
@@ -169,9 +169,9 @@ export function ThemedAlbumsSection({
                     </div>
 
                     {/* Right Main Binder Page Content */}
-                    <div className="album-binder-spine min-w-0 flex-1 py-2.5">
+                    <div className="album-binder-spine min-w-0 flex-1 py-3.5">
                       {/* Page Header */}
-                      <div className="flex items-start justify-between gap-2 px-3">
+                      <div className="flex items-start justify-between gap-2 px-4">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline gap-2">
                             <button
@@ -246,7 +246,7 @@ export function ThemedAlbumsSection({
                       </div>
 
                       {/* Iridescent Rose-to-Wisteria Progress Line */}
-                      <div className="mt-2 px-3">
+                      <div className="mt-2.5 px-4">
                         <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#F3E5F2] dark:bg-[#32274B]">
                           <div
                             className={`h-full rounded-full transition-[width] duration-300 ${
@@ -259,11 +259,11 @@ export function ThemedAlbumsSection({
                         </div>
                       </div>
 
-                      {/* Horizontal Swipeable Card-Pocket Row: ~3.5 cards visible at 370px */}
-                      <div className="relative mt-2.5">
+                      {/* Horizontal Swipeable Card-Pocket Row: aligned with page inner padding via scroll-px-4 */}
+                      <div className="relative mt-3">
                         <div
                           data-testid={`mobile-album-slots-rail-${album.id}`}
-                          className="deck-scroll-rail flex snap-x snap-mandatory gap-[8px] overflow-x-auto px-3 pb-0.5 pt-0.5"
+                          className="deck-scroll-rail flex snap-x snap-proximity scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 pt-0.5"
                         >
                           {binderSlots.map((slot) => {
                             if (slot.kind === 'filled') {
@@ -277,7 +277,7 @@ export function ThemedAlbumsSection({
                                   aria-label={`查看已集藏卡《${item.title}》`}
                                   className="foil-album-card-mini group flex w-[80px] shrink-0 snap-start flex-col overflow-hidden text-left cursor-pointer"
                                 >
-                                  <div className="relative h-[96px] w-full overflow-hidden bg-[#EFEDE9] dark:bg-[#221E1A]">
+                                  <div className="relative h-[96px] w-full overflow-hidden bg-[#F7EFFA] dark:bg-[#221A34]">
                                     <ArchivalImage
                                       src={item.coverUrl}
                                       alt={item.title}
@@ -291,12 +291,12 @@ export function ThemedAlbumsSection({
                                           : 'object-[50%_18%]'
                                       }
                                     />
-                                    <span className="pointer-events-none absolute top-1 left-1 rounded-[2px] bg-black/55 px-1 py-[0.5px] font-mono text-[8.5px] text-[#FFFDFC] tabular-nums">
+                                    <span className="pointer-events-none absolute top-1.5 left-1.5 rounded-[4px] border border-[#F6D88C]/35 bg-[#25173B]/75 px-1.5 py-[0.5px] font-mono text-[8.5px] text-[#FDF6E8] tabular-nums backdrop-blur-[2px]">
                                       {slot.slotNumber}
                                     </span>
                                   </div>
-                                  <div className="foil-card-nameplate px-1.5 py-1.5">
-                                    <p className="truncate font-editorial text-[11px] font-semibold leading-tight text-[#242221] dark:text-[#F4EFE6]">
+                                  <div className="foil-card-nameplate px-2 py-1.5">
+                                    <p className="truncate font-editorial text-[11px] font-semibold leading-tight text-[#3B2640] dark:text-[#FAF4FC]">
                                       {item.title}
                                     </p>
                                   </div>
@@ -377,12 +377,12 @@ export function ThemedAlbumsSection({
                         {/* Subtle right-edge pearl fade indicating swipeable cards ahead */}
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#FFFBFD] to-transparent dark:from-[#231C35]"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-[#FFFBFD] to-transparent dark:from-[#231C35]"
                         />
                       </div>
 
                       {/* Quiet Binder Footer */}
-                      <div className="mt-2.5 flex items-center justify-between gap-2 px-3 pt-1 text-[11px] text-[#8E6F92] dark:text-[#B4A0C6]">
+                      <div className="mt-2.5 flex items-center justify-between gap-2 px-4 pt-1 text-[11px] text-[#8E6F92] dark:text-[#B4A0C6]">
                         <span>
                           {progress.isComplete
                             ? '已加盖全册典藏印'
