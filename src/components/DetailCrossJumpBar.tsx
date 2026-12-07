@@ -14,6 +14,7 @@ interface DetailCrossJumpBarProps {
   onJumpToAlbum: (albumId: string, focusItemId: string) => void;
   onJumpToTag: (tag: string, focusItemId: string) => void;
   onAddToAlbum?: (albumId: string, itemId: string) => Promise<void>;
+  hideAddToAlbum?: boolean;
 }
 
 export function DetailCrossJumpBar({
@@ -23,6 +24,7 @@ export function DetailCrossJumpBar({
   onJumpToAlbum,
   onJumpToTag,
   onAddToAlbum,
+  hideAddToAlbum = false,
 }: DetailCrossJumpBarProps) {
   const [addingAlbum, setAddingAlbum] = useState(false);
 
@@ -44,8 +46,9 @@ export function DetailCrossJumpBar({
     return map;
   }, [allItems]);
 
-  const hasAlbumsBlock =
-    itemAlbums.length > 0 || (availableAlbums.length > 0 && Boolean(onAddToAlbum));
+  const showAddToAlbum =
+    !hideAddToAlbum && availableAlbums.length > 0 && Boolean(onAddToAlbum);
+  const hasAlbumsBlock = itemAlbums.length > 0 || showAddToAlbum;
   const hasTagsBlock = item.tags.length > 0;
 
   if (!hasAlbumsBlock && !hasTagsBlock) {
@@ -104,7 +107,7 @@ export function DetailCrossJumpBar({
               </button>
             ))}
 
-            {availableAlbums.length > 0 && onAddToAlbum && (
+            {showAddToAlbum && (
               <div className="relative inline-flex items-center">
                 <label htmlFor="drawer-add-to-album" className="sr-only">
                   收入收藏夹

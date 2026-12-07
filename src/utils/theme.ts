@@ -1,7 +1,7 @@
 export type ThemeMode = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'cinearchive.theme.v1';
-export const LIGHT_THEME_COLOR = '#F7F5F0';
+export const LIGHT_THEME_COLOR = '#F6F5F2';
 export const DARK_THEME_COLOR = '#141210';
 
 export function normalizeThemeMode(value: unknown): ThemeMode | null {

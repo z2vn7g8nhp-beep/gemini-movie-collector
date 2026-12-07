@@ -152,8 +152,9 @@ export function AlbumCuratorModal({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                placeholder="例如：港片黄金年代 / 诺兰时间迷宫"
                 required
-                className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CB] bg-white px-3 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CB] bg-white px-3 text-[16px] text-[#1A1816] placeholder:text-[#8E867B] focus:border-[#1A1816] focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
               />
             </div>
 

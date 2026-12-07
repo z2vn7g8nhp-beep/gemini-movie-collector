@@ -17,6 +17,7 @@ interface ArchivalImageProps {
   compact?: boolean;
   className?: string;
   imgClassName?: string;
+  objectPositionClassName?: string;
 }
 
 const FALLBACK_THEMES: Record<
@@ -54,6 +55,7 @@ export function ArchivalImage({
   compact = false,
   className = '',
   imgClassName = '',
+  objectPositionClassName,
 }: ArchivalImageProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
@@ -109,14 +111,14 @@ export function ArchivalImage({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#EAE4D8] dark:bg-[#231F1B] ${className}`}
+      className={`relative overflow-hidden bg-[#EFEDE9] dark:bg-[#231F1B] ${className}`}
     >
       {!showFallback ? (
         <>
           {!loaded && (
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[#EAE4D8] dark:bg-[#231F1B]"
+              className="absolute inset-0 bg-[#EFEDE9] dark:bg-[#231F1B]"
             />
           )}
           <img
@@ -146,7 +148,8 @@ export function ArchivalImage({
               }
             }}
             className={`h-full w-full object-cover ${
-              category === 'film' ? 'object-center' : 'object-top'
+              objectPositionClassName ??
+              (category === 'film' ? 'object-center' : 'object-top')
             } transition-[transform,opacity] duration-200 ease-out ${
               loaded ? 'opacity-100' : 'opacity-0'
             } ${imgClassName}`}

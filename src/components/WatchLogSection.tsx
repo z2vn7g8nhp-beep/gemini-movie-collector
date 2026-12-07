@@ -252,7 +252,7 @@ export function WatchLogSection({ item, onUpdateItem }: WatchLogSectionProps) {
       )}
 
       {logs.length > 0 && (
-        <ol className="relative mt-4 space-y-4 pl-5 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-[#E2DBD0] dark:before:bg-[#322D27]">
+        <ol className="mt-4 space-y-3">
           {logs.map((entry, idx) => {
             const watchSeq = totalCount - idx;
             const venueSummary = [
@@ -267,48 +267,46 @@ export function WatchLogSection({ item, onUpdateItem }: WatchLogSectionProps) {
               <li
                 key={entry.id}
                 data-testid={`watchlog-entry-${entry.id}`}
-                className="group relative flex items-start justify-between gap-2"
+                className="ticket-stub-card group flex items-stretch justify-between gap-3 px-4 py-3"
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute -left-5 top-1.5 h-[11px] w-[11px] rounded-full border-2 ${
-                    idx === 0
-                      ? 'border-[#B43B2B] bg-[#F7F5F0] dark:border-[#E4C37A] dark:bg-[#141210]'
-                      : 'border-[#CFC7B9] bg-[#F7F5F0] dark:border-[#534A40] dark:bg-[#141210]'
-                  }`}
-                />
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs tabular-nums text-[#625C54] dark:text-[#A59D90]">
-                    <span className="font-sans font-medium text-[#B43B2B] dark:text-[#E4C37A]">
-                      {watchSeq === 1 ? '首刷' : `第 ${watchSeq} 刷`}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums text-[#625C54] dark:text-[#A59D90]">
+                    <span
+                      className={`collectible-stamp ${
+                        watchSeq >= 2
+                          ? 'collectible-stamp-rewatch'
+                          : 'collectible-stamp-new'
+                      }`}
+                    >
+                      {watchSeq === 1 ? '首刷纪念' : `第 ${watchSeq} 刷`}
                     </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="h-3 w-3 text-[#8C857B] dark:text-[#9A9184]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 font-medium text-[#3A3530] dark:text-[#DED7CA]">
+                      <CalendarDays className="h-3 w-3 text-[#A67C37] dark:text-[#DFBF7A]" aria-hidden="true" />
                       {entry.watchedAt}
                     </span>
                     {entry.medium && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-sans text-[#4B453E] dark:text-[#C4BCB0]">
+                        <span className="font-sans text-[#5A534B] dark:text-[#C4BCB0]">
                           {WATCH_MEDIUM_LABELS[entry.medium] || entry.medium}
                         </span>
                       </>
                     )}
                   </div>
                   {venueSummary && (
-                    <p className="mt-1 text-xs text-[#736B60] dark:text-[#A9A094]">
+                    <p className="mt-1.5 text-xs text-[#736B60] dark:text-[#A9A094]">
                       {venueSummary}
                     </p>
                   )}
                   {entry.note && (
-                    <p className="mt-1 text-[13.5px] leading-[1.65] text-[#2E2A26] dark:text-[#E5DED2]">
+                    <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#282420] dark:text-[#E5DED2]">
                       {entry.note}
                     </p>
                   )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                {/* Perforated Ticket Stub Action Column */}
+                <div className="flex shrink-0 items-center gap-1 border-l border-dashed border-[#DDD4C4] pl-3 dark:border-[#383128]">
                   <button
                     type="button"
                     data-testid={`watchlog-ticket-btn-${entry.id}`}
@@ -318,7 +316,7 @@ export function WatchLogSection({ item, onUpdateItem }: WatchLogSectionProps) {
                       )
                     }
                     title="查看复古纪念票根"
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E0D9CC] bg-[#FAF7F1] px-2 text-[11px] font-medium text-[#5A534B] transition-colors hover:border-[#B43B2B] hover:text-[#B43B2B] cursor-pointer dark:border-[#3A332A] dark:bg-[#221E1A] dark:text-[#D5CEC2] dark:hover:border-[#D4AF6A] dark:hover:text-[#E8C882]"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D8CEBC] bg-[#FFFDF9] px-2.5 text-[11px] font-medium text-[#6C4F1F] transition-colors hover:border-[#B43B2B] hover:text-[#B43B2B] cursor-pointer dark:border-[#3D352B] dark:bg-[#221D17] dark:text-[#E8C882] dark:hover:border-[#E4C37A]"
                   >
                     <Ticket className="h-3 w-3" aria-hidden="true" />
                     <span>票根</span>

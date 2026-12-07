@@ -6,21 +6,21 @@
   --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #F7F5F0;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #EFECE5;
-  --color-ink: #1A1816;
-  --color-ink-muted: #625C54;
-  --color-ink-subtle: #8C857B;
-  --color-hairline: #E4DFD5;
-  --color-vermilion: #B43B2B;
-  --color-vermilion-dark: #932D20;
-  --color-foil: #C9A45C;
+  --color-canvas: #F6F5F2;
+  --color-surface: #FFFDFC;
+  --color-surface-muted: #EFEDE9;
+  --color-ink: #242221;
+  --color-ink-muted: #6C6763;
+  --color-ink-subtle: #8B8580;
+  --color-hairline: #E5E2DD;
+  --color-vermilion: #8E2825;
+  --color-vermilion-dark: #741F1D;
+  --color-foil: #C5A052;
 }
 
 :root {
-  --pie-slice-stroke: #FFFDF9;
-  --pie-empty-fill: #EAE4D9;
+  --pie-slice-stroke: #FFFDFC;
+  --pie-empty-fill: #E5E2DD;
   --tracking-optical: 0em;
 }
 
@@ -68,10 +68,7 @@ html.dark {
     line-height: 1.66;
     letter-spacing: calc(0.014em + var(--tracking-optical));
     background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(rgba(120, 102, 76, 0.04) 0.65px, transparent 0.65px),
-      radial-gradient(ellipse at top, rgba(255, 252, 245, 0.9), rgba(242, 237, 227, 0.45));
-    background-size: 18px 18px, 100% 100%;
+    background-image: none;
     transition: background-color 200ms ease, color 200ms ease;
   }
 
@@ -167,7 +164,7 @@ html.dark {
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #B43B2B;
+    outline: 2px solid #8E2825;
     outline-offset: 2px;
   }
 
@@ -199,41 +196,28 @@ html.dark {
 .gallery-card {
   position: relative;
   border-radius: 14px;
-  background-color: #FFFDF9;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 3px rgba(28, 22, 15, 0.03),
-    0 8px 20px -16px rgba(28, 22, 15, 0.14);
+  background-color: #FFFDFC;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
 }
 
 @media (hover: hover) {
   .gallery-card-interactive:hover {
     transform: translateY(-2px);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.96) inset,
-      0 4px 12px rgba(28, 22, 15, 0.05),
-      0 16px 30px -18px rgba(28, 22, 15, 0.2);
+    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.1);
   }
 }
 
 .gallery-card-masterpiece {
-  box-shadow:
-    0 1px 0 rgba(255, 249, 232, 0.95) inset,
-    0 2px 6px rgba(166, 124, 55, 0.06),
-    0 10px 22px -14px rgba(128, 92, 28, 0.14);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.06);
 }
 
-/* Subtle gilded outline glow for "挚爱" (favorite) archive cards in gallery & list */
+/* Crisp gold hairline rim for "挚爱" (favorite) archive cards on neutral white paper */
 .archive-card-favorite {
   position: relative;
-  border-color: rgba(196, 156, 82, 0.85);
-  background-image: linear-gradient(
-    180deg,
-    rgba(255, 252, 244, 0.98) 0%,
-    rgba(255, 253, 249, 1) 48%,
-    rgba(252, 248, 238, 0.96) 100%
-  );
+  border-color: rgba(197, 160, 82, 0.78);
+  background-color: #FFFDFC;
+  background-image: none;
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -248,51 +232,31 @@ html.dark {
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
-  box-shadow:
-    inset 0 0 0 1px rgba(236, 206, 138, 0.44),
-    inset 0 0 14px -10px rgba(206, 166, 92, 0.28);
+  box-shadow: none;
   transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .archive-card-favorite-grid {
-  box-shadow:
-    0 0 0 1px rgba(216, 180, 108, 0.28),
-    0 1px 0 rgba(255, 251, 238, 0.96) inset,
-    0 0 14px -5px rgba(201, 160, 80, 0.28),
-    0 10px 24px -14px rgba(154, 114, 42, 0.2);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.06);
 }
 
 .archive-card-favorite-list {
-  box-shadow:
-    0 0 0 1px rgba(216, 180, 108, 0.24),
-    0 1px 0 rgba(255, 251, 238, 0.96) inset,
-    0 0 12px -5px rgba(201, 160, 80, 0.24),
-    0 6px 16px -12px rgba(154, 114, 42, 0.16);
+  box-shadow: 0 2px 6px -4px rgba(0, 0, 0, 0.05);
 }
 
 @media (hover: hover) {
   .archive-card-favorite-grid:hover {
-    border-color: rgba(204, 164, 90, 1);
-    box-shadow:
-      0 0 0 1px rgba(226, 190, 118, 0.48),
-      0 1px 0 rgba(255, 252, 240, 0.98) inset,
-      0 0 20px -4px rgba(204, 162, 80, 0.38),
-      0 16px 32px -16px rgba(154, 114, 42, 0.26);
+    border-color: rgba(188, 148, 70, 0.95);
+    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.11);
   }
 
   .archive-card-favorite-list:hover {
-    border-color: rgba(204, 164, 90, 1);
-    box-shadow:
-      0 0 0 1px rgba(226, 190, 118, 0.44),
-      0 1px 0 rgba(255, 252, 240, 0.98) inset,
-      0 0 18px -4px rgba(204, 162, 80, 0.34),
-      0 10px 20px -12px rgba(154, 114, 42, 0.22);
+    border-color: rgba(188, 148, 70, 0.95);
+    box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.09);
   }
 
   .archive-card-favorite:hover::after {
-    box-shadow:
-      inset 0 0 0 1px rgba(240, 212, 146, 0.62),
-      inset 0 0 18px -10px rgba(206, 166, 92, 0.36);
+    box-shadow: none;
   }
 }
 
@@ -361,20 +325,22 @@ html.dark {
 
 .spotlight-hero-plaque {
   border-radius: 20px;
-  border-color: rgba(224, 190, 120, 0.24);
-  background-color: #161310;
-  background-image:
-    radial-gradient(circle at 18% 38%, rgba(228, 192, 118, 0.16), transparent 56%),
-    linear-gradient(160deg, #211D18 0%, #161310 56%, #12100D 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 245, 218, 0.14) inset,
-    0 0 0 1px rgba(212, 175, 106, 0.08),
-    0 18px 38px -20px rgba(10, 8, 5, 0.72),
-    0 6px 18px -12px rgba(20, 14, 6, 0.44);
+  border-color: #E5E2DD;
+  background-color: #FFFDFC;
+  background-image: none;
+  box-shadow: 0 2px 10px -6px rgba(0, 0, 0, 0.05);
 }
 
 .dark .spotlight-hero-plaque {
-  border-color: rgba(228, 195, 122, 0.3);
+  border-color: rgba(228, 195, 122, 0.28);
+  background-color: #161310;
+  background-image:
+    radial-gradient(
+      circle at var(--glow-x, 18%) var(--glow-y, 38%),
+      rgba(228, 192, 118, calc(0.18 * var(--glow-opacity, 0.55))),
+      transparent 56%
+    ),
+    linear-gradient(160deg, #211d18 0%, #161310 56%, #12100d 100%);
   box-shadow:
     0 1px 0 rgba(250, 228, 174, 0.16) inset,
     0 0 0 1px rgba(212, 175, 106, 0.12),
@@ -468,30 +434,13 @@ html.dark {
 }
 
 .showcase-card-warm-light {
-  background-color: #FFFDF9;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.92) inset,
-    0 1px 4px rgba(28, 22, 15, 0.025),
-    0 8px 20px -16px rgba(28, 22, 15, 0.12);
+  background-color: #FFFDFC;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
-.showcase-card-warm-light::before {
-  background: radial-gradient(
-    460px circle at var(--glow-x) var(--glow-y),
-    rgba(236, 195, 118, 0.22) 0%,
-    rgba(222, 176, 98, 0.1) 36%,
-    rgba(212, 162, 86, 0.03) 62%,
-    transparent 80%
-  );
-}
-
+.showcase-card-warm-light::before,
 .showcase-card-warm-light::after {
-  background: linear-gradient(
-    150deg,
-    rgba(242, 214, 156, 0.12) 0%,
-    rgba(235, 198, 126, 0.04) 48%,
-    transparent 80%
-  );
+  background: none;
 }
 
 @media (hover: hover) {
@@ -517,52 +466,25 @@ html.dark {
   }
 
   .showcase-card-warm-light:hover {
-    border-color: rgba(201, 164, 92, 0.56);
-    box-shadow:
-      0 1px 0 rgba(255, 252, 244, 0.98) inset,
-      0 6px 16px -10px rgba(34, 25, 14, 0.08),
-      0 16px 32px -18px rgba(196, 148, 70, 0.18);
+    border-color: #CFCBC4;
+    box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.1);
   }
 }
 
-/* Mathematically nested poster mat with subtle granular film-print finish */
+/* Crisp poster window: preserves true original photograph colors without tint overlays */
 .gallery-cover-frame {
   position: relative;
   border-radius: 9px;
   overflow: hidden;
-  box-shadow:
-    0 1px 2px rgba(20, 16, 11, 0.08),
-    0 6px 14px -8px rgba(20, 16, 11, 0.22),
-    0 0 0 1px rgba(140, 124, 98, 0.14);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
-.gallery-cover-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 252, 244, 0.08) 0%,
-    transparent 24%,
-    transparent 78%,
-    rgba(18, 14, 10, 0.14) 100%
-  );
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 252, 244, 0.16),
-    inset 0 -8px 14px -12px rgba(18, 14, 10, 0.22);
-}
-
-/* Warm granular paper mat aura for standalone archival frames */
+/* Neutral crisp paper mat for standalone archival frames */
 .gallery-paper-mat {
   position: relative;
   border-radius: 16px;
-  background: linear-gradient(180deg, #FFFDF9 0%, #F8F4EC 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 2px 8px rgba(28, 22, 15, 0.04),
-    0 10px 22px -14px rgba(28, 22, 15, 0.14);
+  background-color: #FFFDFC;
+  box-shadow: 0 2px 10px -6px rgba(0, 0, 0, 0.06);
 }
 
 /* Dark Mode Archival Surface & Gilded Fluorescent Rim System */
@@ -1167,13 +1089,13 @@ html.dark {
 
 @keyframes archiveCardLocated {
   0% {
-    box-shadow: 0 0 0 0 rgba(180, 59, 43, 0.42), 0 12px 28px -12px rgba(180, 59, 43, 0.3);
+    box-shadow: 0 0 0 0 rgba(142, 40, 37, 0.36), 0 8px 20px -12px rgba(0, 0, 0, 0.14);
   }
   65% {
-    box-shadow: 0 0 0 8px rgba(180, 59, 43, 0), 0 14px 32px -12px rgba(180, 59, 43, 0.24);
+    box-shadow: 0 0 0 8px rgba(142, 40, 37, 0), 0 10px 24px -12px rgba(0, 0, 0, 0.12);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(180, 59, 43, 0), 0 10px 24px -12px rgba(180, 59, 43, 0.18);
+    box-shadow: 0 0 0 0 rgba(142, 40, 37, 0), 0 6px 16px -12px rgba(0, 0, 0, 0.08);
   }
 }
 
@@ -1249,19 +1171,19 @@ html.dark {
   width: 12px;
   margin-top: 12px;
   border-radius: 9999px;
-  background-color: #B43B2B;
+  background-color: #8E2825;
   border: 0;
-  box-shadow: 0 0 0 2.5px #F7F5F0, 0 1px 4px rgba(26, 24, 22, 0.28);
+  box-shadow: 0 0 0 2.5px #F6F5F2, 0 1px 4px rgba(0, 0, 0, 0.2);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, box-shadow 140ms ease;
 }
 
 .mobile-progress-range:active::-webkit-slider-thumb {
   transform: scale(1.38);
-  box-shadow: 0 0 0 2px #F7F5F0, 0 0 0 6px rgba(180, 59, 43, 0.16);
+  box-shadow: 0 0 0 2px #F6F5F2, 0 0 0 6px rgba(142, 40, 37, 0.16);
 }
 
 .mobile-progress-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px #F7F5F0, 0 0 0 5px rgba(180, 59, 43, 0.34);
+  box-shadow: 0 0 0 2px #F6F5F2, 0 0 0 5px rgba(142, 40, 37, 0.34);
 }
 
 .mobile-progress-range[data-completed="true"]::-webkit-slider-thumb {
@@ -1286,9 +1208,9 @@ html.dark {
   height: 12px;
   width: 12px;
   border-radius: 9999px;
-  background-color: #B43B2B;
+  background-color: #8E2825;
   border: 0;
-  box-shadow: 0 0 0 2.5px #F7F5F0, 0 1px 4px rgba(26, 24, 22, 0.28);
+  box-shadow: 0 0 0 2.5px #F6F5F2, 0 1px 4px rgba(0, 0, 0, 0.2);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1308,5 +1230,686 @@ html.dark {
 .dark .mobile-progress-range[data-completed="true"]::-moz-range-thumb {
   background-color: #34D399;
 }
+
+/* ============================================================
+   Collectible Card Album System: Crisp Warm-White Paper + Fine Gold Foil Rim
+   ============================================================ */
+
+/* Base tactile collector card on #FFFDFC white paper with one crisp gold foil card-face hairline */
+.collectible-card-frame {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(197, 160, 82, 0.52);
+  background: #FFFDFC;
+  box-shadow: 0 2px 8px -5px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.collectible-card-frame::after {
+  content: none;
+}
+
+.collectible-card-frame:hover {
+  transform: translateY(-2px);
+  border-color: rgba(197, 160, 82, 0.85);
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.11);
+}
+
+.dark .collectible-card-frame {
+  border-color: #302A23;
+  background: linear-gradient(180deg, #1E1A16 0%, #171411 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 224, 0.05),
+    0 8px 22px -12px rgba(0, 0, 0, 0.65);
+}
+
+.dark .collectible-card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 106, 0.12);
+  pointer-events: none;
+}
+
+.dark .collectible-card-frame:hover {
+  border-color: rgba(212, 175, 106, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 224, 0.08),
+    0 14px 28px -12px rgba(0, 0, 0, 0.78);
+}
+
+/* Archetype 1: Beloved / Favorite Gilded Card (white paper + crisp single gold hairline) */
+.collectible-archetype-favorite {
+  border-color: rgba(197, 160, 82, 0.82);
+  background: #FFFDFC;
+  box-shadow: 0 2px 8px -5px rgba(0, 0, 0, 0.06);
+}
+
+.collectible-archetype-favorite:hover {
+  border-color: #B88E3A;
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.12);
+}
+
+.dark .collectible-archetype-favorite {
+  border-color: rgba(228, 195, 122, 0.52);
+  background: linear-gradient(165deg, #251F16 0%, #1B1712 58%, #211B13 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 214, 150, 0.16),
+    0 10px 26px -12px rgba(0, 0, 0, 0.75);
+}
+
+.dark .collectible-archetype-favorite::after {
+  border-color: rgba(228, 195, 122, 0.28);
+}
+
+/* Archetype 2: Character Card (crisp white paper + clean fine foil rim) */
+.collectible-archetype-character {
+  border-color: rgba(197, 160, 82, 0.55);
+  background: #FFFDFC;
+}
+
+.collectible-archetype-character:hover {
+  border-color: rgba(197, 160, 82, 0.85);
+}
+
+.dark .collectible-archetype-character {
+  border-color: #2A3834;
+  background: linear-gradient(180deg, #19201E 0%, #141917 100%);
+}
+
+.dark .collectible-archetype-character::after {
+  border-color: rgba(118, 178, 166, 0.18);
+}
+
+.dark .collectible-archetype-character:hover {
+  border-color: rgba(118, 178, 166, 0.44);
+}
+
+/* Archetype 3: Person Card (crisp white paper + clean fine foil rim) */
+.collectible-archetype-person {
+  border-color: rgba(197, 160, 82, 0.55);
+  background: #FFFDFC;
+}
+
+.collectible-archetype-person:hover {
+  border-color: rgba(197, 160, 82, 0.85);
+}
+
+.dark .collectible-archetype-person {
+  border-color: #362D23;
+  background: linear-gradient(180deg, #201B16 0%, #181410 100%);
+}
+
+.dark .collectible-archetype-person::after {
+  border-color: rgba(206, 168, 114, 0.18);
+}
+
+/* Archetype 4: Quote Card (crisp white paper + clean fine foil rim) */
+.collectible-archetype-quote {
+  border-color: rgba(197, 160, 82, 0.58);
+  background: #FFFDFC;
+}
+
+.dark .collectible-archetype-quote {
+  border-color: #3B3126;
+  background: linear-gradient(160deg, #221C16 0%, #191511 100%);
+}
+
+/* Engraved archival stamp (rectangular micro-seal, neutral crisp paper styling) */
+.collectible-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.collectible-stamp-new {
+  border: 1px solid #E5E2DD;
+  background: #F6F5F2;
+  color: #6C6763;
+}
+.dark .collectible-stamp-new {
+  border-color: rgba(240, 138, 120, 0.42);
+  background: rgba(240, 138, 120, 0.14);
+  color: #F6A697;
+}
+
+.collectible-stamp-favorite {
+  border: 1px solid #E5E2DD;
+  background: #F6F5F2;
+  color: #242221;
+}
+.dark .collectible-stamp-favorite {
+  border-color: rgba(228, 195, 122, 0.48);
+  background: rgba(228, 195, 122, 0.16);
+  color: #F0D28D;
+}
+
+.collectible-stamp-masterpiece {
+  border: 1px solid #E5E2DD;
+  background: #F6F5F2;
+  color: #242221;
+}
+.dark .collectible-stamp-masterpiece {
+  border-color: rgba(212, 175, 106, 0.32);
+  background: rgba(212, 175, 106, 0.12);
+  color: #DFC07F;
+}
+
+.collectible-stamp-rewatch {
+  border: 1px solid #E5E2DD;
+  background: #F6F5F2;
+  color: #6C6763;
+}
+.dark .collectible-stamp-rewatch {
+  border-color: rgba(118, 178, 166, 0.38);
+  background: rgba(118, 178, 166, 0.13);
+  color: #96CFC3;
+}
+
+.collectible-stamp-neutral {
+  border: 1px solid #E5E2DD;
+  background: #F6F5F2;
+  color: #6C6763;
+}
+.dark .collectible-stamp-neutral {
+  border-color: rgba(154, 145, 132, 0.28);
+  background: rgba(45, 40, 34, 0.78);
+  color: #C7BFB2;
+}
+
+/* Album Binder Sheet (clean neutral warm-white card sheet, zero yellow wash) */
+.album-binder-sheet {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid #E5E2DD;
+  background: #FFFDFC;
+  box-shadow: 0 2px 8px -6px rgba(0, 0, 0, 0.05);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.album-binder-sheet:hover {
+  border-color: #CFCBC4;
+  box-shadow: 0 8px 18px -14px rgba(0, 0, 0, 0.09);
+}
+
+.dark .album-binder-sheet {
+  border-color: #302A23;
+  background: linear-gradient(180deg, #1E1A16 0%, #171411 100%);
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.55);
+}
+
+.dark .album-binder-sheet:hover {
+  border-color: rgba(212, 175, 106, 0.42);
+}
+
+.album-binder-complete {
+  border-color: #D6D2CB;
+  background: #FFFDFC;
+  box-shadow: 0 2px 10px -6px rgba(0, 0, 0, 0.06);
+}
+
+.dark .album-binder-complete {
+  border-color: rgba(228, 195, 122, 0.54);
+  background: linear-gradient(155deg, #262016 0%, #1B1712 58%, #221C13 100%);
+}
+
+/* Crisp Neutral "已集齐" Collector Seal */
+.album-complete-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+  border: 1px solid #242221;
+  background: #FFFDFC;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #242221;
+}
+
+.dark .album-complete-seal {
+  border-color: rgba(234, 203, 132, 0.72);
+  background: linear-gradient(180deg, rgba(228, 195, 122, 0.24), rgba(180, 132, 46, 0.14));
+  color: #F5DA98;
+  box-shadow: none;
+}
+
+/* Ticket Stub Card for Watch Logs */
+.ticket-stub-card {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #E5E2DD;
+  background: #FFFDFC;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.ticket-stub-card::before,
+.ticket-stub-card::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #F6F5F2;
+  border: 1px solid #E5E2DD;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ticket-stub-card::before {
+  left: -6px;
+}
+
+.ticket-stub-card::after {
+  right: -6px;
+}
+
+.dark .ticket-stub-card {
+  border-color: #342E27;
+  background: linear-gradient(180deg, #1E1A16 0%, #181411 100%);
+}
+
+.dark .ticket-stub-card::before,
+.dark .ticket-stub-card::after {
+  background: #141210;
+  border-color: #342E27;
+}
+
+/* Card-back Archival Dossier Plate in DetailDrawer */
+.dossier-verso-header-plate {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid #E5E2DD;
+  background: #FFFDFC;
+  box-shadow: 0 2px 10px -6px rgba(0, 0, 0, 0.06);
+}
+
+.dark .dossier-verso-header-plate {
+  border-color: #332C24;
+  background: linear-gradient(165deg, #201C18 0%, #171411 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 224, 0.06),
+    0 10px 26px -14px rgba(0, 0, 0, 0.72);
+}
+
+/* Horizontal deck subtle scroll behavior */
+.deck-scroll-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+.deck-scroll-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   MOBILE COLLECTIBLE CARD ALBUM: Crisp Warm-White Paper + Localized Gold Foil
+   ========================================================================== */
+
+/* Crisp neutral warm-white paper page (#F6F5F2 — zero yellowing, zero gradients) */
+.album-cream-paper {
+  position: relative;
+  background-color: #F6F5F2;
+  background-image: none;
+}
+
+.dark .album-cream-paper {
+  background-color: #141210;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Physical Hot-Stamped Collectible Card: crisp #FFFDFC paper + single fine gold hairline + true-color photo */
+.foil-album-card {
+  position: relative;
+  border-radius: 13px;
+  border: 1px solid rgba(197, 160, 82, 0.76);
+  background-color: #FFFDFC;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 20px -14px rgba(0, 0, 0, 0.12);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.foil-album-card:active {
+  transform: scale(0.988);
+}
+
+.dark .foil-album-card {
+  border-color: rgba(218, 184, 114, 0.46);
+  background-color: #1B1814;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 14px 28px -16px rgba(0, 0, 0, 0.75);
+}
+
+/* Hot-stamped metallic gold ink strictly for SR / accession foil codes */
+.foil-stamp-gold {
+  background: linear-gradient(180deg, #F6E3AD 0%, #D4AC5A 55%, #B88E3A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+/* Clean #FFFDFC card nameplate with crisp #E5E2DD divider */
+.foil-card-nameplate {
+  position: relative;
+  background-color: #FFFDFC;
+  border-top: 1px solid #E5E2DD;
+  box-shadow: none;
+}
+
+.dark .foil-card-nameplate {
+  background-color: #1B1814;
+  border-top-color: rgba(218, 184, 114, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.04);
+}
+
+/* Homepage Hero Collector Card: matte graphite frame + 1px low-saturation champagne-gold hairline + 4 short stamped corner ticks */
+.hero-collector-card {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #2B2927;
+  background-color: #1B1A19;
+  padding: 6px 6px 0 6px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 10px 24px -15px rgba(0, 0, 0, 0.3);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.hero-collector-card:active {
+  transform: scale(0.988);
+}
+
+.dark .hero-collector-card {
+  border-color: #302D2A;
+  background-color: #191817;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 14px 28px -16px rgba(0, 0, 0, 0.78);
+}
+
+/* Inner photo well with 1px low-saturation champagne-gold hairline hugging the inner edge of the 6px graphite border */
+.hero-collector-photo-well {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #141312;
+}
+
+.hero-collector-photo-well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(196, 177, 138, 0.38);
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Four subtle hot-stamped champagne-gold corner ticks pressed onto the inner hairline corners (no full-border ornament) */
+.hero-collector-corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 14;
+  border-color: rgba(206, 186, 142, 0.82);
+  border-style: solid;
+  border-width: 0;
+}
+
+.hero-collector-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1.25px;
+  border-left-width: 1.25px;
+  border-top-left-radius: 6px;
+}
+
+.hero-collector-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1.25px;
+  border-right-width: 1.25px;
+  border-top-right-radius: 6px;
+}
+
+.hero-collector-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.25px;
+  border-left-width: 1.25px;
+  border-bottom-left-radius: 6px;
+}
+
+.hero-collector-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1.25px;
+  border-right-width: 1.25px;
+  border-bottom-right-radius: 6px;
+}
+
+/* Whisper-quiet micro-engraved accession numeral (top-left) */
+.hero-collector-code {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: rgba(238, 232, 220, 0.72);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* Tiny hot-stamped champagne-gold rarity seal (top-right, no glow/shimmer) */
+.hero-collector-rarity-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2.5px;
+  border: 1px solid rgba(202, 181, 136, 0.58);
+  background-color: rgba(24, 23, 21, 0.76);
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: #D0BA8B;
+}
+
+/* Integrated matte graphite nameplate seamlessly connected to the 6px graphite card border */
+.hero-collector-nameplate {
+  position: relative;
+  background-color: #1B1A19;
+  padding: 9px 6px 10px 6px;
+}
+
+.dark .hero-collector-nameplate {
+  background-color: #191817;
+}
+
+/* Crisp Warm-White Card-Binder Page (clean paper sheet, zero yellow gradients or brown shadows) */
+.album-binder-page {
+  position: relative;
+  border-radius: 5px 14px 14px 5px;
+  border: 1px solid #E5E2DD;
+  background-color: #FFFDFC;
+  background-image: none;
+  box-shadow:
+    2px 2px 0 #ECEAE5,
+    3px 3px 0 #E5E2DD,
+    0 2px 8px -6px rgba(0, 0, 0, 0.06);
+}
+
+.album-binder-page::after {
+  content: none;
+}
+
+/* Clean neutral binder crease line along left margin */
+.album-binder-spine {
+  border-left: 1px solid #E5E2DD;
+  box-shadow: none;
+}
+
+.dark .album-binder-page {
+  border-color: rgba(218, 184, 114, 0.28);
+  border-left: 1.5px solid rgba(255, 245, 224, 0.18);
+  background-color: #1B1814;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 245, 224, 0.04) 0%,
+      rgba(255, 245, 224, 0) 15%,
+      rgba(0, 0, 0, 0.16) 100%
+    ),
+    linear-gradient(
+      90deg,
+      #201C17 0%,
+      #1D1A15 4%,
+      #1B1814 89%,
+      #171410 96.5%,
+      #13100D 100%
+    );
+  box-shadow:
+    -1px 0 0 rgba(218, 184, 114, 0.24),
+    inset 0 1px 0 rgba(255, 245, 224, 0.08),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.48),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(218, 184, 114, 0.07),
+    2px 2px 0 #14110E,
+    3px 3px 0 rgba(218, 184, 114, 0.14),
+    0 12px 24px -16px rgba(0, 0, 0, 0.74);
+}
+
+.dark .album-binder-page::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 0;
+  width: 3px;
+  border-radius: 0 10px 10px 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 245, 224, 0) 0%,
+    rgba(255, 245, 224, 0.09) 48%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+.dark .album-binder-spine {
+  border-left-color: rgba(218, 184, 114, 0.18);
+  box-shadow:
+    inset 9px 0 13px -10px rgba(0, 0, 0, 0.72),
+    inset 1px 0 0 rgba(255, 245, 224, 0.05);
+}
+
+/* Recessed neutral card-sleeve pocket with clean #E5E2DD hairline & subtle neutral inset */
+.album-binder-pocket {
+  position: relative;
+  border-radius: 7px;
+  border: 1px solid #E5E2DD;
+  background-color: #F4F2EE;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.045);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+/* Delicate half-moon sleeve opening cutout at top center */
+.album-binder-pocket::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 7px;
+  border-radius: 0 0 11px 11px;
+  background-color: #FFFDFC;
+  border: 1px solid #E5E2DD;
+  border-top: none;
+  pointer-events: none;
+}
+
+.album-binder-pocket:active {
+  transform: scale(0.975);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.07);
+}
+
+.dark .album-binder-pocket {
+  border-color: rgba(168, 146, 108, 0.32);
+  background: linear-gradient(180deg, #120F0C 0%, #17130F 50%, #16120E 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.64),
+    inset 1.5px 1px 3px rgba(0, 0, 0, 0.45),
+    inset 0 7px 12px -5px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 242, 214, 0.07),
+    0 1px 0 rgba(255, 242, 214, 0.08);
+}
+
+.dark .album-binder-pocket::before {
+  background-color: #1B1814;
+  border-color: rgba(168, 146, 108, 0.32);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Targeted silhouette pocket (neutral warm-white recess, no yellow cast) */
+.album-binder-pocket-target {
+  border-color: #DDD9D2;
+  background-color: #F2F0EC;
+  box-shadow: inset 0 1.5px 3.5px rgba(0, 0, 0, 0.05);
+}
+
+.dark .album-binder-pocket-target {
+  border-color: rgba(212, 178, 112, 0.36);
+  background: linear-gradient(180deg, #14110D 0%, #1A1510 52%, #17130E 100%);
+  box-shadow:
+    inset 0 2.5px 5px rgba(0, 0, 0, 0.68),
+    inset 1.5px 1px 3px rgba(0, 0, 0, 0.48),
+    inset 0 -1px 0 rgba(255, 242, 214, 0.08),
+    0 1px 0 rgba(255, 242, 214, 0.09);
+}
+
+/* Mini physical foil card inserted inside a binder pocket (crisp white + single gold hairline) */
+.foil-album-card-mini {
+  position: relative;
+  border-radius: 7px;
+  border: 1px solid rgba(197, 160, 82, 0.72);
+  background-color: #FFFDFC;
+  box-shadow: 0 2px 6px -4px rgba(0, 0, 0, 0.1);
+  transition: transform 150ms ease;
+}
+
+.foil-album-card-mini:active {
+  transform: scale(0.975);
+}
+
+.dark .foil-album-card-mini {
+  border-color: rgba(218, 184, 114, 0.48);
+  background-color: #1F1B16;
+}
+
 
 

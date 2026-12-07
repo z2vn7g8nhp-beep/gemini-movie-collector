@@ -35,6 +35,6 @@ test('toggleThemeMode flips cleanly between light and dark', () => {
 
 test('theme constants remain stable for storage and browser chrome', () => {
   assert.equal(THEME_STORAGE_KEY, 'cinearchive.theme.v1');
-  assert.equal(LIGHT_THEME_COLOR, '#F7F5F0');
+  assert.equal(LIGHT_THEME_COLOR, '#F6F5F2');
   assert.equal(DARK_THEME_COLOR, '#141210');
 });

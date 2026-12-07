@@ -6,6 +6,7 @@ import {
   buildDossierSectionTabs,
   computeActiveDossierSection,
   computeReadingProgress,
+  resolveDossierTabInteractionMode,
 } from './dossierLayout';
 
 const SAMPLE_FILM: ArchiveItem = {
@@ -80,4 +81,9 @@ test('buildAccessionMetadataRows produces clean film ledger entries', () => {
   assert.equal(rows[2].value, '王家卫');
   assert.equal(rows[3].value, '已看 2 次');
   assert.equal(rows[4].href, 'https://www.imdb.com/title/tt0118694/');
+});
+
+test('resolveDossierTabInteractionMode switches between mobile tabpanel and desktop scrollspy', () => {
+  assert.equal(resolveDossierTabInteractionMode(true), 'tabpanel');
+  assert.equal(resolveDossierTabInteractionMode(false), 'scrollspy');
 });

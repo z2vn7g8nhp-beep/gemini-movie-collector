@@ -1,5 +1,5 @@
-import { useId, useMemo } from 'react';
-import { ArrowUpRight, Network } from 'lucide-react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { ArrowUpRight, ChevronDown, Network } from 'lucide-react';
 import type { ArchiveItem } from '../types/archive';
 import { CATEGORY_LABELS } from '../utils/archive';
 import {
@@ -14,6 +14,7 @@ interface DetailRelationGraphProps {
   allItems: ArchiveItem[];
   onSelectItem: (item: ArchiveItem) => void;
   onOpenGlobalMap?: () => void;
+  compactMobile?: boolean;
 }
 
 function shortNodeLabel(title: string, maxLen = 7): string {
@@ -39,12 +40,31 @@ export function DetailRelationGraph({
   allItems,
   onSelectItem,
   onOpenGlobalMap,
+  compactMobile = false,
 }: DetailRelationGraphProps) {
   const uid = useId().replace(/:/g, '');
-  const graph = useMemo(
+  const [graphExpanded, setGraphExpanded] = useState(false);
+
+  useEffect(() => {
+    setGraphExpanded(false);
+  }, [item.id]);
+
+  const fullGraph = useMemo(
     () => buildRelationGraph(item, allItems, 8),
     [item, allItems]
   );
+
+  const graph = useMemo(
+    () =>
+      compactMobile && !graphExpanded
+        ? buildRelationGraph(item, allItems, 4)
+        : fullGraph,
+    [compactMobile, graphExpanded, fullGraph, item, allItems]
+  );
+
+  const canExpandFullNetwork =
+    compactMobile && fullGraph.nodes.length > 5;
+  const hiddenCount = Math.max(0, fullGraph.nodes.length - graph.nodes.length);
 
   const nodeById = useMemo(
     () => new Map(graph.nodes.map((n) => [n.item.id, n])),
@@ -65,7 +85,7 @@ export function DetailRelationGraph({
     <section
       aria-label="深度关联图谱"
       data-testid="detail-relation-graph"
-      className="mt-7 max-w-full overflow-hidden rounded-2xl border border-[#3B352D] bg-[#1C1A17] text-[#F5F1E8]"
+      className={`${compactMobile ? 'mt-0' : 'mt-7'} max-w-full overflow-hidden rounded-2xl border border-[#3B352D] bg-[#1C1A17] text-[#F5F1E8]`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3.5">
@@ -79,21 +99,40 @@ export function DetailRelationGraph({
           </h3>
           <p className="mt-0.5 text-[12px] text-[#B8AE9E] tabular-nums md:text-[11px]">
             {neighborNodes.length > 0
-              ? `直连 ${graph.directCount} 项 · 延伸 ${
-                  graph.deepCount + graph.tagLinkCount
-                } 项 · 点击节点直接跳转`
+              ? compactMobile && !graphExpanded && hiddenCount > 0
+                ? `核心 ${neighborNodes.length} 项 · 展开可看全部 ${fullGraph.nodes.length - 1} 项`
+                : `直连 ${graph.directCount} 项 · 延伸 ${
+                    graph.deepCount + graph.tagLinkCount
+                  } 项 · 点击节点直接跳转`
               : '可视化展示当前档案与馆内其他条目的深层脉络'}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-[#E4C37A] md:text-[11px]">
-            {graph.nodes.length} 节点
-          </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {canExpandFullNetwork ? (
+            <button
+              type="button"
+              data-testid="detail-relation-graph-expand-btn"
+              onClick={() => setGraphExpanded((prev) => !prev)}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#D4AF6A]/45 bg-[#D4AF6A]/15 px-2.5 text-[12px] font-medium text-[#F5DC9B] whitespace-nowrap cursor-pointer hover:bg-[#D4AF6A]/25"
+            >
+              <span>{graphExpanded ? '收起' : '展开'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  graphExpanded ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          ) : (
+            <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-[#E4C37A] md:text-[11px]">
+              {graph.nodes.length} 节点
+            </span>
+          )}
           {onOpenGlobalMap && (
             <button
               type="button"
               onClick={onOpenGlobalMap}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 text-[11px] font-medium text-[#FAF7F0] whitespace-nowrap cursor-pointer hover:bg-white/15"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2.5 text-[11px] font-medium text-[#FAF7F0] whitespace-nowrap cursor-pointer hover:bg-white/15"
             >
               <span>全馆星图</span>
               <ArrowUpRight className="h-3 w-3 text-[#D4AF6A]" aria-hidden="true" />

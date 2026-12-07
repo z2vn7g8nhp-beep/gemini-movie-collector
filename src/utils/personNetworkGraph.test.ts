@@ -5,10 +5,12 @@ import type { OnlineRelationsResponse } from '../services/archiveApi';
 import {
   buildPersonNetworkGraph,
   collectPersonFilmCandidates,
+  computePersonNetworkRingRadii,
   filterPersonNetworkGraph,
   getPersonNetworkFocusContext,
   isSamePersonEntity,
   latinPersonNamesMatch,
+  resolvePersonNetworkLimits,
 } from './personNetworkGraph';
 
 function makeItem(overrides: Partial<ArchiveItem> & Pick<ArchiveItem, 'id' | 'category' | 'title'>): ArchiveItem {
@@ -365,3 +367,53 @@ test('getPersonNetworkFocusContext highlights direct neighbors and incident edge
   assert.equal(ctx.connectedNodes.length, 2);
   assert.equal(ctx.highlightedEdgeIds.size, 2);
 });
+
+test('resolvePersonNetworkLimits focuses compact mobile graph until expanded', () => {
+  assert.deepEqual(
+    resolvePersonNetworkLimits({
+      compactMobile: true,
+      networkExpanded: false,
+      modalExpanded: false,
+    }),
+    { maxFilms: 3, maxCollaborators: 3 }
+  );
+
+  assert.deepEqual(
+    resolvePersonNetworkLimits({
+      compactMobile: true,
+      networkExpanded: true,
+      modalExpanded: false,
+    }),
+    { maxFilms: 8, maxCollaborators: 12 }
+  );
+
+  assert.deepEqual(
+    resolvePersonNetworkLimits({
+      compactMobile: false,
+      networkExpanded: false,
+      modalExpanded: false,
+    }),
+    { maxFilms: 8, maxCollaborators: 12 }
+  );
+
+  assert.deepEqual(
+    resolvePersonNetworkLimits({
+      compactMobile: true,
+      networkExpanded: false,
+      modalExpanded: true,
+    }),
+    { maxFilms: 12, maxCollaborators: 18 }
+  );
+});
+
+test('computePersonNetworkRingRadii keeps outer orbit inside 370px mobile canvas bounds', () => {
+  const mobile = computePersonNetworkRingRadii(338, 300, false);
+  assert.ok(mobile.innerRingR < mobile.outerRingR);
+  // 338 / 2 = 169; leaving >= 40px horizontal margin for satellite radii + labels
+  assert.ok(mobile.outerRingR <= 169 - 40);
+  assert.ok(mobile.outerRingR <= 150 - 38);
+
+  const desktop = computePersonNetworkRingRadii(600, 368, false);
+  assert.ok(desktop.outerRingR > mobile.outerRingR);
+});
+

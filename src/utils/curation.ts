@@ -113,9 +113,9 @@ export function extractQuoteEntries(
 export function sortWatchLogsDesc(logs?: WatchLogEntry[]): WatchLogEntry[] {
   if (!Array.isArray(logs) || logs.length === 0) return [];
   return [...logs].sort((a, b) => {
-    const cmp = b.watchedAt.localeCompare(a.watchedAt);
+    const cmp = (b.watchedAt || '').localeCompare(a.watchedAt || '');
     if (cmp !== 0) return cmp;
-    return b.id.localeCompare(a.id);
+    return (b.id || '').localeCompare(a.id || '');
   });
 }
 

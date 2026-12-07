@@ -146,12 +146,19 @@ export interface ArchiveStats {
   averageRating: number;
 }
 
+export interface AlbumTargetSlot {
+  code?: string;
+  title: string;
+  category?: ArchiveCategory;
+}
+
 export interface CollectorAlbum {
   id: string;
   name: string;
   description?: string;
   tag?: string;
   itemIds?: string[];
+  targetSlots?: AlbumTargetSlot[];
   targetCount: number;
   createdAt: string;
 }

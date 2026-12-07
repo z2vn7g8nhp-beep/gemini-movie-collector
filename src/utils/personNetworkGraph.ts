@@ -1160,3 +1160,66 @@ export function getPersonNetworkFocusContext(
     connectedNodes,
   };
 }
+
+export interface PersonNetworkDensityLimits {
+  maxFilms: number;
+  maxCollaborators: number;
+}
+
+/**
+ * Resolves how many satellite film and collaborator nodes to include in the
+ * person network graph. On mobile compact mode, defaults to the center person
+ * plus the most relevant few items until the user explicitly taps "展开".
+ */
+export function resolvePersonNetworkLimits(params: {
+  compactMobile: boolean;
+  networkExpanded: boolean;
+  modalExpanded: boolean;
+}): PersonNetworkDensityLimits {
+  const { compactMobile, networkExpanded, modalExpanded } = params;
+  if (modalExpanded) {
+    return { maxFilms: 12, maxCollaborators: 18 };
+  }
+  if (compactMobile && !networkExpanded) {
+    return { maxFilms: 3, maxCollaborators: 3 };
+  }
+  return { maxFilms: 8, maxCollaborators: 12 };
+}
+
+export interface PersonNetworkRingRadii {
+  scaleFactor: number;
+  innerRingR: number;
+  outerRingR: number;
+  maxSafeR: number;
+}
+
+/**
+ * Computes viewport-safe orbital radii so narrow mobile viewports (e.g. 370px)
+ * never clip satellite nodes or labels outside the SVG canvas bounds.
+ */
+export function computePersonNetworkRingRadii(
+  width: number,
+  height: number,
+  expanded: boolean
+): PersonNetworkRingRadii {
+  const halfW = width / 2;
+  const halfH = height / 2;
+  const isNarrow = !expanded && width < 440;
+
+  if (isNarrow) {
+    const maxSafeR = Math.max(74, Math.min(halfW - 34, halfH - 44));
+    const innerRingR = Math.round(maxSafeR * 0.64);
+    const outerRingR = Math.round(maxSafeR * 0.98);
+    const scaleFactor = Math.min(0.92, maxSafeR / 160);
+    return { scaleFactor, innerRingR, outerRingR, maxSafeR };
+  }
+
+  const scaleFactor = expanded
+    ? Math.min(1.18, Math.min(width, height) / 480)
+    : Math.min(1, Math.min(width, height) / 420);
+  const innerRingR = Math.round(104 * scaleFactor);
+  const outerRingR = Math.round(182 * scaleFactor);
+  const maxSafeR = Math.max(outerRingR, Math.min(halfW - 36, halfH - 36));
+  return { scaleFactor, innerRingR, outerRingR, maxSafeR };
+}
+

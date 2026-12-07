@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import * as d3 from 'd3';
 import {
   ArrowUpRight,
+  ChevronDown,
   Compass,
   Film,
   Loader2,
@@ -24,8 +25,10 @@ import {
   type PersonNetworkScope,
   buildPersonNetworkGraph,
   collectPersonFilmCandidates,
+  computePersonNetworkRingRadii,
   filterPersonNetworkGraph,
   getPersonNetworkFocusContext,
+  resolvePersonNetworkLimits,
 } from '../utils/personNetworkGraph';
 
 interface PersonNetworkGraphProps {
@@ -39,6 +42,7 @@ interface PersonNetworkGraphProps {
     candidate: OnlineSearchResult
   ) => Promise<void>;
   onOpenGlobalMap?: () => void;
+  compactMobile?: boolean;
 }
 
 interface SimNode extends d3.SimulationNodeDatum {
@@ -219,12 +223,13 @@ function PersonNetworkCanvas({
       .append('g')
       .attr('transform', `translate(${halfW}, ${halfH})`);
 
-    // Subtle celestial compass rings & crosshair guides
-    const scaleFactor = expanded
-      ? Math.min(1.18, Math.min(width, height) / 480)
-      : Math.min(1, Math.min(width, height) / 420);
-    const innerRingR = Math.round(104 * scaleFactor);
-    const outerRingR = Math.round(182 * scaleFactor);
+    // Subtle celestial compass rings & crosshair guides (viewport-safe on 370px screens)
+    const { scaleFactor, innerRingR, outerRingR } = computePersonNetworkRingRadii(
+      width,
+      height,
+      expanded
+    );
+    const isNarrowCanvas = !expanded && width < 440;
 
     const guidesG = sceneG
       .append('g')
@@ -269,15 +274,45 @@ function PersonNetworkCanvas({
       .attr('stroke-opacity', 0.045)
       .attr('stroke-width', 1);
 
-    // Clone nodes & links for D3 simulation mutation safety
-    const simNodes: SimNode[] = graph.nodes.map((node) => ({
-      id: node.id,
-      data: node,
-      x: node.initialX * scaleFactor,
-      y: node.initialY * scaleFactor,
-      fx: node.kind === 'center' ? 0 : undefined,
-      fy: node.kind === 'center' ? 0 : undefined,
-    }));
+    // Clone nodes & links for D3 simulation mutation safety.
+    // On focused narrow mobile graphs, interleave inner film and outer collaborator angles
+    // so no satellite starts directly under the center person's name label.
+    const isFocusedNarrow = isNarrowCanvas && graph.nodes.length <= 9;
+    const filmNodes = graph.nodes.filter((n) => n.kind === 'film');
+    const collabNodes = graph.nodes.filter((n) => n.kind === 'collaborator');
+    const simNodes: SimNode[] = graph.nodes.map((node) => {
+      if (node.kind === 'center') {
+        return { id: node.id, data: node, x: 0, y: 0, fx: 0, fy: 0 };
+      }
+      if (isFocusedNarrow) {
+        if (node.kind === 'film') {
+          const idx = Math.max(0, filmNodes.findIndex((n) => n.id === node.id));
+          const count = Math.max(1, filmNodes.length);
+          const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / count;
+          return {
+            id: node.id,
+            data: node,
+            x: Math.cos(angle) * innerRingR,
+            y: Math.sin(angle) * innerRingR,
+          };
+        }
+        const idx = Math.max(0, collabNodes.findIndex((n) => n.id === node.id));
+        const count = Math.max(1, collabNodes.length);
+        const angle = -Math.PI / 6 + (idx * 2 * Math.PI) / count;
+        return {
+          id: node.id,
+          data: node,
+          x: Math.cos(angle) * outerRingR,
+          y: Math.sin(angle) * outerRingR,
+        };
+      }
+      return {
+        id: node.id,
+        data: node,
+        x: node.initialX * scaleFactor,
+        y: node.initialY * scaleFactor,
+      };
+    });
 
     const simNodeIds = new Set(simNodes.map((n) => n.id));
     const simLinks: SimLink[] = graph.edges
@@ -510,7 +545,12 @@ function PersonNetworkCanvas({
       .attr('stroke-width', '3.6px')
       .attr('stroke-linejoin', 'round')
       .attr('pointer-events', 'none')
-      .text((d) => truncateGraphLabel(d.data.label, expanded ? 12 : 9));
+      .text((d) =>
+        truncateGraphLabel(
+          d.data.label,
+          expanded ? 12 : isNarrowCanvas && d.data.kind !== 'center' ? 7 : 9
+        )
+      );
 
     // Sub-caption for center or film year
     nodeSelection
@@ -527,8 +567,27 @@ function PersonNetworkCanvas({
       .attr('pointer-events', 'none')
       .text((d) => d.data.year || '');
 
-    // Tick updater
+    // Tick updater (clamps satellite positions inside narrow mobile canvas so labels never clip)
+    const clampPadX = 36;
+    const clampPadTop = 28;
+    const clampPadBottom = 46;
     const renderPositions = () => {
+      if (isNarrowCanvas) {
+        const minX = -halfW + clampPadX;
+        const maxX = halfW - clampPadX;
+        const minY = -halfH + clampPadTop;
+        const maxY = halfH - clampPadBottom;
+        for (const n of simNodes) {
+          if (n.data.kind === 'center') continue;
+          if (typeof n.x === 'number') {
+            n.x = Math.max(minX, Math.min(maxX, n.x));
+          }
+          if (typeof n.y === 'number') {
+            n.y = Math.max(minY, Math.min(maxY, n.y));
+          }
+        }
+      }
+
       linkSelection.attr('d', (d) => {
         const s = d.source as SimNode;
         const t = d.target as SimNode;
@@ -572,13 +631,13 @@ function PersonNetworkCanvas({
           .forceLink<SimNode, SimLink>(simLinks)
           .id((d) => d.id)
           .distance((l) => {
-            if (l.data.kind === 'participated') return Math.round(104 * scaleFactor);
+            if (l.data.kind === 'participated') return innerRingR;
             if (l.data.kind === 'collaborated') {
               return Math.round(
-                (l.data.weight >= 2.8 ? 132 : 164) * scaleFactor
+                l.data.weight >= 2.8 ? outerRingR * 0.84 : outerRingR * 0.96
               );
             }
-            return Math.round(82 * scaleFactor);
+            return Math.round(innerRingR * 0.78);
           })
           .strength((l) => {
             if (l.data.kind === 'participated') return 0.72;
@@ -589,17 +648,24 @@ function PersonNetworkCanvas({
       .force(
         'charge',
         d3.forceManyBody<SimNode>().strength((d) => {
-          if (d.data.kind === 'center') return -360 * scaleFactor;
-          if (d.data.kind === 'film') return -260 * scaleFactor;
-          return -210 * scaleFactor;
+          const chargeScale = isNarrowCanvas ? scaleFactor * 0.82 : scaleFactor;
+          if (d.data.kind === 'center') return -360 * chargeScale;
+          if (d.data.kind === 'film') return -260 * chargeScale;
+          return -210 * chargeScale;
         })
       )
       .force(
         'collide',
         d3
           .forceCollide<SimNode>()
-          .radius((d) => d.data.radius + (expanded ? 24 : 20))
-          .strength(0.9)
+          .radius((d) => {
+            if (expanded) return d.data.radius + 24;
+            if (isFocusedNarrow) {
+              return d.data.radius + (d.data.kind === 'center' ? 32 : 28);
+            }
+            return d.data.radius + (isNarrowCanvas ? 16 : 20);
+          })
+          .strength(0.95)
       )
       .force(
         'radial',
@@ -609,13 +675,13 @@ function PersonNetworkCanvas({
               if (d.data.kind === 'center') return 0;
               if (d.data.kind === 'film') return innerRingR;
               return d.data.closenessTier === 3
-                ? outerRingR * 0.86
+                ? outerRingR * 0.88
                 : outerRingR;
             },
             0,
             0
           )
-          .strength((d) => (d.data.kind === 'center' ? 0.9 : 0.34))
+          .strength((d) => (d.data.kind === 'center' ? 0.9 : isNarrowCanvas ? 0.46 : 0.34))
       )
       .alphaDecay(0.036)
       .velocityDecay(0.36);
@@ -797,7 +863,7 @@ function PersonNetworkCanvas({
     <div
       ref={containerRef}
       className={`relative w-full overflow-hidden rounded-xl border border-[#342E27] bg-[#141210] select-none ${
-        expanded ? 'h-[62dvh] min-h-[380px] max-h-[640px]' : 'h-[330px] sm:h-[368px]'
+        expanded ? 'h-[62dvh] min-h-[380px] max-h-[640px]' : 'h-[348px] sm:h-[368px]'
       }`}
     >
       <svg
@@ -822,6 +888,7 @@ export function PersonNetworkGraph({
   onSelectItem,
   onCollectAndLink,
   onOpenGlobalMap,
+  compactMobile = false,
 }: PersonNetworkGraphProps) {
   const [mode, setMode] = useState<PersonNetworkFilterMode>('all');
   const [scope, setScope] = useState<PersonNetworkScope>('all');
@@ -832,6 +899,7 @@ export function PersonNetworkGraph({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [collectingNodeId, setCollectingNodeId] = useState<string | null>(null);
+  const [networkExpanded, setNetworkExpanded] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [reheatTick, setReheatTick] = useState(0);
   const [zoomCommand, setZoomCommand] = useState<{
@@ -845,6 +913,7 @@ export function PersonNetworkGraph({
     setScope('all');
     setSelectedNodeId(null);
     setHoveredNodeId(null);
+    setNetworkExpanded(false);
     setExpanded(false);
     setReheatTick(0);
     setZoomCommand(null);
@@ -925,6 +994,16 @@ export function PersonNetworkGraph({
     };
   }, [person.id, filmLookupSignature]);
 
+  const densityLimits = useMemo(
+    () =>
+      resolvePersonNetworkLimits({
+        compactMobile,
+        networkExpanded,
+        modalExpanded: expanded,
+      }),
+    [compactMobile, networkExpanded, expanded]
+  );
+
   const fullGraph = useMemo(
     () =>
       buildPersonNetworkGraph({
@@ -932,11 +1011,39 @@ export function PersonNetworkGraph({
         allItems,
         onlineRelations,
         creditsByFilmKey,
-        maxFilms: expanded ? 12 : 8,
-        maxCollaborators: expanded ? 18 : 12,
+        maxFilms: densityLimits.maxFilms,
+        maxCollaborators: densityLimits.maxCollaborators,
       }),
-    [person, allItems, onlineRelations, creditsByFilmKey, expanded]
+    [person, allItems, onlineRelations, creditsByFilmKey, densityLimits]
   );
+
+  const completeGraphPreview = useMemo(() => {
+    if (!compactMobile || networkExpanded || expanded) return fullGraph;
+    return buildPersonNetworkGraph({
+      person,
+      allItems,
+      onlineRelations,
+      creditsByFilmKey,
+      maxFilms: 8,
+      maxCollaborators: 12,
+    });
+  }, [
+    compactMobile,
+    networkExpanded,
+    expanded,
+    fullGraph,
+    person,
+    allItems,
+    onlineRelations,
+    creditsByFilmKey,
+  ]);
+
+  const hiddenSatelliteCount = Math.max(
+    0,
+    completeGraphPreview.nodes.length - fullGraph.nodes.length
+  );
+  const canToggleInlineExpand =
+    compactMobile && (networkExpanded || hiddenSatelliteCount > 0);
 
   const visibleGraph = useMemo(
     () => filterPersonNetworkGraph(fullGraph, mode, scope),
@@ -952,18 +1059,24 @@ export function PersonNetworkGraph({
     [fullGraph]
   );
 
-  // Pick a sensible default inspector node if current selection disappeared after filtering
+  // Pick a sensible default inspector node if current selection disappeared after filtering.
+  // In compactMobile mode, default to the center person when nothing is tapped yet so the
+  // entire core constellation stays crisp and bright instead of dimming out the protagonist.
   const resolvedSelectedNode = useMemo(() => {
     if (selectedNodeId) {
       const found = visibleGraph.nodes.find((n) => n.id === selectedNodeId);
       if (found) return found;
+    }
+    if (compactMobile) {
+      const centerNode = visibleGraph.nodes.find((n) => n.kind === 'center');
+      if (centerNode) return centerNode;
     }
     const firstCollab = visibleGraph.nodes.find((n) => n.kind === 'collaborator');
     if (firstCollab) return firstCollab;
     const firstFilm = visibleGraph.nodes.find((n) => n.kind === 'film');
     if (firstFilm) return firstFilm;
     return visibleGraph.nodes[0] || null;
-  }, [visibleGraph, selectedNodeId]);
+  }, [visibleGraph, selectedNodeId, compactMobile]);
 
   const inspectedNode = useMemo(() => {
     if (hoveredNodeId) {
@@ -1072,7 +1185,9 @@ export function PersonNetworkGraph({
 
       {/* Right side: Scope toggle + Canvas zoom controls */}
       <div className="flex items-center gap-1.5">
-        {hasUncollectedNodes && hasCollectedSatellites && (
+        {hasUncollectedNodes &&
+          hasCollectedSatellites &&
+          (!compactMobile || networkExpanded || inModal) && (
           <div
             role="group"
             aria-label="数据范围筛选"
@@ -1308,92 +1423,147 @@ export function PersonNetworkGraph({
       data-node-count={visibleGraph.nodes.length}
       data-film-count={visibleGraph.stats.totalFilms}
       data-collaborator-count={visibleGraph.stats.totalCollaborators}
-      className="mt-7 rounded-2xl border border-[#3B352D] bg-[#1C1A17] p-4 text-[#F5F1E8] shadow-xs"
+      data-network-expanded={networkExpanded ? 'true' : 'false'}
+      className={`${
+        compactMobile ? 'mt-0 p-3.5' : 'mt-7 p-4'
+      } rounded-2xl border border-[#3B352D] bg-[#1C1A17] text-[#F5F1E8] shadow-xs`}
     >
       {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-2.5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="font-editorial text-[16px] font-medium tracking-[0.02em] text-[#F5F1E8]">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className="truncate font-editorial text-[16px] font-medium tracking-[0.02em] text-[#F5F1E8]">
               动态关联图谱
             </h3>
             {isLoadingNetwork && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#B8AEA0]">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-[#B8AEA0]">
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 <span>构建脉络</span>
               </span>
             )}
           </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] text-[#A8A095]">
-            <span className="inline-flex items-center gap-1">
-              <Film className="h-3 w-3 text-[#E8634E]" aria-hidden="true" />
-              <span className="font-mono tabular-nums text-[#EAE3D6]">
-                {fullGraph.stats.totalFilms}
-              </span>
-              <span>部影视</span>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Users className="h-3 w-3 text-[#E4C37A]" aria-hidden="true" />
-              <span className="font-mono tabular-nums text-[#EAE3D6]">
-                {fullGraph.stats.totalCollaborators}
-              </span>
-              <span>位合作影人</span>
-            </span>
-            {fullGraph.stats.closeCollaborators > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  密切合作{' '}
-                  <span className="font-mono tabular-nums text-[#F2D58C]">
-                    {fullGraph.stats.closeCollaborators}
-                  </span>{' '}
-                  位
-                </span>
-              </>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {canToggleInlineExpand && (
+              <button
+                type="button"
+                data-testid="person-graph-inline-expand-btn"
+                aria-expanded={networkExpanded}
+                onClick={() => setNetworkExpanded((prev) => !prev)}
+                className={`inline-flex min-h-[32px] items-center gap-1 rounded-lg border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  networkExpanded
+                    ? 'border-[#544B3F] bg-[#26221C] text-[#EAE3D6] hover:border-[#E4C37A]'
+                    : 'border-[#E4C37A]/55 bg-[#E4C37A]/18 text-[#F7E0A3] hover:bg-[#E4C37A]/28'
+                }`}
+              >
+                <span>{networkExpanded ? '收起' : '展开'}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    networkExpanded ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
             )}
-          </p>
+            {hasSatelliteNodes && (
+              <button
+                type="button"
+                data-testid="person-graph-expand-btn"
+                onClick={() => setExpanded(true)}
+                aria-label="全屏放大探索动态关联图谱"
+                title="全屏探索"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#3B352D] bg-[#25221D] px-2 text-[11.5px] font-medium text-[#EAE3D6] transition-colors hover:border-[#E4C37A] hover:text-[#F5DC9B] cursor-pointer"
+              >
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {!compactMobile && <span>放大探索</span>}
+              </button>
+            )}
+            {onOpenGlobalMap && !compactMobile && (
+              <button
+                type="button"
+                onClick={onOpenGlobalMap}
+                aria-label="打开全馆星图"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#3B352D] bg-[#161411] px-2.5 text-[11.5px] font-medium text-[#B8AEA0] transition-colors hover:border-[#595044] hover:text-[#F5F1E8] cursor-pointer"
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">全馆星图</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {hasSatelliteNodes && (
-            <button
-              type="button"
-              data-testid="person-graph-expand-btn"
-              onClick={() => setExpanded(true)}
-              aria-label="全屏放大探索动态关联图谱"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#3B352D] bg-[#25221D] px-2.5 text-[11.5px] font-medium text-[#EAE3D6] transition-colors hover:border-[#E4C37A] hover:text-[#F5DC9B] cursor-pointer"
-            >
-              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>放大探索</span>
-            </button>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11.5px] text-[#A8A095]">
+          {compactMobile && !networkExpanded && hiddenSatelliteCount > 0 ? (
+            <>
+              <span className="text-[#D8CFC2]">核心脉络</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Film className="h-3 w-3 text-[#E8634E]" aria-hidden="true" />
+                <span className="font-mono tabular-nums text-[#EAE3D6]">
+                  {fullGraph.stats.totalFilms}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Users className="h-3 w-3 text-[#E4C37A]" aria-hidden="true" />
+                <span className="font-mono tabular-nums text-[#EAE3D6]">
+                  {fullGraph.stats.totalCollaborators}
+                </span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#C8B998]">另藏 {hiddenSatelliteCount} 项</span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1">
+                <Film className="h-3 w-3 text-[#E8634E]" aria-hidden="true" />
+                <span className="font-mono tabular-nums text-[#EAE3D6]">
+                  {fullGraph.stats.totalFilms}
+                </span>
+                <span>部影视</span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Users className="h-3 w-3 text-[#E4C37A]" aria-hidden="true" />
+                <span className="font-mono tabular-nums text-[#EAE3D6]">
+                  {fullGraph.stats.totalCollaborators}
+                </span>
+                <span>位合作影人</span>
+              </span>
+              {fullGraph.stats.closeCollaborators > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    密切合作{' '}
+                    <span className="font-mono tabular-nums text-[#F2D58C]">
+                      {fullGraph.stats.closeCollaborators}
+                    </span>{' '}
+                    位
+                  </span>
+                </>
+              )}
+            </>
           )}
-          {onOpenGlobalMap && (
-            <button
-              type="button"
-              onClick={onOpenGlobalMap}
-              aria-label="打开全馆星图"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#3B352D] bg-[#161411] px-2.5 text-[11.5px] font-medium text-[#B8AEA0] transition-colors hover:border-[#595044] hover:text-[#F5F1E8] cursor-pointer"
-            >
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">全馆星图</span>
-            </button>
-          )}
-        </div>
+        </p>
       </div>
 
       {/* Controls Bar */}
-      <div className="mt-3">{renderControlsBar(false)}</div>
+      <div className="mt-2.5">{renderControlsBar(false)}</div>
 
       {/* D3 Force-Directed Canvas */}
-      <div className="relative mt-3">
+      <div className="relative mt-2.5">
         {hasSatelliteNodes ? (
           <>
             <PersonNetworkCanvas
               graph={visibleGraph}
-              selectedNodeId={resolvedSelectedNode?.id ?? null}
+              selectedNodeId={
+                compactMobile ? selectedNodeId : (resolvedSelectedNode?.id ?? null)
+              }
               hoveredNodeId={hoveredNodeId}
-              onSelectNode={(id) => setSelectedNodeId(id)}
+              onSelectNode={(id) =>
+                setSelectedNodeId((prev) =>
+                  compactMobile && prev === id ? null : id
+                )
+              }
               onHoverNode={setHoveredNodeId}
               reheatTick={reheatTick}
               zoomCommand={zoomCommand}

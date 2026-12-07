@@ -156,3 +156,17 @@ export function buildAccessionMetadataRows(
 
   return rows;
 }
+
+export type DossierTabInteractionMode = 'tabpanel' | 'scrollspy';
+
+/**
+ * Mobile card detail uses true tab-panel switching so each tab opens directly
+ * at the top of its view without scrolling past prior sections; desktop retains
+ * continuous scroll-spy reading.
+ */
+export function resolveDossierTabInteractionMode(
+  isMobileViewport: boolean
+): DossierTabInteractionMode {
+  return isMobileViewport ? 'tabpanel' : 'scrollspy';
+}
+

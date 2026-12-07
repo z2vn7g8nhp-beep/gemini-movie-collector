@@ -1,16 +1,25 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowDownUp,
+  BookOpen,
   CalendarDays,
   Clock,
   Film,
+  Flame,
   History,
   Repeat,
+  Sparkles,
   Star,
   Ticket,
 } from 'lucide-react';
-import type { ArchiveCategory, ArchiveItem, WatchMedium } from '../types/archive';
+import type {
+  ArchiveCategory,
+  ArchiveItem,
+  CollectorAlbum,
+  WatchMedium,
+} from '../types/archive';
 import { CATEGORY_LABELS, getRelatedItems } from '../utils/archive';
+import { computeCollectionJourneyInsights } from '../utils/cardSystem';
 import { computeItemCompleteness } from '../utils/collector';
 import { WATCH_MEDIUM_LABELS } from '../utils/curation';
 import {
@@ -32,6 +41,7 @@ import { TicketStubModal } from './TicketStubModal';
 
 interface TimelineMemoriesViewProps {
   items: ArchiveItem[];
+  albums?: CollectorAlbum[];
   onSelectItem: (item: ArchiveItem) => void;
   onJumpToSearch: () => void;
   onJumpToCreate: () => void;
@@ -53,6 +63,7 @@ const VIEW_MODES: Array<{ id: TimelineViewMode; label: string }> = [
 
 export function TimelineMemoriesView({
   items,
+  albums = [],
   onSelectItem,
   onJumpToSearch,
   onJumpToCreate,
@@ -66,6 +77,11 @@ export function TimelineMemoriesView({
   const [ticketFilter, setTicketFilter] = useState<TicketFilterMode>('all');
   const [inspectingStub, setInspectingStub] =
     useState<ArchivalTicketStub | null>(null);
+
+  const journeyInsights = useMemo(
+    () => computeCollectionJourneyInsights(items, albums),
+    [items, albums]
+  );
 
   const timeline = useMemo(
     () =>
@@ -346,6 +362,115 @@ export function TimelineMemoriesView({
             </div>
           </div>
         )}
+      </div>
+
+      {/* 1.5 Collection Journey Digest (本月新增 / 近期沉迷 / 专题册补齐 / 二刷与阶段节奏) */}
+      <div
+        data-testid="timeline-journey-digest"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {/* Monthly Acquisitions */}
+        <div className="album-binder-sheet p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
+              本月新增收录
+            </span>
+            <Sparkles className="h-3.5 w-3.5 text-[#B43B2B] dark:text-[#E4C37A]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-mono text-[22px] font-semibold text-[#1A1816] tabular-nums dark:text-[#F4EFE6]">
+            +{journeyInsights.thisMonthCount}
+            <span className="ml-1 font-sans text-xs font-normal text-[#7A7267] dark:text-[#A39A8C]">
+              张藏卡
+            </span>
+          </p>
+          <p className="mt-1 truncate text-[11.5px] text-[#736B60] dark:text-[#A0978A]">
+            {journeyInsights.thisMonthCount > 0
+              ? `影视 ${journeyInsights.thisMonthFilms} · 影人 ${journeyInsights.thisMonthPeople} · 角色 ${journeyInsights.thisMonthCharacters}`
+              : `${journeyInsights.thisMonthLabel}暂未入册新卡`}
+          </p>
+        </div>
+
+        {/* Recent Obsession */}
+        <div className="album-binder-sheet p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
+              近期沉迷对象
+            </span>
+            <Flame className="h-3.5 w-3.5 text-[#B43B2B] dark:text-[#F09A8A]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 truncate font-editorial text-[19px] font-semibold text-[#1A1816] dark:text-[#F4EFE6]">
+            {journeyInsights.recentObsession?.label ?? '探索中'}
+          </p>
+          <p className="mt-1 truncate text-[11.5px] text-[#736B60] dark:text-[#A0978A]">
+            {journeyInsights.recentObsession?.detail ?? '持续收录将凝结出你的偏爱脉络'}
+          </p>
+        </div>
+
+        {/* Album Completion Journey */}
+        <div className="album-binder-sheet p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
+              专题册补齐过程
+            </span>
+            <BookOpen className="h-3.5 w-3.5 text-[#2D6159] dark:text-[#84BEB3]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-mono text-[22px] font-semibold text-[#1A1816] tabular-nums dark:text-[#F4EFE6]">
+            {journeyInsights.albumCompletedCount}
+            <span className="text-sm font-normal text-[#8C857B]">
+              /{journeyInsights.albumTotalCount}
+            </span>
+            <span className="ml-1 font-sans text-xs font-normal text-[#7A7267] dark:text-[#A39A8C]">
+              已集齐
+            </span>
+          </p>
+          <p className="mt-1 truncate text-[11.5px] text-[#736B60] dark:text-[#A0978A]">
+            {journeyInsights.closestAlbum
+              ? `「${journeyInsights.closestAlbum.name}」还差 ${journeyInsights.closestAlbum.remainingCount} 张`
+              : journeyInsights.albumTotalCount > 0
+                ? '全部专题册已加盖集齐印章'
+                : '在首页创建专题收藏册追踪补卡'}
+          </p>
+        </div>
+
+        {/* Rewatch & Stage Rhythm */}
+        <div className="album-binder-sheet p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
+              二刷与收藏节奏
+            </span>
+            <Repeat className="h-3.5 w-3.5 text-[#2D6159] dark:text-[#84BEB3]" aria-hidden="true" />
+          </div>
+          <p className="mt-2 font-mono text-[22px] font-semibold text-[#1A1816] tabular-nums dark:text-[#F4EFE6]">
+            {journeyInsights.totalRewatches}
+            <span className="ml-1 font-sans text-xs font-normal text-[#7A7267] dark:text-[#A39A8C]">
+              次重温
+            </span>
+          </p>
+          {journeyInsights.mostRewatchedItem ? (
+            <p className="mt-1 truncate text-[11.5px] text-[#736B60] dark:text-[#A0978A]">
+              重温最多：《{journeyInsights.mostRewatchedItem.title}》({journeyInsights.mostRewatchedItem.count}刷)
+            </p>
+          ) : journeyInsights.rhythmPoints.length > 0 ? (
+            <div className="mt-2 flex items-end gap-1" aria-label="近阶段月度收录节奏">
+              {journeyInsights.rhythmPoints.map((pt) => (
+                <div
+                  key={pt.monthKey}
+                  title={`${pt.shortLabel}：收录 ${pt.count} 张`}
+                  className="flex flex-1 flex-col items-center gap-0.5"
+                >
+                  <span
+                    className="w-full rounded-[2px] bg-[#C9A45C]/80 dark:bg-[#E4C37A]/75"
+                    style={{ height: `${Math.max(4, Math.round(pt.ratio * 0.18))}px` }}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 text-[11.5px] text-[#736B60] dark:text-[#A0978A]">
+              记录二刷观影，留存银幕重逢
+            </p>
+          )}
+        </div>
       </div>
 
       {/* 2. Monthly Review Selector (for Collected Mode) & Category Filter */}

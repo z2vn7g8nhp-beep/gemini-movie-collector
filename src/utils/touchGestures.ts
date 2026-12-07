@@ -45,16 +45,16 @@ export function detectDownwardDismiss(
 
 /**
  * Resolves the initial collapsed state of the CollectorSpotlightRail.
- * Explicit user preference in storage always wins; otherwise mobile viewports
- * default to collapsed so collection posters appear immediately above the fold.
+ * Explicit user preference in storage always wins; otherwise defaults to
+ * expanded so the hero collectible card opens immediately at the top of the album.
  */
 export function resolveInitialSpotlightCollapsed(
   savedValue: string | null | undefined,
-  isMobileViewport: boolean
+  _isMobileViewport: boolean
 ): boolean {
   if (savedValue === '1') return true;
   if (savedValue === '0') return false;
-  return isMobileViewport;
+  return false;
 }
 
 export interface MobileQuickActionTile {

@@ -200,29 +200,36 @@ export function ProfileBackupView({
       {/* Top 12-Column Exhibition Layout: Left Passport & Rhythm (5 cols) | Right Medals & Stamps (7 cols) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         <div className="space-y-4 lg:col-span-5">
-      {/* 1. Curator Rank & Passport Card */}
+      {/* 1. Private Museum Curator Dossier Nameplate (私人博物馆馆主档案) */}
       <div
         data-testid="curator-rank-card"
-        className="gallery-card-dark border border-[#342F28] p-5 text-[#F5F1E8]"
+        className="gallery-card-dark relative overflow-hidden border border-[#45392B] p-5 text-[#F5F1E8] shadow-[0_14px_34px_-18px_rgba(18,14,10,0.68)]"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#E4C37A]/20"
+        />
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono text-[12px] tracking-[0.12em] text-[#A59D90] tabular-nums md:text-[11px]">
-              馆主铭牌 · LV.{rank.level}
+            <p className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#DFBF7A] uppercase tabular-nums">
+              PRIVATE MUSEUM CURATOR · LV.{rank.level}
             </p>
-            <h2 className="mt-1 flex items-center gap-2 font-editorial text-[24px] font-medium text-[#FAF7F0] min-[420px]:text-[25px] md:text-2xl">
-              <Award className="h-5 w-5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+            <h2 className="mt-1.5 flex items-center gap-2 font-editorial text-[24px] font-semibold text-[#FAF7F0] min-[420px]:text-[25px] md:text-[26px]">
+              <Award className="h-5 w-5 shrink-0 text-[#E8C574]" aria-hidden="true" />
               <span className="truncate">{rank.title}</span>
             </h2>
+            <p className="mt-1 text-[11.5px] text-[#BFB6A7]">
+              光影志私人电影收藏馆 · 馆主身份铭牌
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => void onCheckInToday()}
-            className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[40px] md:text-xs ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors md:text-xs ${
               streak.checkedInToday
-                ? 'border border-[#C9A45C]/60 bg-[#C9A45C]/15 text-[#E4C37A]'
-                : 'bg-[#B43B2B] text-white active:scale-[0.97]'
+                ? 'border border-[#E4C37A]/55 bg-[#E4C37A]/15 text-[#F2D58E]'
+                : 'bg-[#B43B2B] text-white hover:bg-[#932D20] active:scale-[0.97]'
             }`}
           >
             {streak.checkedInToday ? (
@@ -233,58 +240,58 @@ export function ProfileBackupView({
             ) : (
               <>
                 <CalendarCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>今日打卡</span>
+                <span>巡馆盖章</span>
               </>
             )}
           </button>
         </div>
 
         {/* Rank Progress */}
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-[13px] text-[#C9C1B4] tabular-nums md:text-xs">
-            <span>馆藏值 {rank.points}</span>
+        <div className="relative z-10 mt-4">
+          <div className="flex items-center justify-between text-[12.5px] text-[#C9C1B4] tabular-nums md:text-xs">
+            <span>典藏总值 {rank.points}</span>
             <span>
               {rank.nextLevelPoints
-                ? `距下一级还差 ${Math.max(0, rank.nextLevelPoints - rank.points)}`
-                : '已达最高传世等级'}
+                ? `距下一馆主头衔还差 ${Math.max(0, rank.nextLevelPoints - rank.points)}`
+                : '已达最高传世馆主头衔'}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#D4AF6A] transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-[#C99A45] via-[#E8C574] to-[#F3DC9A] transition-all"
               style={{ width: `${rank.progressPercent}%` }}
             />
           </div>
         </div>
 
         {/* 4 Key Collector Figures */}
-        <div className="mt-4 grid grid-cols-4 gap-2 border-t border-white/10 pt-3.5 text-center">
+        <div className="relative z-10 mt-4 grid grid-cols-4 gap-2 border-t border-white/10 pt-3.5 text-center">
           <div>
             <p
               data-testid="profile-stat-total"
-              className="font-mono text-[20px] font-medium tabular-nums text-[#FAF7F0] md:text-lg"
+              className="font-mono text-[20px] font-semibold tabular-nums text-[#FAF7F0] md:text-lg"
             >
               {stats.total}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">总馆藏</p>
+            <p className="mt-0.5 text-[11.5px] text-[#B3AA9C] md:text-[11px]">在册藏卡</p>
           </div>
           <div>
-            <p className="font-mono text-[20px] font-medium tabular-nums text-[#E4C37A] md:text-lg">
+            <p className="font-mono text-[20px] font-semibold tabular-nums text-[#E8C574] md:text-lg">
               {rank.masterpieceCount}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">典藏级</p>
+            <p className="mt-0.5 text-[11.5px] text-[#B3AA9C] md:text-[11px]">典藏成色</p>
           </div>
           <div>
-            <p className="font-mono text-[20px] font-medium tabular-nums text-[#FAF7F0] md:text-lg">
-              {rank.linkPairCount}
+            <p className="font-mono text-[20px] font-semibold tabular-nums text-[#FAF7F0] md:text-lg">
+              {collector.albums.length}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">羁绊组</p>
+            <p className="mt-0.5 text-[11.5px] text-[#B3AA9C] md:text-[11px]">专题卡册</p>
           </div>
           <div>
-            <p className="font-mono text-[20px] font-medium tabular-nums text-[#E4C37A] md:text-lg">
+            <p className="font-mono text-[20px] font-semibold tabular-nums text-[#E8C574] md:text-lg">
               {unlockedMedals.length}/{medals.length}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#A59D90] md:text-[11px]">影藏勋章</p>
+            <p className="mt-0.5 text-[11.5px] text-[#B3AA9C] md:text-[11px]">馆藏勋章</p>
           </div>
         </div>
       </div>

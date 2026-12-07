@@ -49,11 +49,12 @@ describe('touchGestures helpers', () => {
     );
   });
 
-  it('defaults spotlight to collapsed on mobile and expanded on desktop when unsaved', () => {
-    assert.equal(resolveInitialSpotlightCollapsed(null, true), true);
+  it('defaults spotlight to expanded when unsaved while honoring explicit storage values', () => {
+    assert.equal(resolveInitialSpotlightCollapsed(null, true), false);
     assert.equal(resolveInitialSpotlightCollapsed(null, false), false);
     assert.equal(resolveInitialSpotlightCollapsed('0', true), false);
     assert.equal(resolveInitialSpotlightCollapsed('1', false), true);
+    assert.equal(resolveInitialSpotlightCollapsed('1', true), true);
   });
 
   it('builds 6 thumb quick action tiles reflecting theme and spotlight state', () => {

@@ -2,6 +2,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
+  ChevronDown,
+  ChevronRight,
   Command,
   Compass,
   Dices,
@@ -24,6 +26,7 @@ import { BatchActionBar } from './components/BatchActionBar';
 import { CollectibleCardModal } from './components/CollectibleCardModal';
 import { CollectorSpotlightRail } from './components/CollectorSpotlightRail';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
+import { CuratedCardDecks } from './components/CuratedCardDecks';
 import { DailyCheckInBanner } from './components/DailyCheckInBanner';
 import { DarkroomExhibitionModal } from './components/DarkroomExhibitionModal';
 import { DetailDrawer } from './components/DetailDrawer';
@@ -41,6 +44,7 @@ import {
 } from './components/RandomEncounterModal';
 import { SearchTabView } from './components/SearchTabView';
 import { ShowcaseCustomizerModal } from './components/ShowcaseCustomizerModal';
+import { ThemedAlbumsSection } from './components/ThemedAlbumsSection';
 import { TimelineMemoriesView } from './components/TimelineMemoriesView';
 import { detectRuntimeMode, getRuntimeModeSync } from './services/archiveApi';
 import type {
@@ -63,6 +67,7 @@ import {
   findExistingItemByTitle,
   nextAccessionNo,
 } from './utils/archive';
+import type { CuratedDeckId } from './utils/cardSystem';
 import { formatCoverUrlForMode, type RuntimeMode } from './utils/runtimeEnv';
 import {
   findRecommendedUnlinkedItems,
@@ -117,6 +122,7 @@ import { buildQuickStatusNotice } from './utils/quickStatusMenu';
 import {
   DEFAULT_SHOWCASE_CONFIG,
   normalizeShowcaseConfig,
+  resolvePrimaryShowcase,
 } from './utils/showcase';
 import {
   applyThemeToDocument,
@@ -277,6 +283,8 @@ export default function App() {
   const [completenessFilter, setCompletenessFilter] =
     useState<CompletenessFilterOption>('all');
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
+  const [mobileDecksSheetOpen, setMobileDecksSheetOpen] = useState(false);
+  const [mobileSalonOpen, setMobileSalonOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState<ArchiveViewMode>(() => loadViewMode());
   const [spotlightCollapsed, setSpotlightCollapsed] = useState<boolean>(() =>
@@ -284,6 +292,16 @@ export default function App() {
   );
   const [theme, setTheme] = useState<ThemeMode>(() => loadSavedTheme());
   const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const collectionWallRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileDecksSheetOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileDecksSheetOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileDecksSheetOpen]);
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -334,6 +352,7 @@ export default function App() {
   const [showcaseCustomizerTab, setShowcaseCustomizerTab] = useState<
     'primary' | 'secondary'
   >('primary');
+  const [spotlightShuffleOffset, setSpotlightShuffleOffset] = useState(0);
   const [editingAlbum, setEditingAlbum] = useState<CollectorAlbum | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [darkroomOpen, setDarkroomOpen] = useState(false);
@@ -918,12 +937,68 @@ export default function App() {
 
   const handleSaveEditedAlbum = async (updated: CollectorAlbum) => {
     const currentCollector = collectorRef.current;
+    const exists = currentCollector.albums.some((a) => a.id === updated.id);
     const nextState: CollectorState = {
       ...currentCollector,
-      albums: currentCollector.albums.map((a) => (a.id === updated.id ? updated : a)),
+      albums: exists
+        ? currentCollector.albums.map((a) => (a.id === updated.id ? updated : a))
+        : [updated, ...currentCollector.albums],
     };
     await persistCollector(nextState);
-    setNotice(`已更新专题图鉴「${updated.name}」`);
+    setNotice(
+      exists
+        ? `已更新专题图鉴「${updated.name}」`
+        : `已创建专题图鉴「${updated.name}」`
+    );
+  };
+
+  const handleOpenAlbumModal = (album?: CollectorAlbum) => {
+    if (album) {
+      setEditingAlbum(album);
+      return;
+    }
+    setEditingAlbum({
+      id: `alb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: '',
+      targetCount: 6,
+      itemIds: [],
+      createdAt: new Date().toISOString(),
+    });
+  };
+
+  const scrollToCollectionWall = () => {
+    window.requestAnimationFrame(() => {
+      collectionWallRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
+  const handleFilterByCuratedDeck = (deckId: CuratedDeckId) => {
+    if (deckId === 'quotes') {
+      setQuotesWallOpen(true);
+      return;
+    }
+    setActiveAlbumId('');
+    setActiveTag('');
+    setLibraryQuery('');
+    setLocatedItemId(null);
+    if (deckId === 'favorites') {
+      setActiveCategory('all');
+      setStatusFilter('favorite');
+    } else if (deckId === 'characters') {
+      setActiveCategory('character');
+      setStatusFilter('all');
+    } else if (deckId === 'people') {
+      setActiveCategory('person');
+      setStatusFilter('all');
+    } else {
+      setActiveCategory('all');
+      setStatusFilter('all');
+      setSortBy('recent');
+    }
+    scrollToCollectionWall();
   };
 
   const handleSaveShowcase = async (nextConfig: ShowcaseConfig) => {
@@ -1870,8 +1945,18 @@ export default function App() {
     return idx >= 0 ? `${idx + 1} / ${drawerNavList.length}` : undefined;
   }, [drawerNavList, selectedItem]);
 
+  const heroItemId = useMemo(() => {
+    const resolved = resolvePrimaryShowcase(
+      displayItems,
+      normalizeShowcaseConfig(collector.showcase),
+      todayKey,
+      spotlightShuffleOffset
+    );
+    return resolved?.item?.id ?? null;
+  }, [displayItems, collector.showcase, todayKey, spotlightShuffleOffset]);
+
   return (
-    <div className="flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip bg-[#F7F5F0] text-[#1A1816] transition-colors duration-200 dark:bg-[#141210] dark:text-[#F3EFE6]">
+    <div className="album-cream-paper flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip text-[#242221] transition-colors duration-200 dark:text-[#F3EFE6]">
       <AppTopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -1896,143 +1981,148 @@ export default function App() {
 
         {activeTab === 'library' && (
           <>
-            {/* Collector Daily Ritual & Themed Albums Shelf */}
-            <CollectorSpotlightRail
-              items={displayItems}
-              collector={collector}
-              todayKey={todayKey}
-              activeAlbumId={activeAlbumId}
-              collapsed={spotlightCollapsed}
-              onToggleCollapsed={handleToggleSpotlightCollapsed}
-              onCheckInToday={handleCheckInToday}
-              onOpenDetail={(it) => setSelectedItemId(it.id)}
-              onOpenCardModal={(it) => setCardModalItemId(it.id)}
-              onTriggerRandomEncounter={handleTriggerRandomEncounter}
-              onSelectAlbum={(albumId) => {
-                setActiveAlbumId(albumId);
-                if (albumId) setActiveTag('');
-                setLocatedItemId(null);
-              }}
-              onCreateAlbum={handleCreateAlbum}
-              onDeleteAlbum={handleDeleteAlbum}
-              onEditAlbum={(alb) => setEditingAlbum(alb)}
-              onExportAlbumPoster={(alb, matched) =>
-                setPosterWallConfig({
-                  open: true,
-                  itemIds: matched.map((m) => m.id),
-                  title: alb.name,
-                })
-              }
-              onJumpToSearch={jumpToSearch}
-              onJumpToProfile={() => setActiveTab('profile')}
-              onOpenShowcaseCustomizer={(tab = 'primary') => {
-                setShowcaseCustomizerTab(tab);
-                setShowcaseCustomizerOpen(true);
-              }}
-              onFilterFavorites={() => {
-                setStatusFilter('favorite');
-                setActiveAlbumId('');
-              }}
-              onOpenQuotesWall={() => setQuotesWallOpen(true)}
-            />
+            {/* 1. Hero Showcase -> 2. Curated Card Decks -> 3. Themed Collection Albums */}
+            <div className="mx-auto max-w-[1180px] px-4 pt-2.5 min-[420px]:px-5 md:px-8 md:pt-6">
+              <CollectorSpotlightRail
+                items={displayItems}
+                collector={collector}
+                todayKey={todayKey}
+                activeAlbumId={activeAlbumId}
+                collapsed={spotlightCollapsed}
+                onToggleCollapsed={handleToggleSpotlightCollapsed}
+                shuffleOffset={spotlightShuffleOffset}
+                onShuffle={() => setSpotlightShuffleOffset((v) => v + 1)}
+                onCheckInToday={handleCheckInToday}
+                onOpenDetail={(it) => setSelectedItemId(it.id)}
+                onOpenCardModal={(it) => setCardModalItemId(it.id)}
+                onTriggerRandomEncounter={handleTriggerRandomEncounter}
+                onSelectAlbum={(albumId) => {
+                  setActiveAlbumId(albumId);
+                  if (albumId) setActiveTag('');
+                  setLocatedItemId(null);
+                  if (albumId) scrollToCollectionWall();
+                }}
+                onCreateAlbum={handleCreateAlbum}
+                onDeleteAlbum={handleDeleteAlbum}
+                onEditAlbum={(alb) => setEditingAlbum(alb)}
+                onExportAlbumPoster={(alb, matched) =>
+                  setPosterWallConfig({
+                    open: true,
+                    itemIds: matched.map((m) => m.id),
+                    title: alb.name,
+                  })
+                }
+                onJumpToSearch={jumpToSearch}
+                onJumpToProfile={() => setActiveTab('profile')}
+                onOpenShowcaseCustomizer={(tab = 'primary') => {
+                  setShowcaseCustomizerTab(tab);
+                  setShowcaseCustomizerOpen(true);
+                }}
+                onFilterFavorites={() => {
+                  setStatusFilter('favorite');
+                  setActiveAlbumId('');
+                  scrollToCollectionWall();
+                }}
+                onOpenQuotesWall={() => setQuotesWallOpen(true)}
+              />
 
-            {/* Unified Curatorial Atelier Ribbon (Single Architectural Surface, Zero Floating Pill Soup) */}
-            {items.length > 0 && (
-              <section
-                aria-label="策展与视觉工坊"
-                data-testid="gallery-studio-bar"
-                className="mx-auto max-w-[1180px] px-4 pt-2.5 min-[420px]:px-5 md:px-8 md:pt-4"
-              >
-                <div className="grid grid-cols-5 divide-x divide-[#EAE4D8] overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#FFFDF9]/92 shadow-[0_1px_2px_rgba(26,24,22,0.025)] dark:divide-[#2C2721] dark:border-[#2F2A24] dark:bg-[#1B1815]/92">
-                  <button
-                    type="button"
-                    data-testid="studio-watchlist-blindbox-btn"
-                    onClick={handleOpenWatchlistBlindBox}
-                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
-                  >
-                    <Dices className="h-4 w-4 shrink-0 text-[#B43B2B] dark:text-[#EB7865]" aria-hidden="true" />
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[11px] font-medium sm:text-[13px]">今晚看啥</span>
-                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
-                        盲盒选片
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-testid="studio-quotes-wall-btn"
-                    onClick={() => setQuotesWallOpen(true)}
-                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
-                  >
-                    <Quote className="h-4 w-4 shrink-0 text-[#9B7228] dark:text-[#E4C37A]" aria-hidden="true" />
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[11px] font-medium sm:text-[13px]">金句本</span>
-                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
-                        台词摘录
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-testid="studio-global-map-btn"
-                    onClick={() => {
-                      setGlobalMapInitialId(null);
-                      setGlobalMapOpen(true);
-                    }}
-                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
-                  >
-                    <Compass className="h-4 w-4 shrink-0 text-[#467362] dark:text-[#7AB59E]" aria-hidden="true" />
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[11px] font-medium sm:text-[13px]">关系星图</span>
-                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
-                        影史脉络
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-testid="studio-darkroom-btn"
-                    onClick={() => setDarkroomOpen(true)}
-                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
-                  >
-                    <MonitorPlay className="h-4 w-4 shrink-0 text-[#8E6523] dark:text-[#E4C37A]" aria-hidden="true" />
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[11px] font-medium sm:text-[13px]">暗房巡礼</span>
-                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
-                        全屏放映
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-testid="studio-poster-wall-btn"
-                    onClick={() =>
-                      setPosterWallConfig({
-                        open: true,
-                        itemIds: filteredItems.slice(0, 9).map((i) => i.id),
-                        title: activeAlbum ? activeAlbum.name : '我的私人光影志',
-                      })
-                    }
-                    className="group flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[#1A1816] cursor-pointer transition-colors hover:bg-[#F7F3EA] active:bg-[#EFEAE0] sm:min-h-[46px] sm:flex-row sm:gap-2 sm:px-3 sm:py-2 dark:text-[#F3EFE6] dark:hover:bg-[#231F1A]"
-                  >
-                    <Grid3x3 className="h-4 w-4 shrink-0 text-[#3F3A34] dark:text-[#DDD6C9]" aria-hidden="true" />
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-[11px] font-medium sm:text-[13px]">海报墙</span>
-                      <span className="hidden text-[11px] text-[#8C857B] xl:inline dark:text-[#9A9184]">
-                        拼图导出
-                      </span>
-                    </span>
-                  </button>
+              {items.length > 0 && (
+                <div className="hidden md:block">
+                  <CuratedCardDecks
+                    items={displayItems}
+                    albums={collector.albums}
+                    heroItemId={heroItemId}
+                    onSelectItem={(it) => setSelectedItemId(it.id)}
+                    onOpenCardModal={(it) => setCardModalItemId(it.id)}
+                    onFilterByDeck={handleFilterByCuratedDeck}
+                    onJumpToSearch={jumpToSearch}
+                  />
                 </div>
-              </section>
-            )}
+              )}
 
-            {/* Archival Catalog Search + Editorial Category & Filter Bar */}
-            <section className="mx-auto max-w-[1180px] px-4 pt-3 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-5 md:pb-2">
+              {items.length > 0 && (
+                <ThemedAlbumsSection
+                  albums={collector.albums}
+                  items={displayItems}
+                  activeAlbumId={activeAlbumId}
+                  onSelectAlbumFilter={(albumId) => {
+                    setActiveAlbumId(albumId);
+                    if (albumId) {
+                      setActiveTag('');
+                      scrollToCollectionWall();
+                    }
+                    setLocatedItemId(null);
+                  }}
+                  onSelectItem={(it) => setSelectedItemId(it.id)}
+                  onOpenAlbumModal={handleOpenAlbumModal}
+                  onDeleteAlbum={handleDeleteAlbum}
+                  onExportAlbumPoster={(alb, matched) =>
+                    setPosterWallConfig({
+                      open: true,
+                      itemIds: matched.map((m) => m.id),
+                      title: alb.name,
+                    })
+                  }
+                  onFillMissingCard={(alb, targetQuery) =>
+                    jumpToSearch(targetQuery || alb.tag || alb.name, 'film')
+                  }
+                />
+              )}
+            </div>
+
+            {/* 4. Archival Card Wall Search + Editorial Category & Filter Bar */}
+            <section
+              ref={collectionWallRef}
+              aria-label="馆藏卡墙"
+              className="mx-auto max-w-[1180px] scroll-mt-16 px-4 pt-6 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-10 md:pb-2"
+            >
+              {items.length > 0 && (
+                <>
+                  {/* Mobile Clean Card-Wall Header with "看全部" (Curated Decks) entry */}
+                  <div className="mb-3 flex items-baseline justify-between gap-2 md:hidden">
+                    <div className="flex items-baseline gap-2">
+                      <h2 className="font-editorial text-[18px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                        馆藏卡墙
+                      </h2>
+                      <span className="font-mono text-[11px] text-[#6C6763] tabular-nums dark:text-[#A39A8C]">
+                        {stats.total} 张
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="mobile-view-all-decks-btn"
+                      onClick={() => setMobileDecksSheetOpen(true)}
+                      aria-label="看全部与精选卡组"
+                      className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[#6C6763] transition-colors hover:text-[#242221] cursor-pointer dark:text-[#A89E90] dark:hover:text-[#E4C37A]"
+                    >
+                      <span>看全部</span>
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {/* Desktop Editorial Header (md+) */}
+                  <div className="mb-3.5 hidden flex-wrap items-end justify-between gap-2 md:flex">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#6C6763] uppercase dark:text-[#D9B66B]">
+                          COLLECTION WALL
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-px w-6 bg-[#E5E2DD] dark:bg-[#3A332B]"
+                        />
+                        <span className="font-mono text-[11px] text-[#6C6763] tabular-nums dark:text-[#A39A8C]">
+                          共 {stats.total} 张藏卡
+                        </span>
+                      </div>
+                      <h2 className="mt-0.5 font-editorial text-[20px] font-semibold tracking-[-0.015em] text-[#242221] sm:text-[22px] dark:text-[#F4EFE6]">
+                        馆藏卡墙
+                      </h2>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Integrated Search Bar (Filter Library OR Submit to Online Search) */}
               <form
                 onSubmit={handleQuickBarSubmit}
@@ -2043,7 +2133,7 @@ export default function App() {
                     搜片名、影人、角色或筛查馆藏
                   </label>
                   <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C857B] dark:text-[#9A9184]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C6763] dark:text-[#9A9184]"
                     aria-hidden="true"
                   />
                   <input
@@ -2056,9 +2146,9 @@ export default function App() {
                     placeholder={
                       items.length === 0
                         ? '输入片名、影人或角色，回车收录…'
-                        : '搜馆藏，或回车全网搜…'
+                        : '搜馆藏或回车联网搜…'
                     }
-                    className={`h-11 w-full rounded-xl border border-[#DFD9CE] bg-[#FFFDF9] pl-9 text-[15px] text-[#1A1816] placeholder:text-[#8E867B] transition-colors focus:border-[#1A1816] focus:bg-white focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#F3EFE6] dark:placeholder:text-[#857D71] dark:focus:border-[#D4AF6A] [&::-webkit-search-cancel-button]:hidden ${
+                    className={`h-11 w-full rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] pl-9 text-[13.5px] text-[#242221] placeholder:text-[#6C6763] transition-colors focus:border-[#242221] focus:bg-[#FFFDFC] focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#F3EFE6] dark:placeholder:text-[#857D71] dark:focus:border-[#D4AF6A] [&::-webkit-search-cancel-button]:hidden ${
                       libraryQuery ? 'pr-9' : 'pr-3'
                     }`}
                   />
@@ -2067,14 +2157,14 @@ export default function App() {
                       type="button"
                       onClick={() => setLibraryQuery('')}
                       aria-label="清空输入"
-                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#625C54] hover:text-[#1A1816] dark:text-[#A59D90] dark:hover:text-[#F3EFE6] cursor-pointer"
+                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6C6763] hover:text-[#242221] dark:text-[#A59D90] dark:hover:text-[#F3EFE6] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   ) : (
                     <kbd
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#E4DDD1] bg-[#FAF8F3] px-1.5 py-0.5 font-mono text-[10px] text-[#8C857B] md:inline-block dark:border-[#3A342C] dark:bg-[#24201B] dark:text-[#9A9184]"
+                      className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#E5E2DD] bg-[#F6F5F2] px-1.5 py-0.5 font-mono text-[10px] text-[#6C6763] md:inline-block dark:border-[#3A342C] dark:bg-[#24201B] dark:text-[#9A9184]"
                     >
                       /
                     </kbd>
@@ -2085,8 +2175,8 @@ export default function App() {
                   type="submit"
                   className={`h-11 shrink-0 rounded-xl px-4 text-[14px] font-medium whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors md:h-10 md:px-4 md:text-[13px] ${
                     libraryQuery.trim().length > 0
-                      ? 'bg-[#1A1816] text-white hover:bg-[#B43B2B] dark:bg-[#E4C37A] dark:text-[#161310] dark:hover:bg-[#EED291]'
-                      : 'border border-[#D5CEC2] bg-[#FFFDF9] text-[#2A2622] hover:border-[#1A1816] hover:bg-white dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#ECE6DC] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]'
+                      ? 'bg-[#8E2825] text-[#FFFDFC] hover:bg-[#741F1D] dark:bg-[#E4C37A] dark:text-[#161310] dark:hover:bg-[#EED291]'
+                      : 'border border-[#E5E2DD] bg-[#FFFDFC] text-[#242221] hover:border-[#CFCBC4] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#ECE6DC] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]'
                   }`}
                 >
                   联网搜
@@ -2098,9 +2188,9 @@ export default function App() {
                   onClick={() => setCommandPaletteOpen(true)}
                   aria-label="打开快捷指令面板"
                   title="全局快捷指令面板 (⌘K / Ctrl+K)"
-                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#D5CEC2] bg-[#FFFDF9] px-3 text-[13px] font-medium text-[#564F47] whitespace-nowrap cursor-pointer transition-colors hover:border-[#1A1816] hover:text-[#1A1816] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#C4BCB0] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]"
+                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3 text-[13px] font-medium text-[#6C6763] whitespace-nowrap cursor-pointer transition-colors hover:border-[#CFCBC4] hover:text-[#242221] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#C4BCB0] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B43B2B] md:hidden dark:text-[#E4C37A]" aria-hidden="true" />
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#6C6763] md:hidden dark:text-[#E4C37A]" aria-hidden="true" />
                   <span className="md:hidden">快捷</span>
                   <Command className="hidden h-3.5 w-3.5 shrink-0 md:inline-block" aria-hidden="true" />
                   <span className="hidden font-mono text-[11px] md:inline">K</span>
@@ -2109,11 +2199,11 @@ export default function App() {
 
               {/* Editorial Underline Category Tabs + Quiet Filter/Sort/View Controls (Only when archive has items) */}
               {items.length > 0 && (
-                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#E4DFD5] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#2E2924]">
+                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#E5E2DD] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#2E2924]">
                   <div
                     role="group"
                     aria-label="藏品分类"
-                    className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#ECE6DA] lg:border-b-0 dark:border-[#2A2520]"
+                    className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#E5E2DD] lg:border-b-0 dark:border-[#2A2520]"
                   >
                     {LIBRARY_CATS.map((cat) => {
                       const active = activeCategory === cat.id;
@@ -2133,23 +2223,23 @@ export default function App() {
                           onClick={() => setActiveCategory(cat.id)}
                           className={`relative pb-2 pt-0.5 text-[14px] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 cursor-pointer transition-colors md:pb-3 md:pt-1 md:text-[13px] ${
                             active
-                              ? 'text-[#1A1816] dark:text-[#FAF7F0]'
-                              : 'text-[#746C61] hover:text-[#1A1816] dark:text-[#9E9588] dark:hover:text-[#F3EFE6]'
+                              ? 'text-[#242221] dark:text-[#FAF7F0]'
+                              : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9E9588] dark:hover:text-[#F3EFE6]'
                           }`}
                         >
                           <span>{cat.label}</span>
                           <span
                             className={`ml-1.5 font-mono text-[11px] tabular-nums ${
                               active
-                                ? 'text-[#B43B2B] dark:text-[#E4C37A]'
-                                : 'text-[#9A9287] dark:text-[#7D756A]'
+                                ? 'text-[#8E2825] dark:text-[#E4C37A]'
+                                : 'text-[#6C6763]/80 dark:text-[#7D756A]'
                             }`}
                           >
                             {count}
                           </span>
                           <span
                             aria-hidden="true"
-                            className={`absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#B43B2B] dark:bg-[#E4C37A] transition-all duration-200 ${
+                            className={`absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#8E2825] dark:bg-[#E4C37A] transition-all duration-200 ${
                               active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-50'
                             }`}
                           />
@@ -2173,7 +2263,7 @@ export default function App() {
                             e.target.value as 'all' | CollectionStatus
                           )
                         }
-                        className="h-10 min-w-0 w-full rounded-lg border border-[#E2DCD1] bg-[#FFFDF9] px-2.5 text-[16px] font-medium text-[#2A2622] focus:border-[#1A1816] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
+                        className="h-10 min-w-0 w-full rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2.5 text-[16px] font-medium text-[#242221] focus:border-[#242221] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="all">全部状态</option>
                         <option value="favorite">挚爱</option>
@@ -2193,8 +2283,8 @@ export default function App() {
                             onChange={(e) => setActiveTag(e.target.value)}
                             className={`h-10 min-w-0 w-full rounded-lg border px-2.5 text-[16px] font-medium focus:outline-none sm:h-8 sm:w-auto sm:max-w-[156px] sm:px-2.5 md:text-xs ${
                               activeTag
-                                ? 'border-[#1A1816] bg-[#1A1816] text-white dark:border-[#E4C37A] dark:bg-[#F3EFE6] dark:text-[#141210]'
-                                : 'border-[#E2DCD1] bg-[#FFFDF9] text-[#2A2622] focus:border-[#1A1816] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]'
+                                ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] dark:border-[#E4C37A] dark:bg-[#F3EFE6] dark:text-[#141210]'
+                                : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#242221] focus:border-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]'
                             }`}
                           >
                             <option value="">全部标签</option>
@@ -2214,7 +2304,7 @@ export default function App() {
                         id="mobile-sort-select"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="h-10 min-w-0 w-full rounded-lg border border-[#E2DCD1] bg-[#FFFDF9] px-2.5 text-[16px] font-medium text-[#2A2622] focus:border-[#1A1816] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
+                        className="h-10 min-w-0 w-full rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2.5 text-[16px] font-medium text-[#242221] focus:border-[#242221] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="recent">最近收录</option>
                         <option value="rating">评分最高</option>
@@ -2234,8 +2324,8 @@ export default function App() {
                             advancedFiltersOpen ||
                             activeAdvancedFilterCount > 0 ||
                             activeMobileDrawerFilterCount > 0
-                              ? 'border-[#1A1816] bg-[#1A1816] text-white dark:border-[#F3EFE6] dark:bg-[#F3EFE6] dark:text-[#141210]'
-                              : 'border-[#E2DCD1] bg-[#FFFDF9] text-[#564F47] hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+                              ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] dark:border-[#F3EFE6] dark:bg-[#F3EFE6] dark:text-[#141210]'
+                              : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
                           }`}
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2265,8 +2355,8 @@ export default function App() {
                           }}
                           className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                             batchMode
-                              ? 'border-[#B43B2B] bg-[#B43B2B] text-white'
-                              : 'border-[#E2DCD1] bg-[#FFFDF9] text-[#564F47] hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+                              ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC]'
+                              : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
                           }`}
                         >
                           <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2278,7 +2368,7 @@ export default function App() {
                             type="button"
                             data-testid="reset-filters-inline-btn"
                             onClick={handleResetFilters}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5BFB9] bg-[#FDF4F2] px-2 text-xs font-medium text-[#B43B2B] whitespace-nowrap cursor-pointer transition-colors hover:bg-[#FBE6E1] dark:border-[#6B3229] dark:bg-[#351B17] dark:text-[#F28C7B] dark:hover:bg-[#46231D]"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2 text-xs font-medium text-[#6C6763] whitespace-nowrap cursor-pointer transition-colors hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#6B3229] dark:bg-[#351B17] dark:text-[#F28C7B] dark:hover:bg-[#46231D]"
                           >
                             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>重置</span>
@@ -2289,7 +2379,7 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <span
                           data-testid="stat-total"
-                          className="font-mono text-[12px] tabular-nums text-[#857D72] shrink-0 dark:text-[#9A9184]"
+                          className="font-mono text-[12px] tabular-nums text-[#6C6763] shrink-0 dark:text-[#9A9184]"
                         >
                           {filteredItems.length} 件
                         </span>
@@ -2298,7 +2388,7 @@ export default function App() {
                         <div
                           role="group"
                           aria-label="视图切换"
-                          className="inline-flex rounded-lg border border-[#E2DCD1] bg-[#F2EEE6] p-0.5 dark:border-[#322D27] dark:bg-[#211D19]"
+                          className="inline-flex rounded-lg border border-[#E5E2DD] bg-[#EFEDE9] p-0.5 dark:border-[#322D27] dark:bg-[#211D19]"
                         >
                           <button
                             type="button"
@@ -2309,8 +2399,8 @@ export default function App() {
                             onClick={() => setViewMode('grid')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'grid'
-                                ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6E665C] hover:text-[#1A1816] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
                             }`}
                           >
                             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2324,8 +2414,8 @@ export default function App() {
                             onClick={() => setViewMode('poster')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'poster'
-                                ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6E665C] hover:text-[#1A1816] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
                             }`}
                           >
                             <Image className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2339,8 +2429,8 @@ export default function App() {
                             onClick={() => setViewMode('list')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'list'
-                                ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6E665C] hover:text-[#1A1816] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
+                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
                             }`}
                           >
                             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2356,14 +2446,14 @@ export default function App() {
               {items.length > 0 && advancedFiltersOpen && (
                 <div
                   data-testid="advanced-filters-panel"
-                  className="mt-3 rounded-2xl border border-[#E4DFD5] bg-white p-3.5 dark:border-[#322D27] dark:bg-[#1D1A17]"
+                  className="mt-3 rounded-2xl border border-[#E5E2DD] bg-[#FFFDFC] p-3.5 dark:border-[#322D27] dark:bg-[#1D1A17]"
                 >
                   {/* Mobile-Only Status / Tag / Sort Controls Inside Drawer */}
-                  <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-[#EFEAE0] pb-3 sm:hidden dark:border-[#2C2721]">
+                  <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-[#E5E2DD] pb-3 sm:hidden dark:border-[#2C2721]">
                     <div>
                       <label
                         htmlFor="drawer-status-filter"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         收藏状态
                       </label>
@@ -2375,7 +2465,7 @@ export default function App() {
                             e.target.value as 'all' | CollectionStatus
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="all">全部状态</option>
                         <option value="favorite">挚爱</option>
@@ -2388,7 +2478,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="drawer-sort-select"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         排序方式
                       </label>
@@ -2396,7 +2486,7 @@ export default function App() {
                         id="drawer-sort-select"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="recent">最近收录</option>
                         <option value="rating">评分最高</option>
@@ -2409,7 +2499,7 @@ export default function App() {
                       <div className="col-span-2">
                         <label
                           htmlFor="drawer-tag-filter"
-                          className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                          className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                         >
                           标签筛选
                         </label>
@@ -2417,7 +2507,7 @@ export default function App() {
                           id="drawer-tag-filter"
                           value={activeTag}
                           onChange={(e) => setActiveTag(e.target.value)}
-                          className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                          className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                         >
                           <option value="">全部标签</option>
                           {tagRegistry.map((entry) => (
@@ -2434,7 +2524,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-decade"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         上映年代
                       </label>
@@ -2445,7 +2535,7 @@ export default function App() {
                         onChange={(e) =>
                           setDecadeFilter(e.target.value as DecadeFilterOption)
                         }
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         {DECADE_FILTER_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -2458,7 +2548,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-region"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         国家 / 地区
                       </label>
@@ -2467,7 +2557,7 @@ export default function App() {
                         data-testid="filter-region-select"
                         value={regionFilter}
                         onChange={(e) => setRegionFilter(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="">全部地区</option>
                         {regionRegistry.map((reg) => (
@@ -2481,7 +2571,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-rating-bucket"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         评分档位
                       </label>
@@ -2494,7 +2584,7 @@ export default function App() {
                             e.target.value as RatingBucketFilterOption
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="all">全部评分</option>
                         <option value="5">五星神作</option>
@@ -2507,7 +2597,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-completeness"
-                        className="mb-1 block text-[11px] font-medium text-[#7A7268] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
                       >
                         成色进度
                       </label>
@@ -2520,7 +2610,7 @@ export default function App() {
                             e.target.value as CompletenessFilterOption
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-2.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
                       >
                         <option value="all">全部成色</option>
                         <option value="masterpiece">典藏级 (5/5)</option>
@@ -2536,21 +2626,21 @@ export default function App() {
                   {activeAlbum && (
                     <div
                       data-testid="active-album-banner"
-                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C9A45C] bg-[#FFFDF9] px-3.5 py-2 dark:border-[#C9A45C]/65 dark:bg-[#221E18]"
+                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3.5 py-2 dark:border-[#C9A45C]/65 dark:bg-[#221E18]"
                     >
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#1A1816] md:text-xs dark:text-[#F3EFE6]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#242221] md:text-xs dark:text-[#F3EFE6]">
                         <BookOpen
-                          className="h-4 w-4 shrink-0 text-[#A67C37] dark:text-[#E4C37A]"
+                          className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#E4C37A]"
                           aria-hidden="true"
                         />
-                        <span className="text-[#7A7268] shrink-0 dark:text-[#A59D90]">图鉴筛选</span>
+                        <span className="text-[#6C6763] shrink-0 dark:text-[#A59D90]">图鉴筛选</span>
                         <span className="truncate font-medium">
                           「{activeAlbum.name}」
                         </span>
                         {locatedItem && (
                           <span
                             data-testid="banner-located-indicator"
-                            className="inline-flex items-center rounded-lg bg-[#FDF0ED] px-2 py-0.5 text-[11px] font-medium text-[#B43B2B] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
+                            className="inline-flex items-center rounded-lg bg-[#8E2825]/10 px-2 py-0.5 text-[11px] font-medium text-[#8E2825] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
                           >
                             已选中「{locatedItem.title}」
                           </span>
@@ -2561,7 +2651,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setSelectedItemId(locatedItem.id)}
-                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#B43B2B] hover:bg-[#F9EAE6] cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
+                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#8E2825] hover:bg-[#8E2825]/8 cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
                           >
                             查看详情
                           </button>
@@ -2573,7 +2663,7 @@ export default function App() {
                             setLocatedItemId(null);
                           }}
                           aria-label="清除图鉴筛选"
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#625C54] hover:bg-[#F3EFE8] hover:text-[#1A1816] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#6C6763] hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>清除</span>
@@ -2585,21 +2675,21 @@ export default function App() {
                   {activeTag && (
                     <div
                       data-testid="active-tag-banner"
-                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCD6CB] bg-white px-3.5 py-2 dark:border-[#3A342D] dark:bg-[#1D1A17]"
+                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3.5 py-2 dark:border-[#3A342D] dark:bg-[#1D1A17]"
                     >
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#1A1816] md:text-xs dark:text-[#F3EFE6]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#242221] md:text-xs dark:text-[#F3EFE6]">
                         <Tag
-                          className="h-4 w-4 shrink-0 text-[#B43B2B] dark:text-[#EB7865]"
+                          className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#EB7865]"
                           aria-hidden="true"
                         />
-                        <span className="text-[#7A7268] shrink-0 dark:text-[#A59D90]">标签筛选</span>
+                        <span className="text-[#6C6763] shrink-0 dark:text-[#A59D90]">标签筛选</span>
                         <span className="truncate font-medium">
                           「{activeTag}」
                         </span>
                         {locatedItem && (
                           <span
                             data-testid="banner-located-indicator"
-                            className="inline-flex items-center rounded-lg bg-[#FDF0ED] px-2 py-0.5 text-[11px] font-medium text-[#B43B2B] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
+                            className="inline-flex items-center rounded-lg bg-[#8E2825]/10 px-2 py-0.5 text-[11px] font-medium text-[#8E2825] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
                           >
                             已选中「{locatedItem.title}」
                           </span>
@@ -2610,7 +2700,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setSelectedItemId(locatedItem.id)}
-                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#B43B2B] hover:bg-[#F9EAE6] cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
+                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#8E2825] hover:bg-[#8E2825]/8 cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
                           >
                             查看详情
                           </button>
@@ -2622,7 +2712,7 @@ export default function App() {
                             setLocatedItemId(null);
                           }}
                           aria-label="清除标签筛选"
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#625C54] hover:bg-[#F3EFE8] hover:text-[#1A1816] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#6C6763] hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>清除</span>
@@ -2637,6 +2727,7 @@ export default function App() {
             <ArchiveGrid
               items={filteredItems}
               allItems={displayItems}
+              albums={collector.albums}
               loading={!hydrated}
               searchQuery={libraryQuery}
               activeTag={activeTag}
@@ -2660,6 +2751,295 @@ export default function App() {
               onJumpToCreate={() => jumpToCreate()}
               onResetFilters={handleResetFilters}
             />
+
+            {/* 5. Museum Curations Module (藏馆玩法 — Compact Expandable Row on Mobile, Full Salon on Desktop) */}
+            {items.length > 0 && (
+              <section
+                aria-label="藏馆玩法"
+                data-testid="gallery-studio-bar"
+                className="mx-auto max-w-[1180px] px-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3 min-[420px]:px-5 md:px-8 md:pb-14 md:pt-2"
+              >
+                {/* Mobile Single-Row Collapsible Entry (< md) */}
+                <div className="overflow-hidden rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] dark:border-[#2E2821] dark:bg-[#1A1713] md:hidden">
+                  <button
+                    type="button"
+                    data-testid="mobile-salon-toggle"
+                    aria-expanded={mobileSalonOpen}
+                    onClick={() => setMobileSalonOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#231F1A]"
+                  >
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span className="shrink-0 font-editorial text-[14px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                        藏馆玩法
+                      </span>
+                      <span className="truncate text-[11px] text-[#6C6763] dark:text-[#988F82]">
+                        今晚看啥 · 金句本 · 星图 · 暗房 · 海报墙
+                      </span>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-medium ${
+                        mobileSalonOpen
+                          ? 'text-[#8E2825] dark:text-[#E4C37A]'
+                          : 'text-[#6C6763] dark:text-[#E4C37A]'
+                      }`}
+                    >
+                      <span>{mobileSalonOpen ? '收起' : '展开'}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          mobileSalonOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+
+                  {mobileSalonOpen && (
+                    <div
+                      data-testid="mobile-salon-panel"
+                      className="divide-y divide-[#E5E2DD] border-t border-[#E5E2DD] bg-[#FFFDFC] dark:divide-[#2A241E] dark:border-[#2C261F] dark:bg-[#171410]"
+                    >
+                      <button
+                        type="button"
+                        onClick={handleOpenWatchlistBlindBox}
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Dices className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#EB7865]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                            今晚看啥
+                          </span>
+                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                            盲盒抽卡选片
+                          </span>
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setQuotesWallOpen(true)}
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Quote className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                            金句本
+                          </span>
+                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                            台词摘录卡册
+                          </span>
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGlobalMapInitialId(null);
+                          setGlobalMapOpen(true);
+                        }}
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Compass className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#7AB59E]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                            关系星图
+                          </span>
+                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                            影史人物脉络
+                          </span>
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDarkroomOpen(true)}
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <MonitorPlay className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                            暗房巡礼
+                          </span>
+                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                            沉浸全屏展映
+                          </span>
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPosterWallConfig({
+                            open: true,
+                            itemIds: filteredItems.slice(0, 9).map((i) => i.id),
+                            title: activeAlbum ? activeAlbum.name : '我的私人光影志',
+                          })
+                        }
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Grid3x3 className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#DDD6C9]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                            海报墙
+                          </span>
+                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                            高清拼图导出
+                          </span>
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Exhibition Salon (md+) */}
+                <div className="hidden rounded-2xl border border-[#E5E2DD] bg-[#FFFDFC] p-5 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.05)] dark:border-[#322C24] dark:bg-gradient-to-b dark:from-[#1D1A16] dark:to-[#171411] md:block">
+                  <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#E5E2DD] pb-3 dark:border-[#2C261F]">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#6C6763] uppercase dark:text-[#D9B66B]">
+                          CURATORIAL SALON
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-px w-5 bg-[#E5E2DD] dark:bg-[#3A332B]"
+                        />
+                        <span className="text-[11px] text-[#6C6763] dark:text-[#A39A8C]">
+                          私藏展陈与漫游玩法
+                        </span>
+                      </div>
+                      <h2 className="mt-0.5 font-editorial text-[19px] font-semibold text-[#242221] dark:text-[#F4EFE6]">
+                        藏馆玩法
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 grid grid-cols-3 gap-2.5 lg:grid-cols-5">
+                    <button
+                      type="button"
+                      data-testid="studio-watchlist-blindbox-btn"
+                      onClick={handleOpenWatchlistBlindBox}
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <Dices className="h-4 w-4 text-[#6C6763] dark:text-[#EB7865]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                          DRAW
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                          今晚看啥
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                          盲盒抽卡选片
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="studio-quotes-wall-btn"
+                      onClick={() => setQuotesWallOpen(true)}
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <Quote className="h-4 w-4 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                          QUOTES
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                          金句本
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                          台词摘录卡册
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="studio-global-map-btn"
+                      onClick={() => {
+                        setGlobalMapInitialId(null);
+                        setGlobalMapOpen(true);
+                      }}
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#7AB59E]/55"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <Compass className="h-4 w-4 text-[#6C6763] dark:text-[#7AB59E]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                          ATLAS
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                          关系星图
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                          影史人物脉络
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="studio-darkroom-btn"
+                      onClick={() => setDarkroomOpen(true)}
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <MonitorPlay className="h-4 w-4 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                          CINEMA
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                          暗房巡礼
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                          沉浸全屏展映
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="studio-poster-wall-btn"
+                      onClick={() =>
+                        setPosterWallConfig({
+                          open: true,
+                          itemIds: filteredItems.slice(0, 9).map((i) => i.id),
+                          title: activeAlbum ? activeAlbum.name : '我的私人光影志',
+                        })
+                      }
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                    >
+                      <div className="flex w-full items-center justify-between">
+                        <Grid3x3 className="h-4 w-4 text-[#6C6763] dark:text-[#DDD6C9]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                          POSTER
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                          海报墙
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                          高清拼图导出
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {batchMode && (
               <BatchActionBar
@@ -2694,6 +3074,7 @@ export default function App() {
         {activeTab === 'timeline' && (
           <TimelineMemoriesView
             items={displayItems}
+            albums={collector.albums}
             onSelectItem={(it) => setSelectedItemId(it.id)}
             onJumpToSearch={() => jumpToSearch()}
             onJumpToCreate={() => jumpToCreate()}
@@ -2978,6 +3359,66 @@ export default function App() {
           setSelectedItemId(it.id);
         }}
       />
+
+      {/* Mobile "看全部" Bottom Sheet hosting CuratedCardDecks */}
+      {mobileDecksSheetOpen && items.length > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="精选卡组与全部藏卡"
+          data-testid="mobile-curated-decks-sheet"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:hidden"
+          onClick={() => setMobileDecksSheetOpen(false)}
+        >
+          <div
+            className="max-h-[84vh] w-full overflow-y-auto rounded-t-2xl border-t border-[#E5E2DD] bg-[#F6F5F2] px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.14)] dark:border-[#322C24] dark:bg-[#161310]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#D5D1CA] dark:bg-[#3A342C]" />
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-editorial text-[17px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                  精选卡组
+                </h2>
+                <p className="text-[11px] text-[#6C6763] dark:text-[#9B9285]">
+                  按挚爱、最新收录、角色与影人翻阅卡组
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDecksSheetOpen(false)}
+                aria-label="关闭精选卡组"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] transition-colors hover:text-[#242221] cursor-pointer dark:border-[#342E27] dark:bg-[#201C18] dark:text-[#B5ACA0]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <CuratedCardDecks
+              hideHeader
+              items={displayItems}
+              albums={collector.albums}
+              heroItemId={heroItemId}
+              onSelectItem={(it) => {
+                setMobileDecksSheetOpen(false);
+                setSelectedItemId(it.id);
+              }}
+              onOpenCardModal={(it) => {
+                setMobileDecksSheetOpen(false);
+                setCardModalItemId(it.id);
+              }}
+              onFilterByDeck={(deckId) => {
+                setMobileDecksSheetOpen(false);
+                handleFilterByCuratedDeck(deckId);
+              }}
+              onJumpToSearch={(cat) => {
+                setMobileDecksSheetOpen(false);
+                jumpToSearch('', cat);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
