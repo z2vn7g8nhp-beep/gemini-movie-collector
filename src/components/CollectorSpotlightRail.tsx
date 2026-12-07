@@ -281,315 +281,297 @@ export function CollectorSpotlightRail({
       data-testid="collector-spotlight-section"
       className="relative"
     >
-      {/* Mobile Dreamy Otome Starlight-Pearl Exhibition Stage (< md) — Dominant Visual Centerpiece */}
+      {/* Mobile Full-Bleed Cinematic Collector Showcase (< md) — Edge-to-Edge Poster Centerpiece */}
       <div
-        className="hero-dream-stage relative px-4 pb-5 pt-3.5 md:hidden"
+        className="relative md:hidden"
         data-testid="mobile-hero-showcase"
       >
-        {/* Clipped Ethereal Pastel Aurora & Four-Point Starlight Filigree Frame Layer */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[21px]"
-        >
-          {/* Whisper-soft photo-adaptive pastel tint */}
-          {displayCoverUrl && (
+        {/* Soft artwork-adaptive ambient aura behind the full-bleed stage */}
+        {displayCoverUrl && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-3 -inset-y-2 -z-10 overflow-hidden rounded-[32px]"
+          >
             <img
               src={displayCoverUrl}
               alt=""
               referrerPolicy="no-referrer"
-              className="absolute inset-0 h-full w-full scale-125 object-cover opacity-[0.12] blur-[38px] saturate-[1.2] dark:opacity-[0.24]"
+              className="h-full w-full scale-110 object-cover opacity-[0.26] blur-[32px] saturate-[1.35] dark:opacity-[0.38]"
             />
-          )}
+          </div>
+        )}
 
-          {/* Luminous sakura-blush, wisteria-lavender & champagne-starlight aurora veil */}
-          <div
-            className="absolute inset-0 dark:hidden"
-            style={{
-              backgroundImage:
-                'radial-gradient(ellipse 72% 52% at 50% 34%, rgba(255, 255, 255, 0.72) 0%, transparent 72%), radial-gradient(ellipse 68% 68% at 14% 12%, rgba(255, 198, 226, 0.42) 0%, transparent 64%), radial-gradient(ellipse 66% 68% at 88% 16%, rgba(208, 196, 255, 0.42) 0%, transparent 64%), radial-gradient(ellipse 76% 52% at 50% 94%, rgba(255, 232, 210, 0.44) 0%, transparent 70%)',
-            }}
-          />
-          <div
-            className="absolute inset-0 hidden dark:block"
-            style={{
-              backgroundImage:
-                'radial-gradient(ellipse 64% 48% at 50% 34%, rgba(242, 200, 152, 0.14) 0%, transparent 70%), radial-gradient(ellipse 68% 68% at 14% 12%, rgba(226, 134, 188, 0.28) 0%, transparent 64%), radial-gradient(ellipse 66% 68% at 88% 16%, rgba(154, 132, 236, 0.30) 0%, transparent 64%), radial-gradient(ellipse 72% 56% at 50% 94%, rgba(242, 198, 168, 0.16) 0%, transparent 68%)',
-            }}
-          />
-
-          {/* Fine inner champagne-gold & rose filigree border */}
-          <div className="absolute inset-[5px] rounded-[16px] border border-[#E0B88C]/55 dark:border-[#ECC87E]/28" />
-
-          {/* European Baroque Gilded Corner Filigree */}
-          <RoyalFiligreeCorners variant="gold" size="sm" insetClassName="inset-[5px]" />
-        </div>
-
-        {/* Top Exhibition Kicker + Quiet More Menu */}
-        <div className="relative z-20 flex items-center justify-between gap-2 px-1">
-          <div
-            data-testid="mobile-hero-caption"
-            className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-[#8A5F8A] select-none dark:text-[#E5C6E2]"
+        <article
+          data-testid="mobile-hero-card"
+          className="group relative aspect-[2/3] min-h-[470px] max-h-[560px] w-full overflow-hidden rounded-[24px] bg-[#1A1124] shadow-[0_22px_48px_-20px_rgba(48,22,68,0.45),0_4px_14px_-4px_rgba(164,92,158,0.2)] ring-1 ring-[#E6C59C]/55 select-none dark:ring-[#ECC87E]/35"
+        >
+          {/* Full-Bleed Clickable Poster / Portrait Surface */}
+          <button
+            type="button"
+            onClick={() => onOpenDetail(heroItem)}
+            aria-label={`翻看藏卡《${heroItem.title}》卡背档案`}
+            className="absolute inset-0 z-0 h-full w-full cursor-pointer text-left focus-visible:outline-none"
           >
-            <RoyalCrownEmblem size={12} className="shrink-0 text-[#CFA052] dark:text-[#F4D284]" />
-            <span className="truncate">今日主展</span>
-            {heroCardNumber && (
-              <>
-                <span aria-hidden="true" className="text-[#C785A7] dark:text-[#E6B2D4]">
+            <ArchivalImage
+              src={displayCoverUrl}
+              alt={`${heroItem.title}封面`}
+              category={heroItem.category}
+              title={heroItem.title}
+              className="h-full w-full"
+              imgClassName="transition-transform duration-500 ease-out group-active:scale-[1.015]"
+              objectPositionClassName={
+                heroItem.category === 'film'
+                  ? 'object-[50%_24%]'
+                  : 'object-[50%_16%]'
+              }
+            />
+          </button>
+
+          {/* Top Cinema Vignette for Floating Exhibition Bar */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#140B1F]/78 via-[#140B1F]/32 to-transparent"
+          />
+
+          {/* Rich Velvet-Plum Bottom Gradient Scrim for Guaranteed Editorial Legibility */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%] bg-gradient-to-t from-[#160D21] via-[#1B1028]/84 via-[46%] to-transparent"
+          />
+
+          {/* Subtle Gilded Collector Inner Frame & Baroque Corners */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[9px] z-10 rounded-[16px] border border-[#F5DCB6]/32"
+          />
+          <RoyalFiligreeCorners
+            variant="gold"
+            size="sm"
+            insetClassName="inset-[9px] z-10 opacity-85"
+          />
+
+          {/* Floating Top Exhibition Bar: Kicker + Card Code / Rarity + More Menu */}
+          <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-3.5">
+            <div
+              data-testid="mobile-hero-caption"
+              className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-[#FBF2E6] drop-shadow-[0_1px_4px_rgba(12,6,20,0.65)]"
+            >
+              <RoyalCrownEmblem size={12} className="shrink-0 text-[#F4D284]" />
+              <span className="truncate">今日主展</span>
+              {heroCardNumber && (
+                <>
+                  <span aria-hidden="true" className="text-white/55">
+                    ·
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#FCE0A6] tabular-nums">
+                    No.{heroCardNumber}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="pointer-events-none flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] text-white/85 drop-shadow-[0_1px_3px_rgba(12,6,20,0.75)]">
+                <span>{heroItem.accessionNo}</span>
+                <span aria-hidden="true" className="text-white/45">
                   ·
                 </span>
-                <span className="shrink-0 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#B44A7C] tabular-nums dark:text-[#FCDDF0]">
-                  No.{heroCardNumber}
-                </span>
-              </>
-            )}
-          </div>
-
-          {/* Quiet 更多 trigger preserving all remaining actions */}
-          <div ref={mobileMoreRef} className="relative -mr-1 shrink-0">
-            <button
-              type="button"
-              data-testid="mobile-hero-more-btn"
-              aria-haspopup="menu"
-              aria-expanded={mobileMoreOpen}
-              aria-label="更多主展卡操作"
-              onClick={() => setMobileMoreOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#8D6C90] transition-colors active:scale-[0.95] hover:bg-[#F3E2F2]/70 hover:text-[#3B283E] cursor-pointer dark:text-[#CBB5D8] dark:hover:bg-white/[0.08] dark:hover:text-[#FAF4FC]"
-            >
-              <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            {mobileMoreOpen && (
-              <div
-                role="menu"
-                data-testid="mobile-hero-more-menu"
-                className="absolute right-0 top-[38px] z-30 w-[164px] overflow-hidden rounded-xl border border-[#EAD4E8] bg-[#FFFBFD]/96 py-1 shadow-[0_14px_30px_-10px_rgba(148,88,148,0.28)] backdrop-blur-md dark:border-[#493A68] dark:bg-[#241C38]/96 dark:shadow-[0_14px_30px_-10px_rgba(8,4,20,0.75)]"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-testid="mobile-checkin-btn"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    void onCheckInToday();
-                  }}
-                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    {checkedInToday ? (
-                      <Check className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F2A6CA]" aria-hidden="true" />
-                    ) : (
-                      <CalendarCheck2 className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F2A6CA]" aria-hidden="true" />
-                    )}
-                    <span>{checkedInToday ? '今日已印' : '巡馆盖章'}</span>
-                  </span>
-                  {streakStats.currentStreak > 0 && (
-                    <span className="font-mono text-[10.5px] text-[#8E7092] tabular-nums dark:text-[#C5B2D4]">
-                      {streakStats.currentStreak}天
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    onOpenCardModal(heroItem);
-                  }}
-                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#B478D0] dark:text-[#D9C0FA]" aria-hidden="true" />
-                  <span>赏析实体藏卡</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    onOpenShowcaseCustomizer('primary');
-                  }}
-                  className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#8E7092] dark:text-[#C5B2D4]" aria-hidden="true" />
-                  <span>展签设置</span>
-                </button>
-
-                {onToggleCollapsed && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMobileMoreOpen(false);
-                      onToggleCollapsed();
-                    }}
-                    className="flex w-full items-center gap-2 border-t border-[#F0E1EE] px-3.5 py-2.5 text-left text-[12.5px] text-[#8E7092] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:border-white/[0.08] dark:text-[#C5B2D4] dark:hover:bg-white/[0.07]"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>收起主展卡</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Centered Hero Portrait Card + Editorial Plaque */}
-        <div className="relative z-10 mt-2 flex flex-col items-center text-center">
-          {/* Centerpiece Framed Portrait Card — Tight 2:3 mount with zero excess gap */}
-          <article
-            data-testid="mobile-hero-card"
-            onClick={() => onOpenDetail(heroItem)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onOpenDetail(heroItem);
-              }
-            }}
-            aria-label={`翻看藏卡《${heroItem.title}》卡背档案`}
-            className="hero-collector-card hero-collector-card-dream group relative w-[198px] min-[390px]:w-[214px] shrink-0 overflow-hidden !p-[6px] cursor-pointer select-none"
-          >
-            <div className="hero-collector-photo-well aspect-[2/3] w-full">
-              <ArchivalImage
-                src={displayCoverUrl}
-                alt={`${heroItem.title}封面`}
-                category={heroItem.category}
-                title={heroItem.title}
-                className="h-full w-full"
-                objectPositionClassName={
-                  heroItem.category === 'film'
-                    ? 'object-center'
-                    : 'object-[50%_18%]'
-                }
-              />
-
-              {/* Four delicate pearl-rose corner ticks */}
-              <span aria-hidden="true" className="hero-collector-corner hero-collector-corner-tl" />
-              <span aria-hidden="true" className="hero-collector-corner hero-collector-corner-tr" />
-              <span aria-hidden="true" className="hero-collector-corner hero-collector-corner-bl" />
-              <span aria-hidden="true" className="hero-collector-corner hero-collector-corner-br" />
-
-              {/* Whisper-soft top edge scrim for micro-engraved corner numerals */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-9 bg-gradient-to-b from-[#3B2240]/45 to-transparent"
-              />
-
-              {/* Micro-engraved accession numeral (top-left) + frosted pearl-rose rarity crest (top-right) */}
-              <div className="pointer-events-none absolute inset-x-2 top-[7px] z-[15] flex items-center justify-between gap-1">
-                <span className="hero-collector-code">
-                  {heroItem.accessionNo}
-                </span>
-                <span className="hero-collector-rarity-seal">
+                <span className="font-semibold text-[#FCE0A6]">
                   {heroMeta.rarityCode}
                 </span>
               </div>
 
-              {heroItem.status === 'favorite' && (
-                <span className="pointer-events-none absolute bottom-2 left-2 z-[15] inline-flex items-center gap-0.5 rounded-[4px] bg-[#2C1636]/72 px-1.5 py-0.5 text-[9.5px] font-medium text-[#FDF6F9] backdrop-blur-xs">
-                  <Heart className="h-2.5 w-2.5 fill-current text-[#F8A8CE]" aria-hidden="true" />
-                  <span>挚爱</span>
+              {/* Quiet 更多 trigger preserving all remaining actions */}
+              <div ref={mobileMoreRef} className="relative -mr-1">
+                <button
+                  type="button"
+                  data-testid="mobile-hero-more-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={mobileMoreOpen}
+                  aria-label="更多主展卡操作"
+                  onClick={() => setMobileMoreOpen((v) => !v)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/28 text-white/90 backdrop-blur-md transition-colors active:scale-[0.95] hover:bg-black/45 cursor-pointer"
+                >
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                {mobileMoreOpen && (
+                  <div
+                    role="menu"
+                    data-testid="mobile-hero-more-menu"
+                    className="absolute right-0 top-[38px] z-30 w-[164px] overflow-hidden rounded-xl border border-[#EAD4E8] bg-[#FFFBFD]/96 py-1 shadow-[0_14px_30px_-10px_rgba(24,10,40,0.45)] backdrop-blur-md dark:border-[#493A68] dark:bg-[#241C38]/96 dark:shadow-[0_14px_30px_-10px_rgba(8,4,20,0.75)]"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="mobile-checkin-btn"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        void onCheckInToday();
+                      }}
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {checkedInToday ? (
+                          <Check className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F2A6CA]" aria-hidden="true" />
+                        ) : (
+                          <CalendarCheck2 className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F2A6CA]" aria-hidden="true" />
+                        )}
+                        <span>{checkedInToday ? '今日已印' : '巡馆盖章'}</span>
+                      </span>
+                      {streakStats.currentStreak > 0 && (
+                        <span className="font-mono text-[10.5px] text-[#8E7092] tabular-nums dark:text-[#C5B2D4]">
+                          {streakStats.currentStreak}天
+                        </span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        onOpenCardModal(heroItem);
+                      }}
+                      className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[#B478D0] dark:text-[#D9C0FA]" aria-hidden="true" />
+                      <span>赏析实体藏卡</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        onOpenShowcaseCustomizer('primary');
+                      }}
+                      className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] text-[#3B283E] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:text-[#FAF4FC] dark:hover:bg-white/[0.07]"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-[#8E7092] dark:text-[#C5B2D4]" aria-hidden="true" />
+                      <span>展签设置</span>
+                    </button>
+
+                    {onToggleCollapsed && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMobileMoreOpen(false);
+                          onToggleCollapsed();
+                        }}
+                        className="flex w-full items-center gap-2 border-t border-[#F0E1EE] px-3.5 py-2.5 text-left text-[12.5px] text-[#8E7092] transition-colors hover:bg-[#FAF0F8] cursor-pointer dark:border-white/[0.08] dark:text-[#C5B2D4] dark:hover:bg-white/[0.07]"
+                      >
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>收起主展卡</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Grounded Editorial Plaque Over Lower Scrim */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-5">
+            <div className="pointer-events-auto">
+              {/* Quiet Metadata & Favorite Crest Line */}
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-[#E6D6EC]">
+                {heroItem.status === 'favorite' && (
+                  <>
+                    <span className="inline-flex items-center gap-1 font-medium text-[#F9B4D4]">
+                      <Heart className="h-3 w-3 fill-current" aria-hidden="true" />
+                      <span>挚爱</span>
+                    </span>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                  </>
+                )}
+                <span>{heroMeta.categoryLabel}</span>
+                <span aria-hidden="true" className="text-white/40">
+                  ·
                 </span>
+                <span>{getStatusLabel(heroItem.status, heroItem.category)}</span>
+                {heroItem.year && (
+                  <>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                    <span className="font-mono tabular-nums">{heroItem.year}</span>
+                  </>
+                )}
+                {heroItem.rating > 0 && (
+                  <>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 font-mono font-semibold text-[#F8DA92] tabular-nums">
+                      <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                      <span>{heroItem.rating}.0</span>
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* Commanding Editorial Serif Title */}
+              <h1 className="mt-1 line-clamp-2 font-editorial text-[25px] min-[390px]:text-[27px] font-semibold leading-[1.18] tracking-[0.01em] text-[#FFFDF9] drop-shadow-[0_2px_10px_rgba(12,6,20,0.55)]">
+                <button
+                  type="button"
+                  onClick={() => onOpenDetail(heroItem)}
+                  className="text-left transition-opacity active:opacity-80 cursor-pointer"
+                >
+                  {primaryResolved.title || heroItem.title}
+                </button>
+              </h1>
+
+              {heroSubtitleLine && (
+                <p className="mt-0.5 truncate text-[12px] tracking-[0.04em] text-[#DCC9E4]">
+                  {heroSubtitleLine}
+                </p>
               )}
+
+              {/* Quiet Single-Line Excerpt or Album Whisper */}
+              {excerptQuote ? (
+                <p className="mt-2 line-clamp-1 font-editorial text-[12.5px] leading-[1.5] text-[#F2E4F7]">
+                  “{excerptQuote}”
+                </p>
+              ) : excerptNote ? (
+                <p className="mt-2 line-clamp-1 text-[12.5px] leading-[1.5] text-[#E3D3EA]">
+                  {excerptNote}
+                </p>
+              ) : heroAlbums.length > 0 ? (
+                <p className="mt-2 truncate text-[12px] text-[#E3D3EA]">
+                  收录于《{heroAlbums[0].name}》
+                </p>
+              ) : null}
+
+              {/* Balanced Full-Width Tactile Action Bar */}
+              <div className="mt-3.5 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  data-testid="mobile-hero-flip-btn"
+                  onClick={() => onOpenDetail(heroItem)}
+                  className="hero-dream-cta inline-flex h-10 flex-1 items-center justify-center rounded-xl px-4 text-[13px] font-semibold tracking-[0.06em] whitespace-nowrap cursor-pointer"
+                >
+                  翻看卡背
+                </button>
+
+                {items.length > 1 && (
+                  <button
+                    type="button"
+                    data-testid="mobile-shuffle-spotlight-btn"
+                    onClick={handleShuffle}
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/24 bg-white/14 px-4 text-[12.5px] font-medium text-[#FFF8FC] whitespace-nowrap backdrop-blur-md transition-colors active:scale-[0.97] hover:bg-white/22 cursor-pointer"
+                  >
+                    <RefreshCw className="h-[13.5px] w-[13.5px] text-[#FCD6E8]" aria-hidden="true" />
+                    <span>换一张</span>
+                  </button>
+                )}
+              </div>
             </div>
-          </article>
-
-          {/* Editorial Title, Subtitle & Clean Unboxed Metadata */}
-          <div className="mt-3.5 w-full max-w-[300px] px-1">
-            <h1 className="line-clamp-2 font-editorial text-[21px] min-[390px]:text-[22px] font-semibold leading-[1.24] tracking-[0.015em] text-[#3B2640] dark:text-[#FAF4FC]">
-              <button
-                type="button"
-                onClick={() => onOpenDetail(heroItem)}
-                className="transition-opacity active:opacity-75 cursor-pointer"
-              >
-                {primaryResolved.title || heroItem.title}
-              </button>
-            </h1>
-
-            {heroSubtitleLine && (
-              <p className="mt-0.5 truncate text-[12px] tracking-[0.04em] text-[#8E6F92] dark:text-[#C8B2D6]">
-                {heroSubtitleLine}
-              </p>
-            )}
-
-            {/* Clean Unboxed Metadata Line (Zero Pill Clutter) */}
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-[#8B6A90] dark:text-[#C4B0D6]">
-              <span>{heroMeta.categoryLabel}</span>
-              <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#66548A]">
-                ·
-              </span>
-              <span
-                className={
-                  heroItem.status === 'favorite'
-                    ? 'font-medium text-[#BD4E82] dark:text-[#F6B4D6]'
-                    : ''
-                }
-              >
-                {getStatusLabel(heroItem.status, heroItem.category)}
-              </span>
-              {heroItem.year && (
-                <>
-                  <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#66548A]">
-                    ·
-                  </span>
-                  <span className="font-mono tabular-nums">{heroItem.year}</span>
-                </>
-              )}
-              {heroItem.rating > 0 && (
-                <>
-                  <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#66548A]">
-                    ·
-                  </span>
-                  <span className="inline-flex items-center gap-0.5 font-mono font-semibold text-[#9B6B22] tabular-nums dark:text-[#F5D68E]">
-                    <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-                    <span>{heroItem.rating}.0</span>
-                  </span>
-                </>
-              )}
-            </div>
-
-            {/* Quiet Single-Line Excerpt or Album Whisper */}
-            {excerptQuote ? (
-              <p className="mt-2 line-clamp-1 font-editorial text-[12px] leading-[1.55] text-[#664A6C] dark:text-[#DFCEE8]">
-                “{excerptQuote}”
-              </p>
-            ) : excerptNote ? (
-              <p className="mt-2 line-clamp-1 text-[12px] leading-[1.5] text-[#7A5E82] dark:text-[#C4B0D6]">
-                {excerptNote}
-              </p>
-            ) : heroAlbums.length > 0 ? (
-              <p className="mt-2 truncate text-[11.5px] text-[#8E6F94] dark:text-[#C4B0D6]">
-                收录于《{heroAlbums[0].name}》
-              </p>
-            ) : null}
           </div>
-
-          {/* Primary + Secondary Controls */}
-          <div className="mt-4 flex items-center justify-center gap-2.5">
-            <button
-              type="button"
-              data-testid="mobile-hero-flip-btn"
-              onClick={() => onOpenDetail(heroItem)}
-              className="hero-dream-cta inline-flex h-10 min-w-[126px] items-center justify-center rounded-xl px-5 text-[13px] font-semibold tracking-[0.06em] whitespace-nowrap cursor-pointer"
-            >
-              翻看卡背
-            </button>
-
-            {items.length > 1 && (
-              <button
-                type="button"
-                data-testid="mobile-shuffle-spotlight-btn"
-                onClick={handleShuffle}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-[#FFFBFD]/90 px-4 text-[12.5px] font-medium text-[#6F4E72] whitespace-nowrap transition-colors active:scale-[0.97] hover:border-[#D69AC7] hover:text-[#B44A7C] cursor-pointer dark:border-[#493A68] dark:bg-[#271F3D]/85 dark:text-[#E5D4EC] dark:hover:text-[#FCDDF0]"
-              >
-                <RefreshCw className="h-[13.5px] w-[13.5px] text-[#C65B8D] dark:text-[#F2A6CA]" aria-hidden="true" />
-                <span>换一张</span>
-              </button>
-            )}
-          </div>
-        </div>
+        </article>
       </div>
 
       {/* Desktop Dreamy Otome × European Royal Court Hero Showcase Plaque (md+) */}
@@ -599,15 +581,31 @@ export function CollectorSpotlightRail({
         onPointerLeave={handlePlaquePointerLeave}
         className="spotlight-hero-plaque royal-court-card relative hidden overflow-hidden p-6 md:block lg:p-7"
       >
+        {/* Artwork-Adaptive Atmospheric Backdrop Layer (Eliminates Empty Flat Background) */}
+        {displayCoverUrl && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+          >
+            <img
+              src={displayCoverUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-115 object-cover opacity-[0.22] blur-[30px] saturate-[1.35] dark:opacity-[0.34]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9FD]/55 via-[#FFF9FD]/84 to-[#FFFBFD]/92 dark:from-[#1B132B]/58 dark:via-[#1E1630]/84 dark:to-[#1C142D]/92" />
+          </div>
+        )}
+
         {/* Delicate champagne-gold inner filigree frame & baroque corners */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-[6px] rounded-[14px] border border-[#E2BE92]/45 dark:border-[#ECC87E]/22"
+          className="pointer-events-none absolute inset-[6px] rounded-[14px] border border-[#E2BE92]/48 dark:border-[#ECC87E]/24"
         />
         <RoyalFiligreeCorners variant="gold" size="md" insetClassName="inset-[6px]" />
 
         {/* Top Exhibition Ribbon */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE0EE] pb-3 dark:border-[#3D3158]">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#EAD5E8]/85 pb-3 dark:border-[#3D3158]">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-[0.16em] text-[#9A6E26] uppercase dark:text-[#F5D68E]">
               <Crown className="h-3.5 w-3.5 text-[#CFA052] dark:text-[#F5D68E]" aria-hidden="true" />
@@ -662,7 +660,7 @@ export function CollectorSpotlightRail({
               data-testid="customize-showcase-btn"
               onClick={() => onOpenShowcaseCustomizer('primary')}
               title="自定义主展卡"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#EBD6EA] bg-[#FFFBFD] px-2.5 text-[11.5px] font-medium text-[#7D5F84] transition-colors hover:border-[#D69AC7] hover:text-[#3B2640] cursor-pointer dark:border-[#493A68] dark:bg-[#251D39] dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#EBD6EA] bg-[#FFFBFD]/90 px-2.5 text-[11.5px] font-medium text-[#7D5F84] transition-colors hover:border-[#D69AC7] hover:text-[#3B2640] cursor-pointer dark:border-[#493A68] dark:bg-[#251D39]/90 dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]"
             >
               <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
               <span className="hidden sm:inline">展签设置</span>
@@ -683,10 +681,10 @@ export function CollectorSpotlightRail({
           </div>
         </div>
 
-        {/* Hero Showcase Body: Larger Framed Collector Card + Dominant Curatorial Plaque + Quiet Museum Ledger */}
-        <div className="relative z-10 mt-5 grid grid-cols-1 items-center gap-6 md:grid-cols-12 lg:gap-8">
-          {/* Left: Commanding Physical Collector Card Mount */}
-          <div className="flex justify-center md:col-span-4 lg:col-span-3">
+        {/* Hero Showcase Body: Larger Commanding Poster Mount + Curatorial Plaque + Quiet Museum Ledger */}
+        <div className="relative z-10 mt-5 grid grid-cols-1 items-center gap-6 md:grid-cols-12 lg:gap-7">
+          {/* Left: Commanding Oversized Physical Collector Card Mount */}
+          <div className="flex justify-center md:col-span-5 lg:col-span-4">
             <div
               onClick={() => onOpenDetail(heroItem)}
               role="button"
@@ -698,9 +696,9 @@ export function CollectorSpotlightRail({
                 }
               }}
               aria-label={`打开主展藏卡《${heroItem.title}》档案`}
-              className="hero-collector-card hero-collector-card-dream group w-[196px] shrink-0 overflow-hidden cursor-pointer select-none md:w-full md:max-w-[244px]"
+              className="hero-collector-card hero-collector-card-dream group w-full max-w-[292px] shrink-0 overflow-hidden !p-[7px] cursor-pointer select-none lg:max-w-[316px]"
             >
-              {/* Poster Frame (Original True Colors, 1px Champagne-Gold Inner Line + 4 Short Corner Ticks) */}
+              {/* Full-Scale 2:3 Poster Frame */}
               <div className="hero-collector-photo-well aspect-[2/3] w-full">
                 <ArchivalImage
                   src={displayCoverUrl}
@@ -721,9 +719,9 @@ export function CollectorSpotlightRail({
                 <span aria-hidden="true" className="hero-collector-corner hero-collector-corner-br" />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-gradient-to-b from-black/38 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-9 bg-gradient-to-b from-black/42 to-transparent"
                 />
-                <div className="pointer-events-none absolute inset-x-2 top-[7px] z-[15] flex items-center justify-between">
+                <div className="pointer-events-none absolute inset-x-2.5 top-[8px] z-[15] flex items-center justify-between">
                   <span className="hero-collector-code">
                     {heroItem.accessionNo}
                   </span>
@@ -732,32 +730,20 @@ export function CollectorSpotlightRail({
                   </span>
                 </div>
                 {heroItem.status === 'favorite' && (
-                  <span className="absolute bottom-2 left-2 z-[15] inline-flex items-center gap-1 rounded-[3px] bg-black/62 px-1.5 py-0.5 text-[9.5px] font-medium text-[#F3EFE8] backdrop-blur-xs">
-                    <Heart className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                  <span className="absolute bottom-2.5 left-2.5 z-[15] inline-flex items-center gap-1 rounded-[4px] bg-black/62 px-1.5 py-0.5 text-[10px] font-medium text-[#F3EFE8] backdrop-blur-xs">
+                    <Heart className="h-2.5 w-2.5 fill-current text-[#F8A8CE]" aria-hidden="true" />
                     挚爱
                   </span>
-                )}
-              </div>
-
-              {/* Integrated Pearlescent Nameplate */}
-              <div className="hero-collector-nameplate flex flex-col items-center justify-center text-center">
-                <p className="w-full truncate font-editorial text-[14px] font-semibold leading-[1.28] tracking-[0.03em] text-[#3B283E] dark:text-[#FAF4FC]">
-                  {primaryResolved.title || heroItem.title}
-                </p>
-                {heroSubtitleLine && (
-                  <p className="mt-0.5 w-full truncate text-[9.5px] tracking-[0.06em] text-[#967294] dark:text-[#D5BBD8]">
-                    {heroSubtitleLine}
-                  </p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Center: Dominant Curatorial Title, Clean Unboxed Metadata, Quote/Note, Actions */}
-          <div className="flex flex-col justify-between md:col-span-8 lg:col-span-6">
+          <div className="flex flex-col justify-between md:col-span-7 lg:col-span-5">
             <div>
               {/* Clean Unboxed Metadata Line */}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#8A6B8E] dark:text-[#C5B2D4]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#7F5E85] dark:text-[#CEBCE0]">
                 <span
                   className={`font-medium ${
                     heroMeta.archetype === 'favorite'
@@ -767,13 +753,13 @@ export function CollectorSpotlightRail({
                 >
                   {heroMeta.archetypeLabel}
                 </span>
-                <span aria-hidden="true" className="text-[#D2B6D2] dark:text-[#5B4A78]">
+                <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#5B4A78]">
                   ·
                 </span>
                 <span>{getStatusLabel(heroItem.status, heroItem.category)}</span>
                 {heroItem.rating > 0 && (
                   <>
-                    <span aria-hidden="true" className="text-[#D2B6D2] dark:text-[#5B4A78]">
+                    <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#5B4A78]">
                       ·
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#9B6B22] tabular-nums dark:text-[#F0D28D]">
@@ -784,7 +770,7 @@ export function CollectorSpotlightRail({
                 )}
                 {heroItem.year && (
                   <>
-                    <span aria-hidden="true" className="text-[#D2B6D2] dark:text-[#5B4A78]">
+                    <span aria-hidden="true" className="text-[#CAAAC8] dark:text-[#5B4A78]">
                       ·
                     </span>
                     <span className="font-mono tabular-nums">
@@ -796,7 +782,7 @@ export function CollectorSpotlightRail({
               </div>
 
               {/* Commanding Display Title */}
-              <h1 className="mt-2 font-editorial text-[28px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#3B2640] lg:text-[34px] dark:text-[#FAF4FC]">
+              <h1 className="mt-2 font-editorial text-[30px] font-semibold leading-[1.16] tracking-[-0.02em] text-[#35203B] lg:text-[36px] dark:text-[#FAF4FC]">
                 <button
                   type="button"
                   onClick={() => onOpenDetail(heroItem)}
@@ -807,14 +793,14 @@ export function CollectorSpotlightRail({
               </h1>
 
               {(primaryResolved.subtitle || heroItem.originalTitle) && (
-                <p className="mt-1 truncate text-[13px] tracking-[0.04em] text-[#8A6B8E] italic dark:text-[#BBA7CE]">
+                <p className="mt-1 truncate text-[13.5px] tracking-[0.04em] text-[#7D5E84] italic dark:text-[#C4B0D6]">
                   {primaryResolved.subtitle || heroItem.originalTitle}
                 </p>
               )}
 
               {/* Quote or Personal Review Slip */}
               {excerptQuote ? (
-                <blockquote className="mt-4 rounded-xl border border-[#ECD6EA] bg-[#FCF6FC]/90 px-4 py-3 text-[14.5px] leading-[1.7] text-[#3B2640] dark:border-[#443562] dark:bg-[#241B38]/90 dark:text-[#F2E6F8]">
+                <blockquote className="mt-4 rounded-xl border border-[#EAD4E8]/90 bg-[#FFFBFD]/78 px-4 py-3 text-[14.5px] leading-[1.7] text-[#3B2640] backdrop-blur-xs dark:border-[#443562] dark:bg-[#241B38]/82 dark:text-[#F2E6F8]">
                   <span className="mb-1 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] text-[#9A6E26] uppercase dark:text-[#F4D284]">
                     <Quote className="h-3 w-3" aria-hidden="true" />
                     <span>经典台词摘录</span>
@@ -822,11 +808,11 @@ export function CollectorSpotlightRail({
                   <span className="font-editorial">“{excerptQuote}”</span>
                 </blockquote>
               ) : excerptNote ? (
-                <p className="mt-4 line-clamp-3 text-[14.5px] leading-[1.75] text-[#6E5476] dark:text-[#CBBAD8]">
+                <p className="mt-4 line-clamp-4 text-[14.5px] leading-[1.75] text-[#5B4263] dark:text-[#D5C4E2]">
                   {excerptNote}
                 </p>
               ) : (
-                <p className="mt-4 text-[13.5px] leading-relaxed text-[#7A5E82] dark:text-[#BBA7CE]">
+                <p className="mt-4 text-[13.5px] leading-relaxed text-[#6E5377] dark:text-[#C5B3D6]">
                   {primaryResolved.quote ||
                     '已归入私人光影宫廷卡册 · 打开卡背档案可补全观影手记、经典台词与票根记录。'}
                 </p>
@@ -834,7 +820,7 @@ export function CollectorSpotlightRail({
 
               {/* Belonging Album Set Link */}
               {heroAlbums.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[#8E6F94] dark:text-[#F4D284]">
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#7E5F86] dark:text-[#F4D284]">
                   <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
                   <span>收录于专题册：</span>
                   {heroAlbums.slice(0, 2).map((alb) => (
@@ -864,7 +850,7 @@ export function CollectorSpotlightRail({
               <button
                 type="button"
                 onClick={() => onOpenCardModal(heroItem)}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-4 text-[13px] font-medium text-[#3B283E] transition-colors hover:border-[#D6A6CF] cursor-pointer dark:border-[#493A68] dark:bg-[#271F3D] dark:text-[#F2E6F8] dark:hover:border-[#E8B2D8]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-[#FFFBFD]/90 px-4 text-[13px] font-medium text-[#3B283E] backdrop-blur-xs transition-colors hover:border-[#D6A6CF] cursor-pointer dark:border-[#493A68] dark:bg-[#271F3D]/88 dark:text-[#F2E6F8] dark:hover:border-[#E8B2D8]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F2A6CA]" aria-hidden="true" />
                 <span>赏析实体藏卡</span>
@@ -875,7 +861,7 @@ export function CollectorSpotlightRail({
                   type="button"
                   data-testid="shuffle-spotlight-btn"
                   onClick={handleShuffle}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-transparent px-3 text-[12.5px] font-medium text-[#7A5F7D] transition-colors hover:border-[#ECD9EA] hover:bg-[#FAF2FA] hover:text-[#3B283E] cursor-pointer dark:text-[#C5B2D4] dark:hover:border-[#493A68] dark:hover:bg-[#271F3D] dark:hover:text-[#FAF4FC]"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-transparent px-3 text-[12.5px] font-medium text-[#6C5073] transition-colors hover:border-[#ECD9EA] hover:bg-[#FFFBFD]/75 hover:text-[#3B283E] cursor-pointer dark:text-[#C5B2D4] dark:hover:border-[#493A68] dark:hover:bg-[#271F3D]/80 dark:hover:text-[#FAF4FC]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>换一件</span>
@@ -885,7 +871,7 @@ export function CollectorSpotlightRail({
           </div>
 
           {/* Right Column (lg+): Quiet Royal Court Curator Ledger */}
-          <aside className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:self-stretch lg:rounded-xl lg:border lg:border-[#EFE0EE]/90 lg:bg-[#FFFBFD]/65 lg:p-4 dark:lg:border-[#3D3158] dark:lg:bg-[#211936]/70">
+          <aside className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:self-stretch lg:rounded-xl lg:border lg:border-[#EAD6E8]/85 lg:bg-[#FFFBFD]/72 lg:p-4 lg:backdrop-blur-md dark:lg:border-[#3D3158] dark:lg:bg-[#211936]/75">
             <div>
               <div className="flex items-center justify-between border-b border-[#EFE0EE] pb-2.5 dark:border-[#3D3158]">
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E26] uppercase dark:text-[#F4D284]">
