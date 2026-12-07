@@ -15,6 +15,7 @@ import {
   type HeatmapCell,
 } from '../utils/cinemaReport';
 import { ArchivalImage } from './ArchivalImage';
+import { RoyalCrownEmblem, RoyalSparkleCluster } from './RoyalCourtOrnaments';
 
 interface CinephileReportSectionProps {
   items: ArchiveItem[];
@@ -24,11 +25,11 @@ interface CinephileReportSectionProps {
 }
 
 const HEATMAP_LEVEL_CLASSES: Record<HeatmapCell['level'], string> = {
-  0: 'bg-[#ECE6DB] dark:bg-[#25211D]',
-  1: 'bg-[#E5C5A0] dark:bg-[#5E4728]',
-  2: 'bg-[#D69668] dark:bg-[#8E6733]',
-  3: 'bg-[#C45E45] dark:bg-[#B44C38]',
-  4: 'bg-[#9E2E20] dark:bg-[#D4AF6A]',
+  0: 'bg-[#F3E8F4] dark:bg-[#29203E]',
+  1: 'bg-[#F5CBE0] dark:bg-[#57345E]',
+  2: 'bg-[#E599C4] dark:bg-[#82457E]',
+  3: 'bg-[#C964A4] dark:bg-[#B2549C]',
+  4: 'bg-[#9C44B2] dark:bg-[#F2CE82]',
 };
 
 export function CinephileReportSection({
@@ -66,32 +67,34 @@ export function CinephileReportSection({
       {/* Section Header */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#8C857B] uppercase dark:text-[#9A9184]">
-            ANNUAL CINEPHILE REPORT
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-[#9A749C] uppercase dark:text-[#DFB6DC]">
+            <RoyalCrownEmblem size={12} className="text-[#CFA052] dark:text-[#F4D284]" />
+            <span>ROYAL CINEPHILE CHRONICLE</span>
           </span>
-          <h3 className="mt-0.5 font-editorial text-xl font-medium text-[#1A1816] dark:text-[#F3EFE6]">
-            影迷档案与年度报告
+          <h3 className="mt-0.5 flex items-center gap-1.5 font-editorial text-xl font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
+            <span>影迷档案与年度卷宗</span>
+            <RoyalSparkleCluster tone="gold" className="h-3.5 w-4" />
           </h3>
         </div>
-        <span className="font-mono text-[11px] tabular-nums text-[#8C857B] dark:text-[#9A9184]">
+        <span className="font-mono text-[11px] tabular-nums text-[#8E6F94] dark:text-[#BBA7CE]">
           {heatmap.rangeLabel}
         </span>
       </div>
 
       {/* 1. Activity Heatmap Card */}
-      <div className="gallery-card rounded-[16px] border border-[#E6E0D5] bg-[#FFFDF9] p-4 sm:p-5 dark:border-[#342E27] dark:bg-[#1B1815]">
+      <div className="royal-court-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#B43B2B] dark:text-[#E27B6A]" />
-            <h4 className="font-editorial text-base font-medium text-[#1A1816] dark:text-[#F3EFE6]">
-              {weeksSpan === 13 ? '近三个月观影足迹' : '近半年观影与收录足迹'}
+            <Activity className="h-4 w-4 text-[#C25686] dark:text-[#F6B4D6]" />
+            <h4 className="font-editorial text-base font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
+              {weeksSpan === 13 ? '近三个月观影星轨' : '近半年观影与收录星轨'}
             </h4>
           </div>
           <div className="flex items-center gap-2">
             <div
               role="group"
               aria-label="热力图时间跨度"
-              className="inline-flex rounded-lg border border-[#E4DDD1] bg-[#F5F1E9] p-0.5 text-[11px] dark:border-[#342E27] dark:bg-[#231F1B]"
+              className="inline-flex rounded-lg border border-[#EEDCED] bg-[#F8EFF8] p-0.5 text-[11px] dark:border-[#3D3158] dark:bg-[#221A34]"
             >
               <button
                 type="button"
@@ -103,8 +106,8 @@ export function CinephileReportSection({
                 }}
                 className={`rounded-md px-2 py-0.5 font-medium transition-colors cursor-pointer ${
                   weeksSpan === 13
-                    ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F3EFE6]'
-                    : 'text-[#7C756B] dark:text-[#9A9184]'
+                    ? 'bg-white text-[#9D3E70] shadow-2xs dark:bg-[#352852] dark:text-[#FCE1A0]'
+                    : 'text-[#84678A] dark:text-[#B4A0C6]'
                 }`}
               >
                 近3月
@@ -119,8 +122,8 @@ export function CinephileReportSection({
                 }}
                 className={`rounded-md px-2 py-0.5 font-medium transition-colors cursor-pointer ${
                   weeksSpan === 26
-                    ? 'bg-white text-[#1A1816] shadow-2xs dark:bg-[#353029] dark:text-[#F3EFE6]'
-                    : 'text-[#7C756B] dark:text-[#9A9184]'
+                    ? 'bg-white text-[#9D3E70] shadow-2xs dark:bg-[#352852] dark:text-[#FCE1A0]'
+                    : 'text-[#84678A] dark:text-[#B4A0C6]'
                 }`}
               >
                 近半年
@@ -129,17 +132,16 @@ export function CinephileReportSection({
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-[#7C756B] dark:text-[#A9A094]">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-[#84678A] dark:text-[#BBA7CE]">
           <span>
-            活跃 <strong className="text-[#1A1816] dark:text-[#F3EFE6]">{heatmap.totalActiveDays}</strong> 天
+            活跃 <strong className="text-[#3B2640] dark:text-[#FAF4FC]">{heatmap.totalActiveDays}</strong> 天
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            累计 <strong className="text-[#1A1816] dark:text-[#F3EFE6]">{heatmap.totalEvents}</strong> 次印记
+            累计 <strong className="text-[#3B2640] dark:text-[#FAF4FC]">{heatmap.totalEvents}</strong> 次印记
           </span>
         </div>
 
-        {/* Responsive Fluid Heatmap Grid (13-Week Full-Fit on Mobile, 26-Week Fluid/Scrollable) */}
         <div
           ref={heatmapScrollRef}
           className="mt-3.5 overflow-x-auto pb-1"
@@ -149,7 +151,6 @@ export function CinephileReportSection({
               weeksSpan === 26 ? 'min-w-[520px]' : 'w-full'
             } space-y-1.5`}
           >
-            {/* Month Labels */}
             <div
               className="grid gap-1.5 pl-6"
               style={{
@@ -161,7 +162,7 @@ export function CinephileReportSection({
                 return (
                   <div
                     key={idx}
-                    className="overflow-visible text-[10px] leading-none text-[#8C857B] whitespace-nowrap dark:text-[#9A9184]"
+                    className="overflow-visible text-[10px] leading-none text-[#95769B] whitespace-nowrap dark:text-[#A894BC]"
                   >
                     {label || ''}
                   </div>
@@ -170,14 +171,12 @@ export function CinephileReportSection({
             </div>
 
             <div className="flex items-stretch gap-2">
-              {/* Weekday Axis */}
-              <div className="flex w-4 shrink-0 flex-col justify-between py-1 text-[10px] leading-none text-[#9A9287]">
+              <div className="flex w-4 shrink-0 flex-col justify-between py-1 text-[10px] leading-none text-[#9B7EA4]">
                 <span>日</span>
                 <span>三</span>
                 <span>六</span>
               </div>
 
-              {/* Week Columns */}
               <div
                 className="grid flex-1 gap-1.5"
                 style={{
@@ -200,7 +199,7 @@ export function CinephileReportSection({
                             HEATMAP_LEVEL_CLASSES[cell.level]
                           } ${
                             isSelected
-                              ? 'ring-2 ring-[#1A1816] ring-offset-1 ring-offset-[#FFFDF9] dark:ring-[#F3EFE6] dark:ring-offset-[#1B1815]'
+                              ? 'ring-2 ring-[#C25686] ring-offset-1 ring-offset-[#FFFBFD] dark:ring-[#F5D68E] dark:ring-offset-[#1E1730]'
                               : ''
                           }`}
                         />
@@ -213,8 +212,7 @@ export function CinephileReportSection({
           </div>
         </div>
 
-        {/* Detail Status & Legend */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEAE0] pt-2.5 text-[11px] text-[#7C756B] dark:border-[#2C2721] dark:text-[#A9A094]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE0EE] pt-2.5 text-[11px] text-[#84678A] dark:border-[#3D3158] dark:text-[#BBA7CE]">
           <span className="font-mono tabular-nums">
             {hoveredCell ? (
               <>
@@ -257,17 +255,16 @@ export function CinephileReportSection({
 
       {/* 2. Decade Distribution + Country/Region Leaderboard */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Decade Distribution Bar Chart */}
-        <div className="gallery-card rounded-[16px] border border-[#E6E0D5] bg-[#FFFDF9] p-4 sm:p-5 dark:border-[#342E27] dark:bg-[#1B1815]">
+        <div className="royal-court-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[#B43B2B] dark:text-[#E27B6A]" />
-              <h4 className="font-editorial text-base font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+              <BarChart3 className="h-4 w-4 text-[#C25686] dark:text-[#F6B4D6]" />
+              <h4 className="font-editorial text-base font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                 上映年代光谱
               </h4>
             </div>
             {decades.peakLabel && (
-              <span className="font-mono text-[11px] text-[#8C857B] dark:text-[#9A9184]">
+              <span className="font-mono text-[11px] text-[#9B6B22] dark:text-[#F6D88C]">
                 偏好 {decades.peakLabel}
               </span>
             )}
@@ -280,16 +277,16 @@ export function CinephileReportSection({
                   key={bar.key}
                   className="flex flex-col items-center gap-1.5"
                 >
-                  <span className="font-mono text-[10px] font-medium tabular-nums text-[#7C756B] dark:text-[#A9A094]">
+                  <span className="font-mono text-[10px] font-medium tabular-nums text-[#84678A] dark:text-[#BBA7CE]">
                     {bar.count > 0 ? bar.count : '—'}
                   </span>
-                  <div className="flex h-24 w-full items-end rounded-md bg-[#F2EDE4] p-1 dark:bg-[#24201B]">
+                  <div className="flex h-24 w-full items-end rounded-md bg-[#F6ECF7] p-1 dark:bg-[#271E3D]">
                     <div
                       className={`w-full rounded-[4px] transition-all duration-300 ${
                         bar.count > 0
                           ? bar.label === decades.peakLabel
-                            ? 'bg-[#B43B2B] dark:bg-[#D4AF6A]'
-                            : 'bg-[#1A1816]/75 dark:bg-[#C9A45C]/55'
+                            ? 'bg-gradient-to-t from-[#C44D85] to-[#F0A0C8] dark:from-[#C988D8] dark:to-[#F6D88C]'
+                            : 'bg-gradient-to-t from-[#9673CE] to-[#C8A8F0] dark:from-[#6A52A4] dark:to-[#B89CE8]'
                           : 'bg-transparent'
                       }`}
                       style={{
@@ -297,29 +294,28 @@ export function CinephileReportSection({
                       }}
                     />
                   </div>
-                  <span className="font-mono text-[10px] text-[#625C54] dark:text-[#C4BCB0]">
+                  <span className="font-mono text-[10px] text-[#7A5E82] dark:text-[#C4B0D6]">
                     {bar.label}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-6 py-6 text-center text-xs text-[#8C857B] dark:text-[#9A9184]">
+            <p className="mt-6 py-6 text-center text-xs text-[#95769B] dark:text-[#A894BC]">
               收录带有年份的电影或角色后，将自动绘制上映年代分布。
             </p>
           )}
         </div>
 
-        {/* Country / Region Leaderboard */}
-        <div className="gallery-card rounded-[16px] border border-[#E6E0D5] bg-[#FFFDF9] p-4 sm:p-5 dark:border-[#342E27] dark:bg-[#1B1815]">
+        <div className="royal-court-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Globe2 className="h-4 w-4 text-[#B43B2B] dark:text-[#E27B6A]" />
-              <h4 className="font-editorial text-base font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+              <Globe2 className="h-4 w-4 text-[#8E6FD8] dark:text-[#D5C0FC]" />
+              <h4 className="font-editorial text-base font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                 国家 / 地区版图
               </h4>
             </div>
-            <span className="font-mono text-[11px] tabular-nums text-[#8C857B] dark:text-[#9A9184]">
+            <span className="font-mono text-[11px] tabular-nums text-[#8E6F94] dark:text-[#BBA7CE]">
               覆盖 {regions.totalRegions} 处
             </span>
           </div>
@@ -329,22 +325,22 @@ export function CinephileReportSection({
               {regions.entries.map((reg, idx) => (
                 <div key={reg.name} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 font-medium text-[#1A1816] dark:text-[#F3EFE6]">
-                      <span className="w-4 font-mono text-[10px] text-[#8C857B] tabular-nums">
+                    <span className="flex items-center gap-2 font-medium text-[#3B2640] dark:text-[#FAF4FC]">
+                      <span className="w-4 font-mono text-[10px] text-[#9A7A9E] tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       {reg.name}
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[#7C756B] dark:text-[#A9A094]">
+                    <span className="font-mono text-[11px] tabular-nums text-[#84678A] dark:text-[#BBA7CE]">
                       {reg.count} 部 · {reg.sharePercent}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFEAE0] dark:bg-[#26221D]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3E6F4] dark:bg-[#2A2040]">
                     <div
                       className={`h-full rounded-full ${
                         idx === 0
-                          ? 'bg-[#B43B2B] dark:bg-[#D4AF6A]'
-                          : 'bg-[#8C7B65] dark:bg-[#8E7B5B]'
+                          ? 'bg-gradient-to-r from-[#D45E94] to-[#E5B862]'
+                          : 'bg-gradient-to-r from-[#A486DC] to-[#D4A4C8]'
                       }`}
                       style={{ width: `${Math.max(8, reg.barPercent)}%` }}
                     />
@@ -353,7 +349,7 @@ export function CinephileReportSection({
               ))}
             </div>
           ) : (
-            <p className="mt-6 py-6 text-center text-xs text-[#8C857B] dark:text-[#9A9184]">
+            <p className="mt-6 py-6 text-center text-xs text-[#95769B] dark:text-[#A894BC]">
               作品档案中填写国家或地区后，将自动汇总你的世界电影版图。
             </p>
           )}
@@ -361,15 +357,15 @@ export function CinephileReportSection({
       </div>
 
       {/* 3. Favorite Directors / Creators Top 5 */}
-      <div className="gallery-card rounded-[16px] border border-[#E6E0D5] bg-[#FFFDF9] p-4 sm:p-5 dark:border-[#342E27] dark:bg-[#1B1815]">
+      <div className="royal-court-card p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Crown className="h-4 w-4 text-[#C9A45C]" />
-            <h4 className="font-editorial text-base font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+            <Crown className="h-4 w-4 text-[#D4A456] dark:text-[#F5D68E]" />
+            <h4 className="font-editorial text-base font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
               本命导演 / 影人 Top 5
             </h4>
           </div>
-          <span className="text-[11px] text-[#8C857B] dark:text-[#9A9184]">
+          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
             综合关联作品数与评分演算
           </span>
         </div>
@@ -387,11 +383,11 @@ export function CinephileReportSection({
                     onFilterByCreatorName(creator.name);
                   }
                 }}
-                className="flex items-center gap-3 rounded-xl border border-[#EAE3D6] bg-[#FBF9F4] p-2.5 text-left transition-colors hover:border-[#C9A45C] dark:border-[#302A23] dark:bg-[#221E1A] dark:hover:border-[#D4AF6A]/60 sm:flex-col sm:items-start sm:gap-2"
+                className="flex items-center gap-3 rounded-xl border border-[#EFE0EE] bg-gradient-to-b from-[#FFFFFF] to-[#FCF6FC] p-2.5 text-left transition-colors hover:border-[#DDA86B] cursor-pointer dark:border-[#41335E] dark:from-[#2B2042] dark:to-[#221A36] dark:hover:border-[#F2CE82]/60 sm:flex-col sm:items-start sm:gap-2"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#DFD6C5] dark:border-[#3A332A]">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#E6C49A] dark:border-[#6A5488]">
                       <ArchivalImage
                         src={creator.coverUrl}
                         alt={creator.name}
@@ -402,30 +398,30 @@ export function CinephileReportSection({
                       />
                     </div>
                     <div className="min-w-0 sm:hidden">
-                      <div className="truncate font-editorial text-sm font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                      <div className="truncate font-editorial text-sm font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                         {creator.name}
                       </div>
-                      <div className="text-[11px] text-[#8C857B] dark:text-[#9A9184]">
+                      <div className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                         {creator.roleHint} · {creator.workCount} 部关联
                       </div>
                     </div>
                   </div>
-                  <span className="font-mono text-xs font-semibold text-[#C9A45C] tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-[#CFA052] tabular-nums dark:text-[#F6D88C]">
                     #{idx + 1}
                   </span>
                 </div>
 
                 <div className="hidden w-full min-w-0 sm:block">
-                  <div className="truncate font-editorial text-sm font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                  <div className="truncate font-editorial text-sm font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                     {creator.name}
                   </div>
-                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#8C857B] dark:text-[#9A9184]">
+                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                     <span className="truncate">
                       {creator.roleHint} · {creator.workCount}部
                     </span>
                     {creator.averageRating > 0 && (
-                      <span className="inline-flex items-center gap-0.5 font-mono text-[#1A1816] dark:text-[#E8DFCE]">
-                        <Star className="h-2.5 w-2.5 fill-[#C9A45C] text-[#C9A45C]" />
+                      <span className="inline-flex items-center gap-0.5 font-mono text-[#3B2640] dark:text-[#F8DC96]">
+                        <Star className="h-2.5 w-2.5 fill-[#D8A652] text-[#D8A652]" />
                         {creator.averageRating}
                       </span>
                     )}
@@ -435,7 +431,7 @@ export function CinephileReportSection({
             ))}
           </div>
         ) : (
-          <p className="mt-4 py-4 text-center text-xs text-[#8C857B] dark:text-[#9A9184]">
+          <p className="mt-4 py-4 text-center text-xs text-[#95769B] dark:text-[#A894BC]">
             收录影人档案或为电影填写导演/主演后，这里会自动评选你的本命影人榜。
           </p>
         )}

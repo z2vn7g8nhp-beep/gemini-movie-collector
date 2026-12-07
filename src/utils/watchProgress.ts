@@ -377,3 +377,48 @@ export function formatProgressVerbose(progress?: WatchProgress): string {
   }
   return `${seasonPrefix}已追至第 ${progress.current} ${unitLabel}`;
 }
+
+/**
+ * Computes the target episode/part index when tapping an interactive episode gem:
+ * - Tapping an unlit or earlier gem sets progress directly to that episode.
+ * - Tapping the exact current tip gem toggles it back by 1 for effortless undo.
+ */
+export function computeEpisodeTileToggle(
+  current: number,
+  clickedEpisode: number
+): number {
+  const safeCurrent = Math.max(0, Math.floor(current));
+  const safeClicked = Math.max(1, Math.floor(clickedEpisode));
+  if (safeClicked === safeCurrent) {
+    return Math.max(0, safeClicked - 1);
+  }
+  return safeClicked;
+}
+
+/**
+ * Picks a balanced column count for compact episode gem grids (<= 12 episodes).
+ */
+export function resolveEpisodeGemColumns(total: number): number {
+  const safeTotal = Math.max(1, Math.floor(total));
+  if (safeTotal <= 6) return safeTotal;
+  if (safeTotal <= 8) return 4;
+  if (safeTotal <= 10) return 5;
+  return 6;
+}
+
+/**
+ * Formats the floating live bubble shown while scrubbing or stepping episodes.
+ */
+export function formatFloatingEpisodeLabel(
+  value: number,
+  max: number,
+  unit: ProgressUnit = 'episode',
+  isCompleted = false
+): string {
+  const safeVal = Math.max(0, Math.round(value));
+  const unitLabel = unit === 'part' ? '部' : '集';
+  if (safeVal === 0) return `未开始`;
+  if (isCompleted && max > 0) return `全 ${max} ${unitLabel} 已追完`;
+  return `第 ${safeVal} ${unitLabel}`;
+}
+

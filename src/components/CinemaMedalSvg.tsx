@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import type { MedalCategory, MedalMotif, MedalTier } from '../utils/medals';
 import {
   buildScallopedSealPath,
@@ -13,236 +13,314 @@ interface CinemaMedalSvgProps {
   monogram?: string;
   size?: number;
   className?: string;
+  showEngraving?: boolean;
 }
 
-function renderHotFoilMotif(
-  motif: MedalMotif,
-  foilRef: string,
-  accent: string,
-  monogram?: string
-) {
+const PEARL_RING_16 = generateFilmSprocketNotches(16, 34.4, 50, 52);
+const SUNBURST_RAYS_16 = generateFilmSprocketNotches(16, 46.8, 50, 52);
+const ROSETTE_OUTER = buildScallopedSealPath(50, 52, 44.5, 40.2, 16);
+const ROSETTE_INNER = buildScallopedSealPath(50, 52, 41.2, 37.5, 16);
+
+const TIER_ROMAN: Record<MedalTier, string> = {
+  locked: '✧',
+  bronze: 'I',
+  silver: 'II',
+  gold: 'III',
+  crimson: 'IV',
+};
+
+const TIER_ENGRAVING: Record<MedalTier, string> = {
+  locked: 'ROYAL ORDER · LOCKED',
+  bronze: 'ROSE BRONZE · ORDER I',
+  silver: 'MOON SILVER · ORDER II',
+  gold: 'IMPERIAL GOLD · ORDER III',
+  crimson: 'SOVEREIGN RUBY · ORDER IV',
+};
+
+/**
+ * European Royal Court Heraldic Motifs rendered inside jeweled enamel medal wells.
+ */
+function MedalMotifGlyph({
+  motif,
+  stroke,
+  fill,
+  highlight,
+}: {
+  motif: MedalMotif;
+  stroke: string;
+  fill: string;
+  highlight: string;
+}) {
   switch (motif) {
     case 'reel':
+      // Royal Starlight Rose Medallion (Cinema Rose)
       return (
-        <g stroke={foilRef} strokeWidth="2.1" fill="none" strokeLinecap="round">
-          <circle cx="50" cy="50" r="14" />
-          <circle cx="50" cy="50" r="3.4" fill={foilRef} stroke="none" />
-          <circle cx="50" cy="41.8" r="2.2" fill={foilRef} stroke="none" />
-          <circle cx="50" cy="58.2" r="2.2" fill={foilRef} stroke="none" />
-          <circle cx="41.8" cy="50" r="2.2" fill={foilRef} stroke="none" />
-          <circle cx="58.2" cy="50" r="2.2" fill={foilRef} stroke="none" />
-          <path d="M50 64h11" stroke={accent} strokeWidth="1.6" />
+        <g stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <circle cx="50" cy="52" r="14.2" />
+          <circle cx="50" cy="52" r="5" fill={fill} fillOpacity="0.24" />
+          <circle cx="50" cy="42.5" r="2.1" fill={fill} />
+          <circle cx="50" cy="61.5" r="2.1" fill={fill} />
+          <circle cx="40.5" cy="52" r="2.1" fill={fill} />
+          <circle cx="59.5" cy="52" r="2.1" fill={fill} />
+          <path d="M50 47.6 L51.1 50.9 L54.4 52 L51.1 53.1 L50 56.4 L48.9 53.1 L45.6 52 L48.9 50.9 Z" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'laurel':
+      // Imperial Laurel Wreath & Diamond Star
       return (
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <polygon
-            points="50,35 53.5,43.5 62.6,44.2 55.6,50.2 57.8,59.2 50,54.3 42.2,59.2 44.4,50.2 37.4,44.2 46.5,43.5"
-            fill={foilRef}
-          />
+        <g stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d="M37 62 C33 53 35 42 44 37" />
+          <path d="M63 62 C67 53 65 42 56 37" />
+          <path d="M35.5 55 C32 54 31 51 33 49 C35 50 36 53 35.5 55 Z" fill={fill} fillOpacity="0.45" />
+          <path d="M37 47 C33.5 45 33.5 42 36 41 C38 42.5 38.5 45 37 47 Z" fill={fill} fillOpacity="0.45" />
+          <path d="M64.5 55 C68 54 69 51 67 49 C65 50 64 53 64.5 55 Z" fill={fill} fillOpacity="0.45" />
+          <path d="M63 47 C66.5 45 66.5 42 64 41 C62 42.5 61.5 45 63 47 Z" fill={fill} fillOpacity="0.45" />
+          <path d="M44.5 64.5 Q50 61.2 55.5 64.5" />
           <path
-            d="M36 58.5c3.5 4.2 8.5 6.5 14 6.5s10.5-2.3 14-6.5"
-            stroke={accent}
-            strokeWidth="1.5"
+            d="M50 40.5 L52.3 48.2 L60 50.5 L52.3 52.8 L50 60.5 L47.7 52.8 L40 50.5 L47.7 48.2 Z"
+            fill={fill}
+            fillOpacity="0.35"
           />
+          <circle cx="50" cy="50.5" r="1.8" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'mask':
+      // Royal Venetian Masquerade Mask with Starlight Plume
       return (
-        <g fill="none" stroke={foilRef} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M37.5 39.5c3.6-2.2 8.2-3.1 12.5-3.1s8.9.9 12.5 3.1v10c0 8.1-5.4 13.4-12.5 15.3-7.1-1.9-12.5-7.2-12.5-15.3v-10z" />
-          <path d="M42.8 47c1.2-1.2 3.1-1.2 4.3 0" />
-          <path d="M52.9 47c1.2-1.2 3.1-1.2 4.3 0" />
-          <path d="M44.6 55.4c2 2 8.8 2 10.8 0" stroke={accent} />
+        <g stroke={stroke} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path
+            d="M34.5 47 C36 42.5 42.5 41.5 50 45 C57.5 41.5 64 42.5 65.5 47 C64.5 55.5 59.5 60 53.5 58.2 C51.6 57.6 50.7 56.2 50 54.8 C49.3 56.2 48.4 57.6 46.5 58.2 C40.5 60 35.5 55.5 34.5 47 Z"
+            fill={fill}
+            fillOpacity="0.22"
+          />
+          <ellipse cx="43.5" cy="50.5" rx="3.2" ry="2.1" fill={stroke} fillOpacity="0.2" />
+          <ellipse cx="56.5" cy="50.5" rx="3.2" ry="2.1" fill={stroke} fillOpacity="0.2" />
+          <path d="M50 36 L51.4 40.5 L55.8 41.8 L51.4 43.1 L50 47.4 L48.6 43.1 L44.2 41.8 L48.6 40.5 Z" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'trinity':
+      // Royal Triquetra / Three-Jewel Star
       return (
-        <g fill="none" stroke={foilRef} strokeWidth="1.95" strokeLinecap="round">
-          <circle cx="50" cy="43.2" r="7.4" />
-          <circle cx="43.3" cy="54.2" r="7.4" />
-          <circle cx="56.7" cy="54.2" r="7.4" />
-          <circle cx="50" cy="50.4" r="2.3" fill={accent} stroke="none" />
+        <g stroke={stroke} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <circle cx="50" cy="43.5" r="7.5" fill={fill} fillOpacity="0.14" />
+          <circle cx="43" cy="55.5" r="7.5" fill={fill} fillOpacity="0.14" />
+          <circle cx="57" cy="55.5" r="7.5" fill={fill} fillOpacity="0.14" />
+          <path d="M50 46.5 L51.4 50.2 L55 51.5 L51.4 52.8 L50 56.5 L48.6 52.8 L45 51.5 L48.6 50.2 Z" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'compass':
+      // Royal Astral Compass Rose (8-point Palace Star)
       return (
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="50" cy="50" r="14.5" stroke={accent} strokeWidth="1.2" strokeDasharray="1.8 2.8" />
-          <polygon points="50,34 53.6,46.4 66,50 53.6,53.6 50,66 46.4,53.6 34,50 46.4,46.4" fill={foilRef} />
-          <circle cx="50" cy="50" r="2.6" fill={accent} />
+        <g stroke={stroke} strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <circle cx="50" cy="52" r="14" strokeOpacity="0.65" />
+          <path
+            d="M50 36 L53.4 48.6 L66 52 L53.4 55.4 L50 68 L46.6 55.4 L34 52 L46.6 48.6 Z"
+            fill={fill}
+            fillOpacity="0.28"
+          />
+          <path d="M42.2 44.2 L57.8 59.8 M57.8 44.2 L42.2 59.8" strokeOpacity="0.6" />
+          <circle cx="50" cy="52" r="2.6" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'crest':
+      // European Fleur-de-Lis Royal Crest
       return (
-        <g fill="none" stroke={foilRef} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M50 35.5 L61.5 42.2 V55.6 L50 63.2 L38.5 55.6 V42.2 Z" />
-          <path d="M50 41.2 L56.4 45 V52.8 L50 57 L43.6 52.8 V45 Z" stroke={accent} strokeWidth="1.15" />
-          <circle cx="50" cy="49.2" r="2.4" fill={foilRef} stroke="none" />
+        <g stroke={stroke} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path
+            d="M50 36 C53.2 41 53.5 46.5 50 53.5 C46.5 46.5 46.8 41 50 36 Z"
+            fill={fill}
+            fillOpacity="0.34"
+          />
+          <path
+            d="M49 53.5 C44 48 37.5 47 36.5 52 C36 55 39.5 57.5 43.5 56"
+            fill={fill}
+            fillOpacity="0.18"
+          />
+          <path
+            d="M51 53.5 C56 48 62.5 47 63.5 52 C64 55 60.5 57.5 56.5 56"
+            fill={fill}
+            fillOpacity="0.18"
+          />
+          <path d="M41.5 57.5 H58.5" strokeWidth="1.8" />
+          <path d="M50 57.5 V65.5 M46.5 62.5 L50 65.5 L53.5 62.5" />
         </g>
       );
-
     case 'shield':
+      // Knight's Royal Shield with Faceted Star
       return (
-        <g>
+        <g stroke={stroke} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path
-            d="M38 40.5 Q50 35.5 62 40.5 V50.5 C62 57.6 57 62.6 50 65 C43 62.6 38 57.6 38 50.5 Z"
-            fill="none"
-            stroke={accent}
-            strokeWidth="1.35"
+            d="M38.5 40.5 H61.5 V52.5 C61.5 60 56 64.5 50 67 C44 64.5 38.5 60 38.5 52.5 Z"
+            fill={fill}
+            fillOpacity="0.22"
           />
-          {monogram ? (
-            <text
-              x="50"
-              y="52"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill={foilRef}
-              fontSize={monogram.length > 1 ? '13.5' : '16.5'}
-              fontWeight="600"
-              fontFamily="'Songti SC', 'Noto Serif SC', Georgia, serif"
-              letterSpacing="0.8"
-            >
-              {monogram}
-            </text>
-          ) : (
-            <polygon points="50,41.5 54.4,50 50,58.5 45.6,50" fill={foilRef} />
-          )}
+          <path d="M50 43.5 L52 49.5 L58 51.5 L52 53.5 L50 59.5 L48 53.5 L42 51.5 L48 49.5 Z" fill={highlight} stroke="none" />
         </g>
       );
-
     case 'seal':
+      // Sovereign Wax Crest Signet
       return (
-        <g fill="none" stroke={foilRef} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="38.5" y="38.5" width="23" height="23" rx="4.5" />
-          <rect x="42.5" y="42.5" width="15" height="15" rx="2.5" stroke={accent} strokeWidth="1.1" />
-          <path d="M46 47.5h8M46 52h8M50 44.5v11" strokeWidth="1.7" />
-        </g>
-      );
-
-    case 'link':
-      return (
-        <g fill="none" stroke={foilRef} strokeWidth="2.2" strokeLinecap="round">
-          <rect x="36" y="44.5" width="15" height="10.5" rx="5.2" transform="rotate(-32 43.5 49.8)" />
-          <rect x="49" y="44.5" width="15" height="10.5" rx="5.2" transform="rotate(-32 56.5 49.8)" stroke={accent} />
-        </g>
-      );
-
-    case 'nexus':
-      return (
-        <g fill="none" strokeLinecap="round">
-          <line x1="50" y1="50" x2="38.5" y2="41.5" stroke={accent} strokeWidth="1.4" />
-          <line x1="50" y1="50" x2="61.5" y2="41.5" stroke={accent} strokeWidth="1.4" />
-          <line x1="50" y1="50" x2="38.5" y2="59" stroke={accent} strokeWidth="1.4" />
-          <line x1="50" y1="50" x2="61.5" y2="59" stroke={accent} strokeWidth="1.4" />
-          <line x1="50" y1="50" x2="50" y2="36" stroke={accent} strokeWidth="1.4" />
-          <circle cx="50" cy="50" r="4.4" fill={foilRef} />
-          <circle cx="38.5" cy="41.5" r="2.5" fill={accent} />
-          <circle cx="61.5" cy="41.5" r="2.5" fill={accent} />
-          <circle cx="38.5" cy="59" r="2.5" fill={accent} />
-          <circle cx="61.5" cy="59" r="2.5" fill={accent} />
-          <circle cx="50" cy="36" r="2.5" fill={accent} />
-        </g>
-      );
-
-    case 'triangle':
-      return (
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M50 36.5 L62.5 59 L37.5 59 Z" stroke={foilRef} strokeWidth="1.9" />
-          <circle cx="50" cy="36.5" r="2.9" fill={foilRef} />
-          <circle cx="62.5" cy="59" r="2.9" fill={foilRef} />
-          <circle cx="37.5" cy="59" r="2.9" fill={foilRef} />
-        </g>
-      );
-
-    case 'crown':
-      return (
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path
-            d="M36.5 57l2.7-13.5 6.8 6 4-10.5 4 10.5 6.8-6L63.5 57H36.5z"
-            fill={foilRef}
-            stroke={accent}
-            strokeWidth="1.15"
+            d="M41 44 L44 48.5 L50 42 L56 48.5 L59 44 L57.5 54 H42.5 Z"
+            fill={fill}
+            fillOpacity="0.32"
           />
-          <rect x="37.5" y="60" width="25" height="2.6" rx="1.3" fill={accent} />
+          <path d="M42.5 57 H57.5" strokeWidth="1.75" />
+          <circle cx="50" cy="39.5" r="1.4" fill={highlight} stroke="none" />
+          <path d="M45 61.5 L50 65.5 L55 61.5" />
+        </g>
+      );
+    case 'link':
+      // Royal Intertwined Rings & Star
+      return (
+        <g stroke={stroke} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <circle cx="44.5" cy="53" r="8" fill={fill} fillOpacity="0.14" />
+          <circle cx="55.5" cy="53" r="8" fill={fill} fillOpacity="0.14" />
+          <path d="M50 38.5 L51.4 42.5 L55.5 44 L51.4 45.5 L50 49.5 L48.6 45.5 L44.5 44 L48.6 42.5 Z" fill={highlight} stroke="none" />
+        </g>
+      );
+    case 'nexus':
+      // Starlight Constellation Web
+      return (
+        <g stroke={stroke} strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <line x1="50" y1="52" x2="50" y2="39.5" />
+          <line x1="50" y1="52" x2="61.5" y2="46.5" />
+          <line x1="50" y1="52" x2="59.5" y2="61.5" />
+          <line x1="50" y1="52" x2="40.5" y2="61.5" />
+          <line x1="50" y1="52" x2="38.5" y2="46.5" />
+          <circle cx="50" cy="52" r="3.6" fill={fill} />
+          <circle cx="50" cy="39.5" r="2" fill={highlight} stroke="none" />
+          <circle cx="61.5" cy="46.5" r="1.9" fill={highlight} stroke="none" />
+          <circle cx="59.5" cy="61.5" r="1.9" fill={highlight} stroke="none" />
+          <circle cx="40.5" cy="61.5" r="1.9" fill={highlight} stroke="none" />
+          <circle cx="38.5" cy="46.5" r="1.9" fill={highlight} stroke="none" />
+        </g>
+      );
+    case 'triangle':
+      // Royal Prism Diamond Crest
+      return (
+        <g stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <polygon points="50,37 63,52 50,67 37,52" fill={fill} fillOpacity="0.22" />
+          <polygon points="50,43 57.5,52 50,61 42.5,52" strokeOpacity="0.7" />
+          <circle cx="50" cy="52" r="2.2" fill={highlight} stroke="none" />
+        </g>
+      );
+    case 'crown':
+    default:
+      // Sovereign Imperial Diadem
+      return (
+        <g stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path
+            d="M36 58.5 L34.5 45 L42.5 51 L50 40.5 L57.5 51 L65.5 45 L64 58.5 Z"
+            fill={fill}
+            fillOpacity="0.32"
+          />
+          <path d="M36.5 62.5 H63.5" strokeWidth="1.8" />
+          <circle cx="50" cy="38" r="1.8" fill={highlight} stroke="none" />
+          <circle cx="34.5" cy="42.6" r="1.4" fill={highlight} stroke="none" />
+          <circle cx="65.5" cy="42.6" r="1.4" fill={highlight} stroke="none" />
+          <path d="M50 48 L51.3 51.7 L55 53 L51.3 54.3 L50 58 L48.7 54.3 L45 53 L48.7 51.7 Z" fill={highlight} stroke="none" />
         </g>
       );
   }
 }
 
+function TopRoyalCrownFinial({
+  foilUrl,
+  highlight,
+  unlocked,
+}: {
+  foilUrl: string;
+  highlight: string;
+  unlocked: boolean;
+}) {
+  return (
+    <g>
+      <circle cx="50" cy="10.2" r="2.4" fill="none" stroke={foilUrl} strokeWidth="1.2" />
+      <path
+        d="M41.5 14.2 L40.2 8.2 L45.4 11.2 L50 5.8 L54.6 11.2 L59.8 8.2 L58.5 14.2 Z"
+        fill={foilUrl}
+        stroke={highlight}
+        strokeWidth="0.55"
+        strokeLinejoin="round"
+      />
+      <circle cx="50" cy="4.4" r="1.2" fill={unlocked ? highlight : foilUrl} />
+      <circle cx="39.8" cy="7.2" r="0.95" fill={unlocked ? highlight : foilUrl} />
+      <circle cx="60.2" cy="7.2" r="0.95" fill={unlocked ? highlight : foilUrl} />
+    </g>
+  );
+}
+
+function StarSparkle({
+  cx,
+  cy,
+  r = 3.2,
+  color,
+  opacity = 0.92,
+}: {
+  cx: number;
+  cy: number;
+  r?: number;
+  color: string;
+  opacity?: number;
+}) {
+  const inner = r * 0.28;
+  return (
+    <path
+      d={`M ${cx} ${cy - r} L ${cx + inner} ${cy - inner} L ${cx + r} ${cy} L ${cx + inner} ${cy + inner} L ${cx} ${cy + r} L ${cx - inner} ${cy + inner} L ${cx - r} ${cy} L ${cx - inner} ${cy - inner} Z`}
+      fill={color}
+      opacity={opacity}
+    />
+  );
+}
+
 /**
- * Tactile Paper-Film & Hot-Foil Stamped SVG Medallion System (纸质胶片 + 烫金工艺).
- * Features cotton paper fiber micro-grain, 35mm film sprocket motifs,
- * letterpress blind-debossed locked state, and multi-stop hot-foil metallic embossing.
+ * European Royal Court Chivalric Order & Palace Brooch SVG Medal.
+ * - type: Circular Sunburst & Pearl-Beaded Royal Order
+ * - tag: Crowned European Heraldic Crest Shield with Baroque Scrollwork (supports monogram)
+ * - relation: 16-Petal Baroque Scalloped Royal Starlight Rosette
  */
 export function CinemaMedalSvg({
   category,
   motif,
   tier,
   monogram,
-  size = 62,
+  size = 64,
   className = '',
+  showEngraving = false,
 }: CinemaMedalSvgProps) {
   const uid = useId().replace(/:/g, '');
-  const isLocked = tier === 'locked';
+  const unlocked = tier !== 'locked';
   const palette = HOT_FOIL_PALETTES[tier];
 
-  const paperGradId = `mpaper-${uid}`;
-  const wellGradId = `mwell-${uid}`;
-  const foilGradId = `mfoil-${uid}`;
-  const sheenGradId = `msheen-${uid}`;
-  const grainFilterId = `mgrain-${uid}`;
-  const clipId = `mclip-${uid}`;
+  const enamelGradId = `enamel-${uid}`;
+  const foilGradId = `foil-${uid}`;
+  const sheenGradId = `sheen-${uid}`;
+  const shadowId = `shadow-${uid}`;
+  const foilUrl = `url(#${foilGradId})`;
 
-  const sprockets = useMemo(() => generateFilmSprocketNotches(16, 40.2, 50, 50), []);
-  const degreeTicks = useMemo(() => generateFilmSprocketNotches(24, 38.2, 50, 50), []);
-  const scallopedPath = useMemo(() => buildScallopedSealPath(50, 50, 46.5, 43.2, 16), []);
-  const foilRef = `url(#${foilGradId})`;
-
-  const exLibrisPath =
-    'M 50 7 C 66 7 79 12.5 85.5 17.5 C 88.5 19.8 89.5 23 89.5 27 V 54 C 89.5 72.5 74.5 86 53.5 92.2 C 51.2 92.9 48.8 92.9 46.5 92.2 C 25.5 86 10.5 72.5 10.5 54 V 27 C 10.5 23 11.5 19.8 14.5 17.5 C 21 12.5 34 7 50 7 Z';
+  const cleanMonogram = monogram?.trim().slice(0, 2);
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 100 100"
+      viewBox="0 0 100 104"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
       aria-hidden="true"
-      data-medal-tier={tier}
-      data-medal-category={category}
       className={`shrink-0 select-none ${className}`}
-      style={{
-        filter: isLocked
-          ? 'drop-shadow(0 1px 2px rgba(45, 36, 24, 0.08))'
-          : tier === 'crimson'
-            ? 'drop-shadow(0 4px 9px rgba(132, 32, 20, 0.28))'
-            : tier === 'gold'
-              ? 'drop-shadow(0 4px 9px rgba(128, 90, 22, 0.28))'
-              : 'drop-shadow(0 3px 8px rgba(24, 20, 15, 0.24))',
-      }}
     >
       <defs>
-        {/* Archival Heavy Cotton Paper Stock Gradient */}
-        <linearGradient id={paperGradId} x1="12" y1="6" x2="88" y2="94" gradientUnits="userSpaceOnUse">
+        <radialGradient id={enamelGradId} cx="38%" cy="32%" r="72%">
           <stop offset="0%" stopColor={palette.paperTop} />
-          <stop offset="100%" stopColor={palette.paperBottom} />
-        </linearGradient>
-
-        {/* Letterpress Recessed Center Well */}
-        <radialGradient id={wellGradId} cx="46%" cy="34%" r="68%">
-          <stop offset="0%" stopColor={palette.wellTop} />
-          <stop offset="100%" stopColor={palette.wellBottom} />
+          <stop offset="68%" stopColor={palette.paperBottom} />
+          <stop offset="100%" stopColor={palette.wellFill} />
         </radialGradient>
 
-        {/* Multi-Stop Hot-Stamped Metallic Foil Gradient */}
-        <linearGradient id={foilGradId} x1="14" y1="10" x2="86" y2="90" gradientUnits="userSpaceOnUse">
+        <linearGradient id={foilGradId} x1="10%" y1="6%" x2="90%" y2="94%">
           <stop offset="0%" stopColor={palette.foilStops[0]} />
           <stop offset="28%" stopColor={palette.foilStops[1]} />
           <stop offset="52%" stopColor={palette.foilStops[2]} />
@@ -250,200 +328,275 @@ export function CinemaMedalSvg({
           <stop offset="100%" stopColor={palette.foilStops[4]} />
         </linearGradient>
 
-        {/* Subtle Paper Foil Specular Sheen */}
-        <linearGradient id={sheenGradId} x1="10" y1="8" x2="78" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
-          <stop offset="42%" stopColor="#FFFFFF" stopOpacity="0.03" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.08" />
+        <linearGradient id={sheenGradId} x1="12%" y1="10%" x2="80%" y2="75%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={unlocked ? '0.34' : '0.45'} />
+          <stop offset="42%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
 
-        {/* Tactile Cotton Paper Fiber Micro-Grain */}
-        <filter id={grainFilterId} x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.9"
-            numOctaves="2"
-            seed={motif.charCodeAt(0) % 31}
-            result="paperNoise"
+        <filter id={shadowId} x="-14%" y="-14%" width="128%" height="128%">
+          <feDropShadow
+            dx="0"
+            dy={unlocked ? '2.2' : '1'}
+            stdDeviation={unlocked ? '2.4' : '1.1'}
+            floodColor={unlocked ? palette.glowColor : 'rgba(130, 98, 152, 0.22)'}
           />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.88  0 0 0 0.08 0"
-            in="paperNoise"
-            result="softGrain"
-          />
-          <feComposite in="softGrain" in2="SourceAlpha" operator="in" result="clippedGrain" />
-          <feBlend in="SourceGraphic" in2="clippedGrain" mode="soft-light" />
         </filter>
-
-        <clipPath id={clipId}>
-          {category === 'type' && <circle cx="50" cy="50" r="45.5" />}
-          {category === 'tag' && <path d={exLibrisPath} />}
-          {category === 'relation' && <path d={scallopedPath} />}
-        </clipPath>
       </defs>
 
-      {/* 1. CATEGORY SILHOUETTE: Paper Stock + 35mm Film Perforation / Foil Collar */}
-      <g filter={`url(#${grainFilterId})`}>
+      <g filter={`url(#${shadowId})`}>
+        {/* SILHOUETTE A: Circular European Royal Sunburst & Pearl Order */}
         {category === 'type' && (
-          <g>
-            {/* Circular Heavy Cotton Cinema Disc */}
+          <>
+            {SUNBURST_RAYS_16.map((pt, idx) => {
+              const isMajor = idx % 2 === 0;
+              const innerR = isMajor ? 39 : 40.5;
+              const rad = ((pt.angleDeg - 90) * Math.PI) / 180;
+              const x1 = 50 + Math.cos(rad) * innerR;
+              const y1 = 52 + Math.sin(rad) * innerR;
+              return (
+                <line
+                  key={`ray-${idx}`}
+                  x1={x1}
+                  y1={y1}
+                  x2={pt.x}
+                  y2={pt.y}
+                  stroke={foilUrl}
+                  strokeWidth={isMajor ? '1.65' : '1'}
+                  strokeLinecap="round"
+                  opacity={unlocked ? (isMajor ? '0.92' : '0.62') : '0.45'}
+                />
+              );
+            })}
+
+            <circle cx="50" cy="52" r="41.5" fill={foilUrl} />
             <circle
               cx="50"
-              cy="50"
-              r="45.5"
-              fill={`url(#${paperGradId})`}
-              stroke={isLocked ? palette.paperRim : foilRef}
-              strokeWidth={isLocked ? '1.4' : '2.2'}
+              cy="52"
+              r="38.5"
+              fill={`url(#${enamelGradId})`}
+              stroke={palette.foilBright}
+              strokeWidth="0.8"
+              strokeOpacity="0.72"
             />
-            {/* Fine Outer Hot-Foil Collar Line */}
-            <circle
-              cx="50"
-              cy="50"
-              r="43"
-              stroke={isLocked ? '#FFFFFF' : foilRef}
-              strokeWidth="0.7"
-              strokeOpacity={isLocked ? '0.65' : '0.75'}
-            />
-            {/* 16 Precision 35mm Film Sprocket Perforations */}
-            {sprockets.map((slot, i) => (
-              <rect
-                key={i}
-                x={slot.x - 1.5}
-                y={slot.y - 2.2}
-                width="3"
-                height="4.4"
-                rx="0.9"
-                transform={`rotate(${slot.angleDeg} ${slot.x} ${slot.y})`}
-                fill={isLocked ? '#DCD4C6' : palette.debossShadow}
-                stroke={isLocked ? '#C7BEB0' : foilRef}
-                strokeWidth="0.55"
-                strokeOpacity={isLocked ? '0.75' : '0.82'}
+
+            {PEARL_RING_16.map((pt, idx) => (
+              <circle
+                key={`pearl-${idx}`}
+                cx={pt.x}
+                cy={pt.y}
+                r={idx % 2 === 0 ? '1.35' : '0.9'}
+                fill={idx % 2 === 0 ? palette.foilBright : foilUrl}
+                opacity={unlocked ? '0.92' : '0.58'}
               />
             ))}
-            {/* Recessed Letterpress Center Well */}
+
             <circle
               cx="50"
-              cy="50"
-              r="33.2"
-              fill={`url(#${wellGradId})`}
-              stroke={foilRef}
-              strokeWidth={isLocked ? '1.1' : '1.75'}
-              strokeDasharray={isLocked ? '2.5 2.5' : undefined}
+              cy="52"
+              r="29.5"
+              fill={palette.wellFill}
+              stroke={foilUrl}
+              strokeWidth="1.5"
             />
             <circle
               cx="50"
-              cy="50"
-              r="29.4"
+              cy="52"
+              r="26.2"
+              fill="none"
               stroke={palette.foilBright}
               strokeWidth="0.65"
-              strokeDasharray="1.4 2.4"
-              strokeOpacity={isLocked ? '0.45' : '0.65'}
+              strokeDasharray="2 2.2"
+              strokeOpacity="0.68"
             />
-          </g>
+
+            <TopRoyalCrownFinial
+              foilUrl={foilUrl}
+              highlight={palette.foilBright}
+              unlocked={unlocked}
+            />
+            <ellipse cx="44" cy="40" rx="22" ry="13" fill={`url(#${sheenGradId})`} />
+          </>
         )}
 
+        {/* SILHOUETTE B: Crowned European Heraldic Crest Shield */}
         {category === 'tag' && (
-          <g>
-            {/* Softly Curved Museum Ex-Libris (藏书票) Paper Crest */}
+          <>
             <path
-              d={exLibrisPath}
-              fill={`url(#${paperGradId})`}
-              stroke={isLocked ? palette.paperRim : foilRef}
-              strokeWidth={isLocked ? '1.4' : '2.2'}
+              d="M17 24 C11 26 10 34 15 38 M83 24 C89 26 90 34 85 38 M20 69 C14 73 16 80 23 81 M80 69 C86 73 84 80 77 81"
+              stroke={foilUrl}
+              strokeWidth="1.45"
+              strokeLinecap="round"
+              opacity={unlocked ? '0.88' : '0.48'}
             />
-            {/* Inner Hot-Foil Frame */}
+
             <path
-              d="M 50 13.5 C 63 13.5 74 18 79.5 22 C 81.8 23.7 82.8 26 82.8 29.2 V 53.5 C 82.8 68.8 70.5 80.2 52.5 85.4 C 50.9 85.9 49.1 85.9 47.5 85.4 C 29.5 80.2 17.2 68.8 17.2 53.5 V 29.2 C 17.2 26 18.2 23.7 20.5 22 C 26 18 37 13.5 50 13.5 Z"
-              fill={`url(#${wellGradId})`}
-              stroke={foilRef}
-              strokeWidth={isLocked ? '1.1' : '1.45'}
-              strokeDasharray={isLocked ? '2.5 2.5' : undefined}
+              d="M20 18.5 C31 15.5 42 15.5 50 18 C58 15.5 69 15.5 80 18.5 V52 C80 71 67 84.5 50 93 C33 84.5 20 71 20 52 Z"
+              fill={foilUrl}
             />
-            {/* Top Film-Ticket Registration Sprockets */}
-            <rect x="37" y="18.2" width="4" height="2.2" rx="0.8" fill={foilRef} opacity={isLocked ? 0.5 : 0.78} />
-            <rect x="48" y="17.2" width="4" height="2.2" rx="0.8" fill={foilRef} opacity={isLocked ? 0.5 : 0.78} />
-            <rect x="59" y="18.2" width="4" height="2.2" rx="0.8" fill={foilRef} opacity={isLocked ? 0.5 : 0.78} />
-            {/* Bottom Delicate Foil Diamond */}
-            <polygon
-              points="50,74 52.8,77.5 50,81 47.2,77.5"
-              fill={foilRef}
-              opacity={isLocked ? 0.45 : 0.85}
+            <path
+              d="M23.5 21.8 C33 19.3 42.8 19.5 50 21.6 C57.2 19.5 67 19.3 76.5 21.8 V51.5 C76.5 68.5 65 80.5 50 88.2 C35 80.5 23.5 68.5 23.5 51.5 Z"
+              fill={`url(#${enamelGradId})`}
+              stroke={palette.foilBright}
+              strokeWidth="0.75"
+              strokeOpacity="0.65"
             />
-          </g>
+            <path
+              d="M29 27.2 C36.5 25.4 44.2 25.6 50 27.3 C55.8 25.6 63.5 25.4 71 27.2 V51 C71 64.2 62 74.2 50 80.5 C38 74.2 29 64.2 29 51 Z"
+              fill={palette.wellFill}
+              stroke={foilUrl}
+              strokeWidth="1.35"
+            />
+            <circle cx="28" cy="21" r="1.2" fill={palette.foilBright} opacity="0.88" />
+            <circle cx="72" cy="21" r="1.2" fill={palette.foilBright} opacity="0.88" />
+            <circle cx="50" cy="85.2" r="1.3" fill={palette.foilBright} opacity="0.9" />
+
+            <TopRoyalCrownFinial
+              foilUrl={foilUrl}
+              highlight={palette.foilBright}
+              unlocked={unlocked}
+            />
+            <path
+              d="M24.5 22.5 C34 20.2 43 20.4 50 22.3 C57 20.4 66 20.2 75.5 22.5 V43 C58 37 40 39 24.5 46 Z"
+              fill={`url(#${sheenGradId})`}
+            />
+          </>
         )}
 
+        {/* SILHOUETTE C: 16-Lobe Baroque Starlight Rosette Order */}
         {category === 'relation' && (
-          <g>
-            {/* Soft Scalloped Wax-Foil Paper Rosette */}
+          <>
+            <path d={ROSETTE_OUTER} fill={foilUrl} />
             <path
-              d={scallopedPath}
-              fill={`url(#${paperGradId})`}
-              stroke={isLocked ? palette.paperRim : foilRef}
-              strokeWidth={isLocked ? '1.35' : '2.05'}
+              d={ROSETTE_INNER}
+              fill={`url(#${enamelGradId})`}
+              stroke={palette.foilBright}
+              strokeWidth="0.7"
+              strokeOpacity="0.68"
             />
-            {/* Watchmaker Degree Ticks in Hot Foil */}
-            {degreeTicks.map((tick, idx) => (
-              <line
-                key={idx}
-                x1={tick.x}
-                y1={tick.y}
-                x2={Number((50 + (tick.x - 50) * 0.9).toFixed(2))}
-                y2={Number((50 + (tick.y - 50) * 0.9).toFixed(2))}
-                stroke={foilRef}
-                strokeWidth={idx % 6 === 0 ? '1.5' : '0.75'}
-                strokeLinecap="round"
-                strokeOpacity={isLocked ? '0.5' : '0.82'}
-              />
-            ))}
-            {/* Recessed Compass Foil Well */}
+            <polygon
+              points="50,20.5 72.2,29.8 81.5,52 72.2,74.2 50,83.5 27.8,74.2 18.5,52 27.8,29.8"
+              fill="none"
+              stroke={foilUrl}
+              strokeWidth="0.9"
+              strokeOpacity="0.7"
+            />
             <circle
               cx="50"
-              cy="50"
-              r="31.5"
-              fill={`url(#${wellGradId})`}
-              stroke={foilRef}
-              strokeWidth={isLocked ? '1.1' : '1.65'}
-              strokeDasharray={isLocked ? '2.5 2.5' : undefined}
+              cy="52"
+              r="28.8"
+              fill={palette.wellFill}
+              stroke={foilUrl}
+              strokeWidth="1.6"
             />
-            {/* 4 Cardinal Foil Micro-Diamonds */}
-            {!isLocked && (
-              <g fill={palette.foilBright}>
-                <polygon points="50,15.5 52,18 50,20.5 48,18" />
-                <polygon points="50,79.5 52,82 50,84.5 48,82" />
-                <polygon points="15.5,50 18,52 20.5,50 18,48" />
-                <polygon points="79.5,50 82,52 84.5,50 82,48" />
-              </g>
-            )}
-          </g>
-        )}
-      </g>
+            <circle
+              cx="50"
+              cy="52"
+              r="25.2"
+              fill="none"
+              stroke={palette.foilBright}
+              strokeWidth="0.65"
+              strokeDasharray="1.8 2.2"
+              strokeOpacity="0.65"
+            />
 
-      {/* 2. LETTERPRESS DEBOSS SHADOW + HOT-FOIL EMBOSSED CENTER MOTIF */}
-      <g
-        transform="translate(0, 1.15)"
-        opacity={isLocked ? 0.85 : 0.72}
-      >
-        {renderHotFoilMotif(
-          motif,
-          palette.debossShadow,
-          palette.debossShadow,
-          monogram
+            <TopRoyalCrownFinial
+              foilUrl={foilUrl}
+              highlight={palette.foilBright}
+              unlocked={unlocked}
+            />
+            <ellipse cx="44" cy="40" rx="22" ry="13" fill={`url(#${sheenGradId})`} />
+          </>
         )}
-      </g>
-      <g opacity={isLocked ? 0.78 : 1}>
-        {renderHotFoilMotif(motif, foilRef, palette.foilBright, monogram)}
-      </g>
 
-      {/* 3. SUBTLE DIAGONAL FOIL SPECULAR LIGHT SWEEP */}
-      {!isLocked && (
-        <g clipPath={`url(#${clipId})`} opacity="0.72">
-          <path
-            d="M 10 24 Q 44 6 88 22 L 88 46 Q 48 34 12 52 Z"
-            fill={`url(#${sheenGradId})`}
-          />
+        {/* Central Royal Monogram (for dynamic thematic tag shields) or Heraldic Motif */}
+        <g opacity={unlocked ? 1 : 0.56}>
+          {cleanMonogram ? (
+            <g>
+              <circle
+                cx="50"
+                cy="51.5"
+                r="14.5"
+                fill="none"
+                stroke={foilUrl}
+                strokeWidth="0.9"
+                strokeOpacity="0.55"
+              />
+              <text
+                x="50"
+                y="57"
+                textAnchor="middle"
+                fontSize={cleanMonogram.length === 1 ? '18' : '13.5'}
+                fontWeight="700"
+                fill={unlocked ? palette.foilBright : palette.inkColor}
+                fontFamily="'Noto Serif SC', Georgia, serif"
+              >
+                {cleanMonogram}
+              </text>
+            </g>
+          ) : (
+            <MedalMotifGlyph
+              motif={motif}
+              stroke={foilUrl}
+              fill={foilUrl}
+              highlight={palette.foilBright}
+            />
+          )}
         </g>
-      )}
+
+        {/* Bottom Roman Rank Royal Cartouche Ribbon */}
+        <g>
+          <rect
+            x="38.5"
+            y="71.5"
+            width="23"
+            height="10.2"
+            rx="5.1"
+            fill={unlocked ? palette.paperBottom : '#F7EEF9'}
+            stroke={foilUrl}
+            strokeWidth="1.15"
+          />
+          <text
+            x="50"
+            y="78.9"
+            textAnchor="middle"
+            fontSize="6.7"
+            fontWeight="700"
+            letterSpacing="0.8"
+            fill={unlocked ? palette.foilBright : palette.inkColor}
+            fontFamily="Georgia, 'Times New Roman', serif"
+          >
+            {TIER_ROMAN[tier]}
+          </text>
+        </g>
+
+        {/* BlingBling 4-Point Diamond Starlight Glints around Unlocked Royal Medals */}
+        {unlocked && (
+          <>
+            <StarSparkle cx={16.5} cy={22.5} r={4.2} color={palette.foilBright} opacity={0.95} />
+            <StarSparkle cx={84.5} cy={25.5} r={3.1} color={palette.foilStops[1]} opacity={0.9} />
+            <StarSparkle cx={82} cy={79} r={3.6} color={palette.foilBright} opacity={0.86} />
+            <StarSparkle cx={18} cy={76} r={2.5} color={palette.foilStops[1]} opacity={0.8} />
+          </>
+        )}
+
+        {/* Optional High-Res Micro-Engraving inside MedalInspectModal */}
+        {showEngraving && (
+          <text
+            x="50"
+            y="99"
+            textAnchor="middle"
+            fontSize="4.4"
+            fontWeight="600"
+            letterSpacing="1.4"
+            fill={palette.inkColor}
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            opacity={unlocked ? '0.92' : '0.62'}
+          >
+            ✦ {TIER_ENGRAVING[tier]} ✦
+          </text>
+        )}
+      </g>
     </svg>
   );
 }

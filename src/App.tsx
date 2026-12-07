@@ -42,6 +42,12 @@ import {
   RandomEncounterModal,
   type EncounterMode,
 } from './components/RandomEncounterModal';
+import {
+  RoyalCrownEmblem,
+  RoyalFiligreeCorners,
+  RoyalSparkleCluster,
+  RoyalStarfieldBackdrop,
+} from './components/RoyalCourtOrnaments';
 import { SearchTabView } from './components/SearchTabView';
 import { ShowcaseCustomizerModal } from './components/ShowcaseCustomizerModal';
 import { ThemedAlbumsSection } from './components/ThemedAlbumsSection';
@@ -1956,7 +1962,8 @@ export default function App() {
   }, [displayItems, collector.showcase, todayKey, spotlightShuffleOffset]);
 
   return (
-    <div className="album-cream-paper flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip text-[#242221] transition-colors duration-200 dark:text-[#F3EFE6]">
+    <div className="album-cream-paper relative isolate flex min-h-[100dvh] w-full max-w-full flex-col overflow-x-clip text-[#3B2640] transition-colors duration-200 dark:text-[#FAF4FC]">
+      <RoyalStarfieldBackdrop />
       <AppTopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -1982,7 +1989,7 @@ export default function App() {
         {activeTab === 'library' && (
           <>
             {/* 1. Hero Showcase -> 2. Curated Card Decks -> 3. Themed Collection Albums */}
-            <div className="mx-auto max-w-[1180px] px-4 pt-2.5 min-[420px]:px-5 md:px-8 md:pt-6">
+            <div className="mx-auto max-w-[1180px] px-4 pt-2 min-[420px]:px-5 md:px-8 md:pt-6">
               <CollectorSpotlightRail
                 items={displayItems}
                 collector={collector}
@@ -2080,11 +2087,12 @@ export default function App() {
                 <>
                   {/* Mobile Clean Card-Wall Header with "看全部" (Curated Decks) entry */}
                   <div className="mb-3 flex items-baseline justify-between gap-2 md:hidden">
-                    <div className="flex items-baseline gap-2">
-                      <h2 className="font-editorial text-[18px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                    <div className="flex items-center gap-2">
+                      <RoyalSparkleCluster size={14} className="shrink-0" />
+                      <h2 className="font-editorial text-[18px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
                         馆藏卡墙
                       </h2>
-                      <span className="font-mono text-[11px] text-[#6C6763] tabular-nums dark:text-[#A39A8C]">
+                      <span className="font-mono text-[11px] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
                         {stats.total} 张
                       </span>
                     </div>
@@ -2093,7 +2101,7 @@ export default function App() {
                       data-testid="mobile-view-all-decks-btn"
                       onClick={() => setMobileDecksSheetOpen(true)}
                       aria-label="看全部与精选卡组"
-                      className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[#6C6763] transition-colors hover:text-[#242221] cursor-pointer dark:text-[#A89E90] dark:hover:text-[#E4C37A]"
+                      className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[#8B6890] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#C5B2D4] dark:hover:text-[#F6B4D6]"
                     >
                       <span>看全部</span>
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2104,18 +2112,19 @@ export default function App() {
                   <div className="mb-3.5 hidden flex-wrap items-end justify-between gap-2 md:flex">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#6C6763] uppercase dark:text-[#D9B66B]">
+                        <RoyalSparkleCluster size={14} className="shrink-0" />
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
                           COLLECTION WALL
                         </span>
                         <span
                           aria-hidden="true"
-                          className="h-px w-6 bg-[#E5E2DD] dark:bg-[#3A332B]"
+                          className="h-px w-6 bg-gradient-to-r from-[#E2BF7D] to-transparent dark:from-[#F2D38B]/60"
                         />
-                        <span className="font-mono text-[11px] text-[#6C6763] tabular-nums dark:text-[#A39A8C]">
+                        <span className="font-mono text-[11px] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
                           共 {stats.total} 张藏卡
                         </span>
                       </div>
-                      <h2 className="mt-0.5 font-editorial text-[20px] font-semibold tracking-[-0.015em] text-[#242221] sm:text-[22px] dark:text-[#F4EFE6]">
+                      <h2 className="mt-0.5 font-editorial text-[20px] font-semibold tracking-[-0.015em] text-[#3B2640] sm:text-[22px] dark:text-[#FAF4FC]">
                         馆藏卡墙
                       </h2>
                     </div>
@@ -2133,7 +2142,7 @@ export default function App() {
                     搜片名、影人、角色或筛查馆藏
                   </label>
                   <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C6763] dark:text-[#9A9184]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B799E] dark:text-[#B59FC8]"
                     aria-hidden="true"
                   />
                   <input
@@ -2148,7 +2157,7 @@ export default function App() {
                         ? '输入片名、影人或角色，回车收录…'
                         : '搜馆藏或回车联网搜…'
                     }
-                    className={`h-11 w-full rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] pl-9 text-[13.5px] text-[#242221] placeholder:text-[#6C6763] transition-colors focus:border-[#242221] focus:bg-[#FFFDFC] focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#F3EFE6] dark:placeholder:text-[#857D71] dark:focus:border-[#D4AF6A] [&::-webkit-search-cancel-button]:hidden ${
+                    className={`h-11 w-full rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/95 pl-9 text-[13.5px] text-[#3B283E] placeholder:text-[#9A7A9D] transition-colors focus:border-[#C66392] focus:bg-[#FFFFFF] focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#43355F] dark:bg-[#231B36] dark:text-[#FAF4FC] dark:placeholder:text-[#9E8AB2] dark:focus:border-[#E8A4CE] [&::-webkit-search-cancel-button]:hidden ${
                       libraryQuery ? 'pr-9' : 'pr-3'
                     }`}
                   />
@@ -2157,14 +2166,14 @@ export default function App() {
                       type="button"
                       onClick={() => setLibraryQuery('')}
                       aria-label="清空输入"
-                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6C6763] hover:text-[#242221] dark:text-[#A59D90] dark:hover:text-[#F3EFE6] cursor-pointer"
+                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#8D6E92] hover:text-[#3B283E] dark:text-[#B8A2CA] dark:hover:text-[#FAF4FC] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   ) : (
                     <kbd
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#E5E2DD] bg-[#F6F5F2] px-1.5 py-0.5 font-mono text-[10px] text-[#6C6763] md:inline-block dark:border-[#3A342C] dark:bg-[#24201B] dark:text-[#9A9184]"
+                      className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#ECD6EA] bg-[#FAF2FA] px-1.5 py-0.5 font-mono text-[10px] text-[#8E6F92] md:inline-block dark:border-[#493A68] dark:bg-[#2C2342] dark:text-[#B8A2CA]"
                     >
                       /
                     </kbd>
@@ -2175,8 +2184,8 @@ export default function App() {
                   type="submit"
                   className={`h-11 shrink-0 rounded-xl px-4 text-[14px] font-medium whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors md:h-10 md:px-4 md:text-[13px] ${
                     libraryQuery.trim().length > 0
-                      ? 'bg-[#8E2825] text-[#FFFDFC] hover:bg-[#741F1D] dark:bg-[#E4C37A] dark:text-[#161310] dark:hover:bg-[#EED291]'
-                      : 'border border-[#E5E2DD] bg-[#FFFDFC] text-[#242221] hover:border-[#CFCBC4] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#ECE6DC] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]'
+                      ? 'hero-dream-cta'
+                      : 'border border-[#ECD6EA] bg-[#FFFBFD] text-[#6B4A70] hover:border-[#D9A7CE] hover:text-[#3B283E] dark:border-[#463764] dark:bg-[#251D39] dark:text-[#EEDCF4] dark:hover:border-[#E8A4CE]'
                   }`}
                 >
                   联网搜
@@ -2188,9 +2197,9 @@ export default function App() {
                   onClick={() => setCommandPaletteOpen(true)}
                   aria-label="打开快捷指令面板"
                   title="全局快捷指令面板 (⌘K / Ctrl+K)"
-                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3 text-[13px] font-medium text-[#6C6763] whitespace-nowrap cursor-pointer transition-colors hover:border-[#CFCBC4] hover:text-[#242221] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#3A332C] dark:bg-[#211E1A] dark:text-[#C4BCB0] dark:hover:border-[#E4C37A] dark:hover:text-[#FAF7F0]"
+                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] px-3 text-[13px] font-medium text-[#7D5E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D9A7CE] hover:text-[#3B283E] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#463764] dark:bg-[#251D39] dark:text-[#CDBBDD] dark:hover:border-[#E8A4CE] dark:hover:text-[#FAF4FC]"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#6C6763] md:hidden dark:text-[#E4C37A]" aria-hidden="true" />
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C25686] md:hidden dark:text-[#F4A6CE]" aria-hidden="true" />
                   <span className="md:hidden">快捷</span>
                   <Command className="hidden h-3.5 w-3.5 shrink-0 md:inline-block" aria-hidden="true" />
                   <span className="hidden font-mono text-[11px] md:inline">K</span>
@@ -2199,11 +2208,11 @@ export default function App() {
 
               {/* Editorial Underline Category Tabs + Quiet Filter/Sort/View Controls (Only when archive has items) */}
               {items.length > 0 && (
-                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#E5E2DD] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#2E2924]">
+                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#EED9EC] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#3D3156]">
                   <div
                     role="group"
                     aria-label="藏品分类"
-                    className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#E5E2DD] lg:border-b-0 dark:border-[#2A2520]"
+                    className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#EED9EC] lg:border-b-0 dark:border-[#372B4E]"
                   >
                     {LIBRARY_CATS.map((cat) => {
                       const active = activeCategory === cat.id;
@@ -2223,23 +2232,23 @@ export default function App() {
                           onClick={() => setActiveCategory(cat.id)}
                           className={`relative pb-2 pt-0.5 text-[14px] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 cursor-pointer transition-colors md:pb-3 md:pt-1 md:text-[13px] ${
                             active
-                              ? 'text-[#242221] dark:text-[#FAF7F0]'
-                              : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9E9588] dark:hover:text-[#F3EFE6]'
+                              ? 'text-[#3B283E] dark:text-[#FAF4FC]'
+                              : 'text-[#876B8B] hover:text-[#3B283E] dark:text-[#B4A0C6] dark:hover:text-[#FAF4FC]'
                           }`}
                         >
                           <span>{cat.label}</span>
                           <span
                             className={`ml-1.5 font-mono text-[11px] tabular-nums ${
                               active
-                                ? 'text-[#8E2825] dark:text-[#E4C37A]'
-                                : 'text-[#6C6763]/80 dark:text-[#7D756A]'
+                                ? 'text-[#BD4E82] dark:text-[#F6B4D6]'
+                                : 'text-[#9A7E9E]/85 dark:text-[#9884AC]'
                             }`}
                           >
                             {count}
                           </span>
                           <span
                             aria-hidden="true"
-                            className={`absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#8E2825] dark:bg-[#E4C37A] transition-all duration-200 ${
+                            className={`absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#E57CA8] to-[#9E7AE0] dark:from-[#F4A6CE] dark:to-[#C6A8FA] transition-all duration-200 ${
                               active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-50'
                             }`}
                           />
@@ -2263,7 +2272,7 @@ export default function App() {
                             e.target.value as 'all' | CollectionStatus
                           )
                         }
-                        className="h-10 min-w-0 w-full rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2.5 text-[16px] font-medium text-[#242221] focus:border-[#242221] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
+                        className="h-10 min-w-0 w-full rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-2.5 text-[16px] font-medium text-[#3B2640] focus:border-[#C25686] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#F6ECFA] dark:focus:border-[#ECC87E]"
                       >
                         <option value="all">全部状态</option>
                         <option value="favorite">挚爱</option>
@@ -2283,8 +2292,8 @@ export default function App() {
                             onChange={(e) => setActiveTag(e.target.value)}
                             className={`h-10 min-w-0 w-full rounded-lg border px-2.5 text-[16px] font-medium focus:outline-none sm:h-8 sm:w-auto sm:max-w-[156px] sm:px-2.5 md:text-xs ${
                               activeTag
-                                ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] dark:border-[#E4C37A] dark:bg-[#F3EFE6] dark:text-[#141210]'
-                                : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#242221] focus:border-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]'
+                                ? 'border-[#C25686] bg-gradient-to-r from-[#D45E94] to-[#9472D9] text-white dark:border-[#ECC87E] dark:from-[#E592BC] dark:to-[#A88BE8] dark:text-[#1D1230]'
+                                : 'border-[#ECD6EA] bg-[#FFFBFD] text-[#3B2640] focus:border-[#C25686] dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#F6ECFA] dark:focus:border-[#ECC87E]'
                             }`}
                           >
                             <option value="">全部标签</option>
@@ -2304,7 +2313,7 @@ export default function App() {
                         id="mobile-sort-select"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="h-10 min-w-0 w-full rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2.5 text-[16px] font-medium text-[#242221] focus:border-[#242221] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#E8E2D7] dark:focus:border-[#D4AF6A]"
+                        className="h-10 min-w-0 w-full rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-2.5 text-[16px] font-medium text-[#3B2640] focus:border-[#C25686] focus:outline-none sm:h-8 sm:w-auto sm:px-2.5 md:text-xs dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#F6ECFA] dark:focus:border-[#ECC87E]"
                       >
                         <option value="recent">最近收录</option>
                         <option value="rating">评分最高</option>
@@ -2324,8 +2333,8 @@ export default function App() {
                             advancedFiltersOpen ||
                             activeAdvancedFilterCount > 0 ||
                             activeMobileDrawerFilterCount > 0
-                              ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] dark:border-[#F3EFE6] dark:bg-[#F3EFE6] dark:text-[#141210]'
-                              : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+                              ? 'hero-dream-cta border-transparent'
+                              : 'border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] hover:border-[#DDA86B] hover:text-[#3B2640] dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]'
                           }`}
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2355,8 +2364,8 @@ export default function App() {
                           }}
                           className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                             batchMode
-                              ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC]'
-                              : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#342F28] dark:bg-[#1B1815] dark:text-[#BDB5A8] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+                              ? 'hero-dream-cta border-transparent'
+                              : 'border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] hover:border-[#DDA86B] hover:text-[#3B2640] dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]'
                           }`}
                         >
                           <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2368,7 +2377,7 @@ export default function App() {
                             type="button"
                             data-testid="reset-filters-inline-btn"
                             onClick={handleResetFilters}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2 text-xs font-medium text-[#6C6763] whitespace-nowrap cursor-pointer transition-colors hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#6B3229] dark:bg-[#351B17] dark:text-[#F28C7B] dark:hover:bg-[#46231D]"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-2 text-xs font-medium text-[#BD4E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D69AC7] hover:bg-[#FDF2F8] dark:border-[#5D3C68] dark:bg-[#2B1D3B] dark:text-[#F6B4D6] dark:hover:bg-[#38254E]"
                           >
                             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>重置</span>
@@ -2379,7 +2388,7 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <span
                           data-testid="stat-total"
-                          className="font-mono text-[12px] tabular-nums text-[#6C6763] shrink-0 dark:text-[#9A9184]"
+                          className="font-mono text-[12px] tabular-nums text-[#8E6F94] shrink-0 dark:text-[#BBA7CE]"
                         >
                           {filteredItems.length} 件
                         </span>
@@ -2388,7 +2397,7 @@ export default function App() {
                         <div
                           role="group"
                           aria-label="视图切换"
-                          className="inline-flex rounded-lg border border-[#E5E2DD] bg-[#EFEDE9] p-0.5 dark:border-[#322D27] dark:bg-[#211D19]"
+                          className="inline-flex rounded-lg border border-[#ECD6EA] bg-[#F7EDF7]/85 p-0.5 dark:border-[#43355F] dark:bg-[#1E1730]"
                         >
                           <button
                             type="button"
@@ -2399,8 +2408,8 @@ export default function App() {
                             onClick={() => setViewMode('grid')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'grid'
-                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
+                                : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
                             }`}
                           >
                             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2414,8 +2423,8 @@ export default function App() {
                             onClick={() => setViewMode('poster')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'poster'
-                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
+                                : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
                             }`}
                           >
                             <Image className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2429,8 +2438,8 @@ export default function App() {
                             onClick={() => setViewMode('list')}
                             className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
                               viewMode === 'list'
-                                ? 'bg-[#FFFDFC] text-[#8E2825] shadow-2xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                                : 'text-[#6C6763] hover:text-[#242221] dark:text-[#9A9184] dark:hover:text-[#F3EFE6]'
+                                ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
+                                : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
                             }`}
                           >
                             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2446,14 +2455,14 @@ export default function App() {
               {items.length > 0 && advancedFiltersOpen && (
                 <div
                   data-testid="advanced-filters-panel"
-                  className="mt-3 rounded-2xl border border-[#E5E2DD] bg-[#FFFDFC] p-3.5 dark:border-[#322D27] dark:bg-[#1D1A17]"
+                  className="royal-court-card mt-3 rounded-2xl p-3.5"
                 >
                   {/* Mobile-Only Status / Tag / Sort Controls Inside Drawer */}
-                  <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-[#E5E2DD] pb-3 sm:hidden dark:border-[#2C2721]">
+                  <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-[#EFE0EE] pb-3 sm:hidden dark:border-[#3D3158]">
                     <div>
                       <label
                         htmlFor="drawer-status-filter"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         收藏状态
                       </label>
@@ -2465,7 +2474,7 @@ export default function App() {
                             e.target.value as 'all' | CollectionStatus
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         <option value="all">全部状态</option>
                         <option value="favorite">挚爱</option>
@@ -2478,7 +2487,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="drawer-sort-select"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         排序方式
                       </label>
@@ -2486,7 +2495,7 @@ export default function App() {
                         id="drawer-sort-select"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         <option value="recent">最近收录</option>
                         <option value="rating">评分最高</option>
@@ -2499,7 +2508,7 @@ export default function App() {
                       <div className="col-span-2">
                         <label
                           htmlFor="drawer-tag-filter"
-                          className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                          className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                         >
                           标签筛选
                         </label>
@@ -2507,7 +2516,7 @@ export default function App() {
                           id="drawer-tag-filter"
                           value={activeTag}
                           onChange={(e) => setActiveTag(e.target.value)}
-                          className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                          className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                         >
                           <option value="">全部标签</option>
                           {tagRegistry.map((entry) => (
@@ -2524,7 +2533,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-decade"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         上映年代
                       </label>
@@ -2535,7 +2544,7 @@ export default function App() {
                         onChange={(e) =>
                           setDecadeFilter(e.target.value as DecadeFilterOption)
                         }
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-xs dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         {DECADE_FILTER_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -2548,7 +2557,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-region"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         国家 / 地区
                       </label>
@@ -2557,7 +2566,7 @@ export default function App() {
                         data-testid="filter-region-select"
                         value={regionFilter}
                         onChange={(e) => setRegionFilter(e.target.value)}
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-xs dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         <option value="">全部地区</option>
                         {regionRegistry.map((reg) => (
@@ -2571,7 +2580,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-rating-bucket"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         评分档位
                       </label>
@@ -2584,7 +2593,7 @@ export default function App() {
                             e.target.value as RatingBucketFilterOption
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-xs dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         <option value="all">全部评分</option>
                         <option value="5">五星神作</option>
@@ -2597,7 +2606,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="filter-completeness"
-                        className="mb-1 block text-[11px] font-medium text-[#6C6763] dark:text-[#A59D90]"
+                        className="mb-1 block text-[11px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]"
                       >
                         成色进度
                       </label>
@@ -2610,7 +2619,7 @@ export default function App() {
                             e.target.value as CompletenessFilterOption
                           )
                         }
-                        className="h-10 w-full rounded-xl border border-[#E5E2DD] bg-[#F6F5F2] px-2.5 text-[16px] text-[#242221] focus:border-[#242221] focus:outline-none md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                        className="h-10 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-xs dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:focus:border-[#ECC87E]"
                       >
                         <option value="all">全部成色</option>
                         <option value="masterpiece">典藏级 (5/5)</option>
@@ -2626,21 +2635,21 @@ export default function App() {
                   {activeAlbum && (
                     <div
                       data-testid="active-album-banner"
-                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3.5 py-2 dark:border-[#C9A45C]/65 dark:bg-[#221E18]"
+                      className="royal-court-card flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2"
                     >
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#242221] md:text-xs dark:text-[#F3EFE6]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#3B2640] md:text-xs dark:text-[#FAF4FC]">
                         <BookOpen
-                          className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#E4C37A]"
+                          className="h-4 w-4 shrink-0 text-[#CFA052] dark:text-[#F5D68E]"
                           aria-hidden="true"
                         />
-                        <span className="text-[#6C6763] shrink-0 dark:text-[#A59D90]">图鉴筛选</span>
+                        <span className="text-[#7D5F84] shrink-0 dark:text-[#BBA7CE]">图鉴筛选</span>
                         <span className="truncate font-medium">
                           「{activeAlbum.name}」
                         </span>
                         {locatedItem && (
                           <span
                             data-testid="banner-located-indicator"
-                            className="inline-flex items-center rounded-lg bg-[#8E2825]/10 px-2 py-0.5 text-[11px] font-medium text-[#8E2825] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
+                            className="inline-flex items-center rounded-lg bg-[#FDF0F7] px-2 py-0.5 text-[11px] font-medium text-[#BD4E82] dark:bg-[#3A254F] dark:text-[#F6D88C]"
                           >
                             已选中「{locatedItem.title}」
                           </span>
@@ -2651,7 +2660,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setSelectedItemId(locatedItem.id)}
-                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#8E2825] hover:bg-[#8E2825]/8 cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
+                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#BD4E82] hover:bg-[#FDF0F7] cursor-pointer md:text-xs dark:text-[#F6D88C] dark:hover:bg-[#34254E]"
                           >
                             查看详情
                           </button>
@@ -2663,7 +2672,7 @@ export default function App() {
                             setLocatedItemId(null);
                           }}
                           aria-label="清除图鉴筛选"
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#6C6763] hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#7D5F84] hover:bg-[#FAF1FA] hover:text-[#3B2640] cursor-pointer md:text-xs dark:text-[#BBA7CE] dark:hover:bg-[#31254A] dark:hover:text-[#FAF4FC]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>清除</span>
@@ -2675,21 +2684,21 @@ export default function App() {
                   {activeTag && (
                     <div
                       data-testid="active-tag-banner"
-                      className="flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-3.5 py-2 dark:border-[#3A342D] dark:bg-[#1D1A17]"
+                      className="royal-court-card flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2"
                     >
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#242221] md:text-xs dark:text-[#F3EFE6]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#3B2640] md:text-xs dark:text-[#FAF4FC]">
                         <Tag
-                          className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#EB7865]"
+                          className="h-4 w-4 shrink-0 text-[#C25686] dark:text-[#F6B4D6]"
                           aria-hidden="true"
                         />
-                        <span className="text-[#6C6763] shrink-0 dark:text-[#A59D90]">标签筛选</span>
+                        <span className="text-[#7D5F84] shrink-0 dark:text-[#BBA7CE]">标签筛选</span>
                         <span className="truncate font-medium">
                           「{activeTag}」
                         </span>
                         {locatedItem && (
                           <span
                             data-testid="banner-located-indicator"
-                            className="inline-flex items-center rounded-lg bg-[#8E2825]/10 px-2 py-0.5 text-[11px] font-medium text-[#8E2825] dark:bg-[#3A2B18] dark:text-[#F2D68A]"
+                            className="inline-flex items-center rounded-lg bg-[#FDF0F7] px-2 py-0.5 text-[11px] font-medium text-[#BD4E82] dark:bg-[#3A254F] dark:text-[#F6D88C]"
                           >
                             已选中「{locatedItem.title}」
                           </span>
@@ -2700,7 +2709,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setSelectedItemId(locatedItem.id)}
-                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#8E2825] hover:bg-[#8E2825]/8 cursor-pointer md:text-xs dark:text-[#E4C37A] dark:hover:bg-[#31291D]"
+                            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#BD4E82] hover:bg-[#FDF0F7] cursor-pointer md:text-xs dark:text-[#F6D88C] dark:hover:bg-[#34254E]"
                           >
                             查看详情
                           </button>
@@ -2712,7 +2721,7 @@ export default function App() {
                             setLocatedItemId(null);
                           }}
                           aria-label="清除标签筛选"
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#6C6763] hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer md:text-xs dark:text-[#B8AFA2] dark:hover:bg-[#312B24] dark:hover:text-[#F3EFE6]"
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-[#7D5F84] hover:bg-[#FAF1FA] hover:text-[#3B2640] cursor-pointer md:text-xs dark:text-[#BBA7CE] dark:hover:bg-[#31254A] dark:hover:text-[#FAF4FC]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>清除</span>
@@ -2760,27 +2769,29 @@ export default function App() {
                 className="mx-auto max-w-[1180px] px-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3 min-[420px]:px-5 md:px-8 md:pb-14 md:pt-2"
               >
                 {/* Mobile Single-Row Collapsible Entry (< md) */}
-                <div className="overflow-hidden rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] dark:border-[#2E2821] dark:bg-[#1A1713] md:hidden">
+                <div className="royal-court-card relative overflow-hidden rounded-2xl md:hidden">
+                  <RoyalFiligreeCorners size={18} variant="rose" />
                   <button
                     type="button"
                     data-testid="mobile-salon-toggle"
                     aria-expanded={mobileSalonOpen}
                     onClick={() => setMobileSalonOpen((prev) => !prev)}
-                    className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#231F1A]"
+                    className="relative z-10 flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                   >
-                    <div className="flex min-w-0 items-baseline gap-2">
-                      <span className="shrink-0 font-editorial text-[14px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <RoyalCrownEmblem size={15} className="shrink-0 text-[#CFA052] dark:text-[#F6D88C]" />
+                      <span className="shrink-0 font-editorial text-[14px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
                         藏馆玩法
                       </span>
-                      <span className="truncate text-[11px] text-[#6C6763] dark:text-[#988F82]">
+                      <span className="truncate text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                         今晚看啥 · 金句本 · 星图 · 暗房 · 海报墙
                       </span>
                     </div>
                     <span
                       className={`inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-medium ${
                         mobileSalonOpen
-                          ? 'text-[#8E2825] dark:text-[#E4C37A]'
-                          : 'text-[#6C6763] dark:text-[#E4C37A]'
+                          ? 'text-[#BD4E82] dark:text-[#F6D88C]'
+                          : 'text-[#8E6F94] dark:text-[#F6D88C]'
                       }`}
                     >
                       <span>{mobileSalonOpen ? '收起' : '展开'}</span>
@@ -2796,40 +2807,40 @@ export default function App() {
                   {mobileSalonOpen && (
                     <div
                       data-testid="mobile-salon-panel"
-                      className="divide-y divide-[#E5E2DD] border-t border-[#E5E2DD] bg-[#FFFDFC] dark:divide-[#2A241E] dark:border-[#2C261F] dark:bg-[#171410]"
+                      className="relative z-10 divide-y divide-[#EFE0EE] border-t border-[#EFE0EE] bg-[#FFFBFD]/95 dark:divide-[#3D3158] dark:border-[#3D3158] dark:bg-[#1E1730]/95"
                     >
                       <button
                         type="button"
                         onClick={handleOpenWatchlistBlindBox}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Dices className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#EB7865]" aria-hidden="true" />
-                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <Dices className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F6B4D6]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             今晚看啥
                           </span>
-                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                             盲盒抽卡选片
                           </span>
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                        <ChevronRight className="h-3.5 w-3.5 text-[#B494BA]" aria-hidden="true" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setQuotesWallOpen(true)}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Quote className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
-                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <Quote className="h-3.5 w-3.5 text-[#CFA052] dark:text-[#F6D88C]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             金句本
                           </span>
-                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                             台词摘录卡册
                           </span>
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                        <ChevronRight className="h-3.5 w-3.5 text-[#B494BA]" aria-hidden="true" />
                       </button>
 
                       <button
@@ -2838,35 +2849,35 @@ export default function App() {
                           setGlobalMapInitialId(null);
                           setGlobalMapOpen(true);
                         }}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Compass className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#7AB59E]" aria-hidden="true" />
-                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <Compass className="h-3.5 w-3.5 text-[#8E70DA] dark:text-[#C8B2FA]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             关系星图
                           </span>
-                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                             影史人物脉络
                           </span>
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                        <ChevronRight className="h-3.5 w-3.5 text-[#B494BA]" aria-hidden="true" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setDarkroomOpen(true)}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <MonitorPlay className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
-                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <MonitorPlay className="h-3.5 w-3.5 text-[#CFA052] dark:text-[#F6D88C]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             暗房巡礼
                           </span>
-                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                             沉浸全屏展映
                           </span>
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                        <ChevronRight className="h-3.5 w-3.5 text-[#B494BA]" aria-hidden="true" />
                       </button>
 
                       <button
@@ -2878,63 +2889,65 @@ export default function App() {
                             title: activeAlbum ? activeAlbum.name : '我的私人光影志',
                           })
                         }
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#F6F5F2] cursor-pointer dark:hover:bg-[#221E19]"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#FDF5FA] cursor-pointer dark:hover:bg-[#2A2042]"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Grid3x3 className="h-3.5 w-3.5 text-[#6C6763] dark:text-[#DDD6C9]" aria-hidden="true" />
-                          <span className="text-[13px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <Grid3x3 className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F6B4D6]" aria-hidden="true" />
+                          <span className="text-[13px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             海报墙
                           </span>
-                          <span className="text-[11px] text-[#6C6763] dark:text-[#968D80]">
+                          <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                             高清拼图导出
                           </span>
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[#6C6763]/70" aria-hidden="true" />
+                        <ChevronRight className="h-3.5 w-3.5 text-[#B494BA]" aria-hidden="true" />
                       </button>
                     </div>
                   )}
                 </div>
 
                 {/* Desktop Exhibition Salon (md+) */}
-                <div className="hidden rounded-2xl border border-[#E5E2DD] bg-[#FFFDFC] p-5 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.05)] dark:border-[#322C24] dark:bg-gradient-to-b dark:from-[#1D1A16] dark:to-[#171411] md:block">
-                  <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#E5E2DD] pb-3 dark:border-[#2C261F]">
+                <div className="royal-court-card relative hidden overflow-hidden rounded-2xl p-5 md:block">
+                  <RoyalFiligreeCorners size={24} variant="gold" />
+                  <div className="relative z-10 flex flex-wrap items-end justify-between gap-2 border-b border-[#EFE0EE] pb-3 dark:border-[#3D3158]">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#6C6763] uppercase dark:text-[#D9B66B]">
-                          CURATORIAL SALON
+                        <RoyalCrownEmblem size={15} className="text-[#CFA052] dark:text-[#F6D88C]" />
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
+                          ROYAL SALON
                         </span>
                         <span
                           aria-hidden="true"
-                          className="h-px w-5 bg-[#E5E2DD] dark:bg-[#3A332B]"
+                          className="h-px w-5 bg-gradient-to-r from-[#E2BF7D] to-transparent dark:from-[#F2D38B]/60"
                         />
-                        <span className="text-[11px] text-[#6C6763] dark:text-[#A39A8C]">
-                          私藏展陈与漫游玩法
+                        <span className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
+                          私藏展陈与星光漫游玩法
                         </span>
                       </div>
-                      <h2 className="mt-0.5 font-editorial text-[19px] font-semibold text-[#242221] dark:text-[#F4EFE6]">
+                      <h2 className="mt-0.5 font-editorial text-[19px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                         藏馆玩法
                       </h2>
                     </div>
                   </div>
 
-                  <div className="mt-3.5 grid grid-cols-3 gap-2.5 lg:grid-cols-5">
+                  <div className="relative z-10 mt-3.5 grid grid-cols-3 gap-2.5 lg:grid-cols-5">
                     <button
                       type="button"
                       data-testid="studio-watchlist-blindbox-btn"
                       onClick={handleOpenWatchlistBlindBox}
-                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/85 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#DDA86B] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(194,86,134,0.3)] cursor-pointer dark:border-[#43355F] dark:bg-[#241B38]/90 dark:hover:border-[#ECC87E]/65"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <Dices className="h-4 w-4 text-[#6C6763] dark:text-[#EB7865]" aria-hidden="true" />
-                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                        <Dices className="h-4 w-4 text-[#C25686] dark:text-[#F6B4D6]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#9A7A9D] uppercase dark:text-[#A894BC]">
                           DRAW
                         </span>
                       </div>
                       <div className="mt-2">
-                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           今晚看啥
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                        <p className="mt-0.5 text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           盲盒抽卡选片
                         </p>
                       </div>
@@ -2944,19 +2957,19 @@ export default function App() {
                       type="button"
                       data-testid="studio-quotes-wall-btn"
                       onClick={() => setQuotesWallOpen(true)}
-                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/85 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#DDA86B] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(207,160,82,0.32)] cursor-pointer dark:border-[#43355F] dark:bg-[#241B38]/90 dark:hover:border-[#ECC87E]/65"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <Quote className="h-4 w-4 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
-                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                        <Quote className="h-4 w-4 text-[#CFA052] dark:text-[#F6D88C]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#9A7A9D] uppercase dark:text-[#A894BC]">
                           QUOTES
                         </span>
                       </div>
                       <div className="mt-2">
-                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           金句本
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                        <p className="mt-0.5 text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           台词摘录卡册
                         </p>
                       </div>
@@ -2969,19 +2982,19 @@ export default function App() {
                         setGlobalMapInitialId(null);
                         setGlobalMapOpen(true);
                       }}
-                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#7AB59E]/55"
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/85 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#B292E8] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(142,112,218,0.3)] cursor-pointer dark:border-[#43355F] dark:bg-[#241B38]/90 dark:hover:border-[#C8B2FA]/65"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <Compass className="h-4 w-4 text-[#6C6763] dark:text-[#7AB59E]" aria-hidden="true" />
-                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                        <Compass className="h-4 w-4 text-[#8E70DA] dark:text-[#C8B2FA]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#9A7A9D] uppercase dark:text-[#A894BC]">
                           ATLAS
                         </span>
                       </div>
                       <div className="mt-2">
-                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           关系星图
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                        <p className="mt-0.5 text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           影史人物脉络
                         </p>
                       </div>
@@ -2991,19 +3004,19 @@ export default function App() {
                       type="button"
                       data-testid="studio-darkroom-btn"
                       onClick={() => setDarkroomOpen(true)}
-                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/85 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#DDA86B] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(207,160,82,0.32)] cursor-pointer dark:border-[#43355F] dark:bg-[#241B38]/90 dark:hover:border-[#ECC87E]/65"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <MonitorPlay className="h-4 w-4 text-[#6C6763] dark:text-[#E4C37A]" aria-hidden="true" />
-                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                        <MonitorPlay className="h-4 w-4 text-[#CFA052] dark:text-[#F6D88C]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#9A7A9D] uppercase dark:text-[#A894BC]">
                           CINEMA
                         </span>
                       </div>
                       <div className="mt-2">
-                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           暗房巡礼
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                        <p className="mt-0.5 text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           沉浸全屏展映
                         </p>
                       </div>
@@ -3019,19 +3032,19 @@ export default function App() {
                           title: activeAlbum ? activeAlbum.name : '我的私人光影志',
                         })
                       }
-                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#E5E2DD] bg-[#F6F5F2]/65 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#CFCBC4] hover:bg-[#FFFDFC] cursor-pointer dark:border-[#302A23] dark:bg-[#221E19] dark:hover:border-[#E4C37A]/55"
+                      className="group flex min-h-[68px] flex-col items-start justify-between rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/85 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#DDA86B] hover:bg-white hover:shadow-[0_6px_16px_-10px_rgba(194,86,134,0.3)] cursor-pointer dark:border-[#43355F] dark:bg-[#241B38]/90 dark:hover:border-[#ECC87E]/65"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <Grid3x3 className="h-4 w-4 text-[#6C6763] dark:text-[#DDD6C9]" aria-hidden="true" />
-                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#6C6763] uppercase dark:text-[#7D756A]">
+                        <Grid3x3 className="h-4 w-4 text-[#C25686] dark:text-[#F6B4D6]" aria-hidden="true" />
+                        <span className="font-mono text-[9px] tracking-[0.1em] text-[#9A7A9D] uppercase dark:text-[#A894BC]">
                           POSTER
                         </span>
                       </div>
                       <div className="mt-2">
-                        <p className="text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           海报墙
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                        <p className="mt-0.5 text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           高清拼图导出
                         </p>
                       </div>

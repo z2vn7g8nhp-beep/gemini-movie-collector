@@ -22,9 +22,9 @@ export const CATEGORY_CHART_META: ReadonlyArray<{
   label: string;
   color: string;
 }> = [
-  { key: 'film', label: '影视', color: '#B43B2B' },
-  { key: 'person', label: '影人', color: '#C9A45C' },
-  { key: 'character', label: '角色', color: '#4E7A6A' },
+  { key: 'film', label: '影视', color: '#D45E94' },
+  { key: 'person', label: '影人', color: '#D9A756' },
+  { key: 'character', label: '角色', color: '#8E70DA' },
 ];
 
 /**

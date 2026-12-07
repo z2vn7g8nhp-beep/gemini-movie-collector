@@ -6,6 +6,7 @@ import {
   computeWarmGlowAnchor,
   DEFAULT_SHOWCASE_CONFIG,
   DEFAULT_WARM_GLOW_ANCHOR,
+  formatHeroCardNumber,
   formatSpotlightDateStamp,
   getSecondaryFavorites,
   getSecondaryQuotes,
@@ -222,4 +223,16 @@ test('resolvePrimaryShowcase uses a warm poetic whisper instead of mechanical hi
   assert.ok(favWhisper.length > 6);
   assert.equal(favWhisper.includes('补齐'), false);
 });
+
+test('formatHeroCardNumber extracts real accession numbers cleanly for mobile hero caption', () => {
+  assert.equal(formatHeroCardNumber('CA-002'), '02');
+  assert.equal(formatHeroCardNumber('CA-001'), '01');
+  assert.equal(formatHeroCardNumber('CA-012'), '12');
+  assert.equal(formatHeroCardNumber('CA-108'), '108');
+  assert.equal(formatHeroCardNumber('NO.07'), '07');
+  assert.equal(formatHeroCardNumber(''), '');
+  assert.equal(formatHeroCardNumber(undefined), '');
+  assert.equal(formatHeroCardNumber('CA-000'), '');
+});
+
 

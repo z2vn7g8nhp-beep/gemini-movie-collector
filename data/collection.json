@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T08:08:37.429Z",
+  "updatedAt": "2026-12-07T07:57:18.830Z",
   "items": [
     {
       "id": "arc-1796285316001-dyc63",
@@ -8,7 +8,7 @@
       "title": "克里斯·海姆斯沃斯",
       "originalTitle": "Chris Hemsworth",
       "subtitle": "饰 托尔 / 饰 雷神托尔 Thor",
-      "coverUrl": "/api/img-proxy?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BOTU2MTI0NTIyNV5BMl5BanBnXkFtZTcwMTA4Nzc3OA%40%40._V1_UX600_.jpg",
+      "coverUrl": "/api/img-proxy?url=https%3A%2F%2Fimg3.doubanio.com%2Fview%2Fcelebrity%2Fl%2Fpublic%2Fp1425725663.63.jpg",
       "summary": "在《雷神》中饰演托尔。",
       "notes": "",
       "rating": 0,
@@ -24,7 +24,7 @@
       "sourceName": "维基数据 Wikidata",
       "sourceUrl": "https://www.imdb.com/name/nm1165110/",
       "createdAt": "2026-12-03T08:08:36.000Z",
-      "updatedAt": "2026-12-03T08:08:36.000Z"
+      "updatedAt": "2026-12-07T07:43:34.996Z"
     },
     {
       "id": "arc-1795489202484-z8t1s",
@@ -50,7 +50,7 @@
       "sourceName": "IMDb",
       "sourceUrl": "https://www.imdb.com/title/tt0800369/",
       "createdAt": "2026-11-24T03:00:02.484Z",
-      "updatedAt": "2026-12-03T08:08:36.000Z"
+      "updatedAt": "2026-12-07T07:57:18.830Z"
     }
   ]
 }

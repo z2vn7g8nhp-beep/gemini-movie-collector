@@ -17,6 +17,10 @@ import {
 import { computeItemCompleteness } from '../utils/collector';
 import { findDraftLinkRecommendations } from '../utils/smartLink';
 import { ArchivalImage } from './ArchivalImage';
+import {
+  RoyalFiligreeCorners,
+  RoyalSparkleCluster,
+} from './RoyalCourtOrnaments';
 
 interface ManualCreateViewProps {
   existingItems: ArchiveItem[];
@@ -232,16 +236,19 @@ export function ManualCreateView({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="gallery-card space-y-5 border border-[#E4DFD5] p-4 min-[420px]:p-5 sm:p-6 lg:col-span-7 dark:border-[#322D27]"
+          className="royal-court-card relative space-y-5 overflow-hidden rounded-2xl p-4 min-[420px]:p-5 sm:p-6 lg:col-span-7"
         >
+        <RoyalFiligreeCorners size={24} variant="gold" />
+        <div className="relative z-10 space-y-5">
         <div>
-          <span className="block text-[13px] font-medium text-[#625C54] md:text-xs dark:text-[#A59D90]">
-            建档分类
+          <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
+            <RoyalSparkleCluster size={13} className="shrink-0" />
+            <span>建档分类</span>
           </span>
           <div
             role="group"
             aria-label="手动建档分类"
-            className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-[#EFECE5] p-1 dark:bg-[#231F1B]"
+            className="mt-2 grid grid-cols-3 gap-1 rounded-xl border border-[#EFE0EE] bg-[#F7EDF7]/85 p-1 dark:border-[#43355F] dark:bg-[#1E1730]"
           >
             {(['film', 'person', 'character'] as ArchiveCategory[]).map((cat) => (
               <button
@@ -251,8 +258,8 @@ export function ManualCreateView({
                 onClick={() => setCategory(cat)}
                 className={`min-h-[44px] rounded-lg text-[15px] font-medium cursor-pointer transition-colors md:min-h-[42px] md:text-sm ${
                   category === cat
-                    ? 'bg-white text-[#1A1816] shadow-xs dark:bg-[#353029] dark:text-[#F5F1E8]'
-                    : 'text-[#625C54] dark:text-[#A59D90] dark:hover:text-[#F3EFE6]'
+                    ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-xs dark:bg-[#342650] dark:text-[#F6D88C]'
+                    : 'text-[#7D5F84] hover:text-[#3B2640] dark:text-[#BBA7CE] dark:hover:text-[#FAF4FC]'
                 }`}
               >
                 {CATEGORY_LABELS[cat]}
@@ -265,9 +272,9 @@ export function ManualCreateView({
         <div>
           <label
             htmlFor="create-title"
-            className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+            className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
           >
-            名称 / 片名 <span className="text-[#B43B2B] dark:text-[#EB7865]">*</span>
+            名称 / 片名 <span className="text-[#BD4E82] dark:text-[#F6B4D6]">*</span>
           </label>
           <input
             id="create-title"
@@ -285,14 +292,14 @@ export function ManualCreateView({
                   ? '例如：梁朝伟'
                   : '例如：周慕云'
             }
-            className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:bg-white focus:outline-none md:text-[15px] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:bg-[#141210] ${
+            className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:bg-white focus:outline-none md:text-[15px] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:bg-[#1E1730] ${
               errors.title
-                ? 'border-[#B43B2B] dark:border-[#EB7865]'
-                : 'border-[#DCD6CB] focus:border-[#1A1816] dark:border-[#3A342D] dark:focus:border-[#D4AF6A]'
+                ? 'border-[#C84A82] dark:border-[#F495BE]'
+                : 'border-[#E8D2E8] focus:border-[#C25686] dark:border-[#493A68] dark:focus:border-[#ECC87E]'
             }`}
           />
           {errors.title && (
-            <p role="alert" className="mt-1.5 text-[13px] text-[#B43B2B] md:text-xs dark:text-[#F28C7B]">
+            <p role="alert" className="mt-1.5 text-[13px] text-[#BD4E82] md:text-xs dark:text-[#F6B4D6]">
               {errors.title}
             </p>
           )}
@@ -302,7 +309,7 @@ export function ManualCreateView({
           <div>
             <label
               htmlFor="create-original-title"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
             >
               原名 / 外文名（选填）
             </label>
@@ -312,14 +319,14 @@ export function ManualCreateView({
               value={originalTitle}
               onChange={(e) => setOriginalTitle(e.target.value)}
               placeholder="选填"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
             />
           </div>
 
           <div>
             <label
               htmlFor="create-subtitle"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
             >
               {category === 'film'
                 ? '导演 / 类型'
@@ -333,7 +340,7 @@ export function ManualCreateView({
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="选填"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
             />
           </div>
         </div>
@@ -342,7 +349,7 @@ export function ManualCreateView({
           <div>
             <label
               htmlFor="create-year"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
             >
               年份（4位）
             </label>
@@ -356,14 +363,14 @@ export function ManualCreateView({
                 if (errors.year) setErrors((p) => ({ ...p, year: undefined }));
               }}
               placeholder="如 2000"
-              className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FAF9F6] px-3.5 font-mono text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:bg-white focus:outline-none md:text-sm dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:bg-[#141210] ${
+              className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FFFBFD] px-3.5 font-mono text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:bg-white focus:outline-none md:text-sm dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:bg-[#1E1730] ${
                 errors.year
-                  ? 'border-[#B43B2B] dark:border-[#EB7865]'
-                  : 'border-[#DCD6CB] focus:border-[#1A1816] dark:border-[#3A342D] dark:focus:border-[#D4AF6A]'
+                  ? 'border-[#C84A82] dark:border-[#F495BE]'
+                  : 'border-[#E8D2E8] focus:border-[#C25686] dark:border-[#493A68] dark:focus:border-[#ECC87E]'
               }`}
             />
             {errors.year && (
-              <p role="alert" className="mt-1 text-[13px] text-[#B43B2B] md:text-xs dark:text-[#F28C7B]">
+              <p role="alert" className="mt-1 text-[13px] text-[#BD4E82] md:text-xs dark:text-[#F6B4D6]">
                 {errors.year}
               </p>
             )}
@@ -372,7 +379,7 @@ export function ManualCreateView({
           <div>
             <label
               htmlFor="create-region"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
             >
               地区
             </label>
@@ -382,7 +389,7 @@ export function ManualCreateView({
               value={region}
               onChange={(e) => setRegion(e.target.value)}
               placeholder="如 中国 / 日本"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
             />
           </div>
         </div>
@@ -392,7 +399,7 @@ export function ManualCreateView({
           <div>
             <label
               htmlFor="create-work"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
             >
               {category === 'character'
                 ? '出处影视作品'
@@ -406,7 +413,7 @@ export function ManualCreateView({
               value={relatedWorkTitle}
               onChange={(e) => setRelatedWorkTitle(e.target.value)}
               placeholder="选填"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
             />
           </div>
 
@@ -414,7 +421,7 @@ export function ManualCreateView({
             <div>
               <label
                 htmlFor="create-actor"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
               >
                 饰演演员 / 声优
               </label>
@@ -424,7 +431,7 @@ export function ManualCreateView({
                 value={portrayedBy}
                 onChange={(e) => setPortrayedBy(e.target.value)}
                 placeholder="选填"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
               />
             </div>
           )}
@@ -432,7 +439,7 @@ export function ManualCreateView({
 
         {/* Status */}
         <div>
-          <span className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+          <span className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]">
             收藏状态
           </span>
           <div className="mt-2 grid grid-cols-4 gap-2">
@@ -446,8 +453,8 @@ export function ManualCreateView({
                   onClick={() => setStatus(st)}
                   className={`min-h-[44px] rounded-xl text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[42px] md:text-xs ${
                     active
-                      ? 'bg-[#1A1816] text-white dark:bg-[#F3EFE6] dark:text-[#141210]'
-                      : 'border border-[#DCD6CB] bg-[#FAF9F6] text-[#4B453E] dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#D4CCC0] dark:hover:border-[#D4AF6A]'
+                      ? 'hero-dream-cta'
+                      : 'border border-[#ECD6EA] bg-[#FFFBFD] text-[#5A3E63] hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#241B38] dark:text-[#DFCCF0] dark:hover:border-[#ECC87E]'
                   }`}
                 >
                   {getStatusLabel(st, category)}
@@ -459,7 +466,7 @@ export function ManualCreateView({
 
         {/* Rating Stars (44px touch targets) */}
         <div>
-          <span className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+          <span className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]">
             个人评分
           </span>
           <div className="mt-2 flex items-center gap-1">
@@ -470,18 +477,18 @@ export function ManualCreateView({
                 aria-label={`评为 ${starVal} 星`}
                 aria-pressed={rating >= starVal}
                 onClick={() => setRating(rating === starVal ? 0 : starVal)}
-                className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#F3EFE8] cursor-pointer dark:hover:bg-[#2A2520]"
+                className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#FDF2F8] cursor-pointer dark:hover:bg-[#31234A]"
               >
                 <Star
                   className={`h-6 w-6 ${
                     starVal <= rating
-                      ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
-                      : 'text-[#CFC8BC] dark:text-[#4F483E]'
+                      ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                      : 'text-[#E1CDE2] dark:text-[#4D3D6B]'
                   }`}
                 />
               </button>
             ))}
-            <span className="ml-2 font-mono text-[13px] tabular-nums text-[#625C54] md:text-xs dark:text-[#A59D90]">
+            <span className="ml-2 font-mono text-[13px] tabular-nums text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
               {rating > 0 ? `${rating}.0` : '未评'}
             </span>
           </div>
@@ -491,7 +498,7 @@ export function ManualCreateView({
         <div>
           <label
             htmlFor="create-cover"
-            className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+            className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
           >
             封面 / 剧照链接（选填，自动服务端直连代理）
           </label>
@@ -506,14 +513,14 @@ export function ManualCreateView({
               }
             }}
             placeholder="https://..."
-            className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FAF9F6] px-3.5 font-mono text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:bg-white focus:outline-none md:text-xs dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:bg-[#141210] ${
+            className={`mt-1.5 h-12 w-full rounded-xl border bg-[#FFFBFD] px-3.5 font-mono text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:bg-white focus:outline-none md:text-xs dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:bg-[#1E1730] ${
               errors.coverUrl
-                ? 'border-[#B43B2B] dark:border-[#EB7865]'
-                : 'border-[#DCD6CB] focus:border-[#1A1816] dark:border-[#3A342D] dark:focus:border-[#D4AF6A]'
+                ? 'border-[#C84A82] dark:border-[#F495BE]'
+                : 'border-[#E8D2E8] focus:border-[#C25686] dark:border-[#493A68] dark:focus:border-[#ECC87E]'
             }`}
           />
           {errors.coverUrl && (
-            <p role="alert" className="mt-1 text-[13px] text-[#B43B2B] md:text-xs dark:text-[#F28C7B]">
+            <p role="alert" className="mt-1 text-[13px] text-[#BD4E82] md:text-xs dark:text-[#F6B4D6]">
               {errors.coverUrl}
             </p>
           )}
@@ -523,7 +530,7 @@ export function ManualCreateView({
         <div>
           <label
             htmlFor="create-quote"
-            className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+            className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
           >
             经典台词 / 语录（选填）
           </label>
@@ -533,14 +540,14 @@ export function ManualCreateView({
             value={quote}
             onChange={(e) => setQuote(e.target.value)}
             placeholder="摘录一句最打动你的台词…"
-            className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+            className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
           />
         </div>
 
         <div>
           <label
             htmlFor="create-notes"
-            className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+            className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
           >
             观影手记 / 简介（选填）
           </label>
@@ -550,14 +557,14 @@ export function ManualCreateView({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="记录你的想法、剧情备忘或喜欢这个角色的原因…"
-            className="mt-1.5 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 py-3 text-[16px] leading-relaxed text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+            className="mt-1.5 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 py-3 text-[16px] leading-relaxed text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
           />
         </div>
 
         <div>
           <label
             htmlFor="create-tags"
-            className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+            className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]"
           >
             标签（顿号或逗号分隔）
           </label>
@@ -567,7 +574,7 @@ export function ManualCreateView({
             value={tagsText}
             onChange={(e) => setTagsText(e.target.value)}
             placeholder="例如：年度挚爱、反复重刷"
-            className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[16px] text-[#1A1816] placeholder:text-[#8C857B] focus:border-[#1A1816] focus:bg-white focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#141210] dark:text-[#F3EFE6] dark:placeholder:text-[#787066] dark:focus:border-[#D4AF6A] dark:focus:bg-[#141210]"
+            className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] placeholder:text-[#9A7A9D] focus:border-[#C25686] focus:bg-white focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#1E1730] dark:text-[#FAF4FC] dark:placeholder:text-[#9884AC] dark:focus:border-[#ECC87E] dark:focus:bg-[#1E1730]"
           />
         </div>
 
@@ -576,9 +583,9 @@ export function ManualCreateView({
             {liveRecommendations.length > 0 && (
               <div
                 data-testid="create-live-recommendations"
-                className="rounded-xl border border-[#E5D5BE] bg-[#FFFDF8] p-3.5 dark:border-[#5A4930] dark:bg-[#241E16]"
+                className="rounded-xl border border-[#E8CFA0] bg-[#FFFBF2] p-3.5 dark:border-[#6A5238] dark:bg-[#2B2040]"
               >
-                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#8E6523] md:text-xs dark:text-[#E4C37A]">
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#9B6B22] md:text-xs dark:text-[#F6D88C]">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     根据作品 / 演员名称为你推荐 {liveRecommendations.length} 项未关联藏品
@@ -590,12 +597,12 @@ export function ManualCreateView({
                       key={`draft-rec-${rec.id}`}
                       type="button"
                       onClick={() => toggleRelated(rec.id)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#EACDC6] bg-[#FDF2EF] px-2.5 py-1.5 text-left text-[13px] font-medium text-[#B43B2B] cursor-pointer transition-colors hover:bg-[#FBE6E1] md:min-h-[38px] md:text-xs dark:border-[#6B3229] dark:bg-[#351B17] dark:text-[#F28C7B] dark:hover:bg-[#44221C]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#ECC3DB] bg-[#FFF2F8] px-2.5 py-1.5 text-left text-[13px] font-medium text-[#BD4E82] cursor-pointer transition-colors hover:bg-[#FDE4F2] md:min-h-[38px] md:text-xs dark:border-[#6B3E6E] dark:bg-[#3A2249] dark:text-[#F6B4D6] dark:hover:bg-[#492A5B]"
                     >
                       <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {rec.title}
-                        <span className="ml-1 font-normal text-[#7A6A5F] dark:text-[#C4A89E]">
+                        <span className="ml-1 font-normal text-[#8E6F94] dark:text-[#CBB6DA]">
                           （{reason}）
                         </span>
                       </span>
@@ -606,10 +613,10 @@ export function ManualCreateView({
             )}
 
             <div>
-              <span className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+              <span className="block text-[13px] font-medium text-[#5A3E63] md:text-xs dark:text-[#DFCCF0]">
                 关联馆内已有藏品（选填）
               </span>
-              <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-[#E4DFD5] bg-[#FAF9F6] p-3 dark:border-[#322D27] dark:bg-[#141210]">
+              <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-[#ECD6EA] bg-[#FCF6FC] p-3 dark:border-[#43355F] dark:bg-[#1E1730]">
                 {existingItems.map((ex) => {
                   const checked = selectedRelatedIds.includes(ex.id);
                   return (
@@ -620,8 +627,8 @@ export function ManualCreateView({
                       onClick={() => toggleRelated(ex.id)}
                       className={`min-h-[40px] rounded-lg px-3 py-1.5 text-[13px] font-medium cursor-pointer transition-colors md:min-h-[38px] md:text-xs ${
                         checked
-                          ? 'bg-[#B43B2B] text-white'
-                          : 'border border-[#DCD6CB] bg-white text-[#2E2A26] dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#E2DBD0] dark:hover:border-[#D4AF6A]'
+                          ? 'hero-dream-cta'
+                          : 'border border-[#ECD6EA] bg-[#FFFBFD] text-[#4C3254] hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#261D3D] dark:text-[#E8D8F6] dark:hover:border-[#ECC87E]'
                       }`}
                     >
                       {CATEGORY_LABELS[ex.category]} · {ex.title}
@@ -636,10 +643,11 @@ export function ManualCreateView({
         <button
           type="submit"
           disabled={submitting}
-          className="h-12 w-full rounded-xl bg-[#B43B2B] text-[16px] font-medium text-white cursor-pointer active:scale-[0.98] transition-all hover:bg-[#932D20] disabled:opacity-60 md:text-sm"
+          className="hero-dream-cta h-12 w-full rounded-xl text-[16px] font-medium cursor-pointer active:scale-[0.98] transition-all disabled:opacity-60 md:text-sm"
         >
           {submitting ? '建档中…' : '确认收录到藏馆'}
         </button>
+        </div>
       </form>
 
       {/* Desktop Sticky Live Archival Card Preview */}
@@ -648,26 +656,29 @@ export function ManualCreateView({
         className="hidden lg:sticky lg:top-20 lg:col-span-5 lg:block"
       >
         <div
-          className={`gallery-card archive-sidebar-card border p-5 ${
+          className={`royal-court-card archive-sidebar-card relative overflow-hidden rounded-2xl p-5 ${
             isMasterpiecePreview
-              ? 'gallery-card-masterpiece border-[#C9A45C]'
-              : 'border-[#E4DFD5] dark:border-[#C9A45C]/32'
+              ? 'ring-1 ring-[#DDA86B]/70 dark:ring-[#F6D88C]/60'
+              : ''
           }`}
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#EFECE4] pb-3 dark:border-[#2E2924]">
+          <RoyalFiligreeCorners size={22} variant="gold" />
+          <div className="relative z-10">
+          <div className="flex items-center justify-between gap-2 border-b border-[#EFE0EE] pb-3 dark:border-[#3D3158]">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8C857B] dark:text-[#9A9184]">
-                实时展签预览
+              <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9B6B22] dark:text-[#F6D88C]">
+                <RoyalSparkleCluster size={12} className="shrink-0" />
+                <span>实时展签预览</span>
               </p>
-              <p className="mt-0.5 text-xs text-[#625C54] dark:text-[#A59D90]">
-                填写字段即刻生成你的馆藏画廊卡片
+              <p className="mt-0.5 text-xs text-[#7D5F84] dark:text-[#BBA7CE]">
+                填写字段即刻生成你的宫廷画廊藏卡
               </p>
             </div>
             <span
               className={`font-mono text-xs font-medium tabular-nums ${
                 isMasterpiecePreview
-                  ? 'text-[#8E6523] dark:text-[#E4C37A]'
-                  : 'text-[#625C54] dark:text-[#B8AFA2]'
+                  ? 'text-[#9B6B22] dark:text-[#F6D88C]'
+                  : 'text-[#7D5F84] dark:text-[#BBA7CE]'
               }`}
             >
               {previewCompleteness.tierLabel} · {previewCompleteness.score}/5
@@ -675,7 +686,7 @@ export function ManualCreateView({
           </div>
 
           <div className="mt-4 flex gap-4">
-            <div className="gallery-cover-frame w-[112px] shrink-0 bg-[#FAF9F6] dark:bg-[#141210]">
+            <div className="gallery-cover-frame w-[112px] shrink-0 bg-[#FAF2FA] dark:bg-[#1E1730]">
               <ArchivalImage
                 src={coverUrl.trim() || undefined}
                 alt={title.trim() || '封面预览'}
@@ -687,27 +698,27 @@ export function ManualCreateView({
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[11px] text-[#7A7268] tabular-nums dark:text-[#A59D90]">
+              <p className="font-mono text-[11px] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
                 {[CATEGORY_LABELS[category], year.trim(), region.trim()]
                   .filter(Boolean)
                   .join(' · ')}
               </p>
-              <h3 className="mt-1 line-clamp-2 font-editorial text-xl font-medium leading-snug text-[#1A1816] dark:text-[#F5F1E8]">
+              <h3 className="mt-1 line-clamp-2 font-editorial text-xl font-medium leading-snug text-[#3B2640] dark:text-[#FAF4FC]">
                 {title.trim() || '等待输入片名 / 名称…'}
               </h3>
               {(originalTitle.trim() || subtitle.trim()) && (
-                <p className="mt-1 truncate text-xs text-[#625C54] dark:text-[#B8AFA2]">
+                <p className="mt-1 truncate text-xs text-[#7D5F84] dark:text-[#BBA7CE]">
                   {originalTitle.trim() || subtitle.trim()}
                 </p>
               )}
 
-              <div className="mt-2.5 flex items-center gap-2 text-xs text-[#625C54] tabular-nums dark:text-[#B8AFA2]">
+              <div className="mt-2.5 flex items-center gap-2 text-xs text-[#7D5F84] tabular-nums dark:text-[#BBA7CE]">
                 <span>{getStatusLabel(status, category)}</span>
                 {rating > 0 && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-0.5 font-mono font-medium text-[#B43B2B] dark:text-[#EB7865]">
-                      <Star className="h-3 w-3 fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-0.5 font-mono font-medium text-[#BD4E82] dark:text-[#F6D88C]">
+                      <Star className="h-3 w-3 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]" aria-hidden="true" />
                       {rating}.0
                     </span>
                   </>
@@ -718,8 +729,8 @@ export function ManualCreateView({
                 <p
                   className={`mt-2.5 line-clamp-2 text-xs leading-relaxed ${
                     quote.trim()
-                      ? 'font-editorial italic text-[#3D3832] dark:text-[#E2DBD0]'
-                      : 'text-[#625C54] dark:text-[#B8AFA2]'
+                      ? 'font-editorial italic text-[#52395B] dark:text-[#EBDCF6]'
+                      : 'text-[#7D5F84] dark:text-[#BBA7CE]'
                   }`}
                 >
                   {quote.trim() ? `“${quote.trim()}”` : notes.trim()}
@@ -727,7 +738,7 @@ export function ManualCreateView({
               )}
 
               {previewTags.length > 0 && (
-                <p className="mt-2 truncate text-[11px] text-[#7A7268] dark:text-[#A59D90]">
+                <p className="mt-2 truncate text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                   {previewTags.slice(0, 4).join(' · ')}
                 </p>
               )}
@@ -735,7 +746,7 @@ export function ManualCreateView({
           </div>
 
           {/* 5-Tick Live Completeness Meter */}
-          <div className="mt-4 border-t border-[#EFECE4] pt-3.5 dark:border-[#2E2924]">
+          <div className="mt-4 border-t border-[#EFE0EE] pt-3.5 dark:border-[#3D3158]">
             <div className="grid grid-cols-5 gap-1">
               {[0, 1, 2, 3, 4].map((idx) => (
                 <span
@@ -743,9 +754,9 @@ export function ManualCreateView({
                   className={`h-1.5 rounded-full transition-colors ${
                     idx < previewCompleteness.score
                       ? isMasterpiecePreview
-                        ? 'bg-[#C9A45C]'
-                        : 'bg-[#B43B2B]'
-                      : 'bg-[#E8E2D7] dark:bg-[#2A2520]'
+                        ? 'bg-gradient-to-r from-[#E5B869] to-[#F2D590]'
+                        : 'bg-gradient-to-r from-[#E075A6] to-[#9B78DE]'
+                      : 'bg-[#F0E2F0] dark:bg-[#31254A]'
                   }`}
                 />
               ))}
@@ -756,19 +767,20 @@ export function ManualCreateView({
                   key={entry.key}
                   className={`flex items-center gap-1.5 ${
                     entry.done
-                      ? 'text-[#1A1816] dark:text-[#F3EFE6]'
-                      : 'text-[#8C857B] dark:text-[#8E8578]'
+                      ? 'text-[#3B2640] dark:text-[#FAF4FC]'
+                      : 'text-[#9A7A9D] dark:text-[#9884AC]'
                   }`}
                 >
                   {entry.done ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-[#2A6B46] dark:text-[#6CC492]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#BD4E82] dark:text-[#F6D88C]" aria-hidden="true" />
                   ) : (
-                    <Circle className="h-3.5 w-3.5 shrink-0 text-[#CFC7B9] dark:text-[#524B42]" aria-hidden="true" />
+                    <Circle className="h-3.5 w-3.5 shrink-0 text-[#DFCBE0] dark:text-[#4F3F6E]" aria-hidden="true" />
                   )}
                   <span className="truncate">{entry.label}</span>
                 </li>
               ))}
             </ul>
+          </div>
           </div>
         </div>
       </aside>

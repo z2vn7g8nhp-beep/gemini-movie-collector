@@ -339,13 +339,13 @@ export function ArchiveGrid({
           {[0, 1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="animate-pulse overflow-hidden rounded-[14px] border border-[#E5E2DD] bg-[#FFFDFC] p-1.5 dark:border-[#2E2924] dark:bg-[#1B1815]"
+              className="animate-pulse overflow-hidden rounded-[14px] border border-[#ECD6EA] bg-[#FFFBFD] p-1.5 dark:border-[#493A68] dark:bg-[#221A34]"
             >
-              <div className="aspect-[3/4] w-full rounded-[9px] bg-[#EFEDE9] dark:bg-[#26221D]" />
+              <div className="aspect-[3/4] w-full rounded-[9px] bg-[#F5E6F4] dark:bg-[#2C2244]" />
               <div className="space-y-2 px-2 py-3">
-                <div className="h-2.5 w-2/3 rounded bg-[#EFEDE9] dark:bg-[#2A2520]" />
-                <div className="h-4 w-4/5 rounded bg-[#E5E2DD] dark:bg-[#312B25]" />
-                <div className="h-2.5 w-1/2 rounded bg-[#EFEDE9] dark:bg-[#25211C]" />
+                <div className="h-2.5 w-2/3 rounded bg-[#F5E6F4] dark:bg-[#31264A]" />
+                <div className="h-4 w-4/5 rounded bg-[#ECD6EA] dark:bg-[#3A2D58]" />
+                <div className="h-2.5 w-1/2 rounded bg-[#F5E6F4] dark:bg-[#2C2244]" />
               </div>
             </div>
           ))}
@@ -360,20 +360,20 @@ export function ArchiveGrid({
         aria-label="私人光影档案馆导览"
         className="mx-auto max-w-[1180px] px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] min-[420px]:px-5 md:px-8 md:pt-8 md:pb-16"
       >
-        <div className="border-t border-[#E5E2DD] pt-7 md:pt-10 dark:border-[#2E2924]">
+        <div className="border-t border-[#ECD6EA] pt-7 md:pt-10 dark:border-[#493A68]">
           <div className="grid grid-cols-1 items-center gap-9 lg:grid-cols-12 lg:gap-12">
             {/* Left Editorial Manifesto (Single Dominant CTA + Unboxed Hairline Pillars) */}
             <div className="lg:col-span-6">
-              <p className="text-[12px] tracking-[0.2em] text-[#6C6763] dark:text-[#9A9184]">
-                私人光影档案馆
+              <p className="text-[12px] tracking-[0.2em] text-[#9B6B22] dark:text-[#F6D88C]">
+                ✦ 私人光影档案馆
               </p>
 
-              <h1 className="mt-3 font-editorial text-[30px] font-medium leading-[1.24] tracking-[0.02em] text-[#242221] sm:text-[38px] lg:text-[42px] dark:text-[#F5F1E8]">
+              <h1 className="mt-3 font-editorial text-[30px] font-medium leading-[1.24] tracking-[0.02em] text-[#3B2640] sm:text-[38px] lg:text-[42px] dark:text-[#FAF4FC]">
                 <span className="block">为打动过你的光影</span>
                 <span className="block">立一座私人藏馆</span>
               </h1>
 
-              <p className="mt-4 max-w-[32em] text-[15px] leading-[1.8] text-[#6C6763] dark:text-[#B5ACA0]">
+              <p className="mt-4 max-w-[32em] text-[15px] leading-[1.8] text-[#7D5F84] dark:text-[#BBA7CE]">
                 直连检索影片、影人与经典角色，织就双向关系脉络，收存台词摘录与观影手记，并点亮实体藏卡与影藏勋章。
               </p>
 
@@ -381,7 +381,7 @@ export function ArchiveGrid({
                 <button
                   type="button"
                   onClick={() => onJumpToSearch()}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#8E2825] px-6 text-[14px] font-medium tracking-[0.02em] text-[#FFFDFC] whitespace-nowrap cursor-pointer active:scale-[0.98] transition-colors hover:bg-[#741F1D]"
+                  className="hero-dream-cta inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-6 text-[14px] font-medium tracking-[0.02em] whitespace-nowrap cursor-pointer active:scale-[0.98]"
                 >
                   <span>联网搜索收录</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -389,44 +389,44 @@ export function ArchiveGrid({
                 <button
                   type="button"
                   onClick={onJumpToCreate}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-5 text-[14px] font-medium text-[#242221] whitespace-nowrap cursor-pointer active:scale-[0.98] transition-colors hover:border-[#CFCBC4] dark:border-[#3E3830] dark:bg-transparent dark:text-[#F3EFE6] dark:hover:border-[#D4AF6A] dark:hover:bg-[#1D1A17]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-5 text-[14px] font-medium text-[#3B2640] whitespace-nowrap cursor-pointer active:scale-[0.98] transition-colors hover:border-[#DDA86B] hover:text-[#BD4E82] dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:hover:border-[#F6D88C] dark:hover:text-[#F6D88C]"
                 >
                   手动建档
                 </button>
               </div>
 
               {/* Quiet Editorial 3-Pillar Index (Zero Nested Boxes) */}
-              <div className="mt-9 grid grid-cols-3 gap-4 border-t border-[#E5E2DD] pt-5 sm:gap-6 dark:border-[#2C2721]">
+              <div className="mt-9 grid grid-cols-3 gap-4 border-t border-[#ECD6EA] pt-5 sm:gap-6 dark:border-[#493A68]">
                 <div>
-                  <p className="font-mono text-[11px] tabular-nums text-[#6C6763] dark:text-[#E4C37A]">
+                  <p className="font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                     01
                   </p>
-                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                     影视典藏
                   </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#6C6763] dark:text-[#9A9184]">
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#7D5F84] dark:text-[#BBA7CE]">
                     海报评分、状态与经典台词
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-[11px] tabular-nums text-[#6C6763] dark:text-[#E4C37A]">
+                  <p className="font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                     02
                   </p>
-                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                     影人脉络
                   </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#6C6763] dark:text-[#9A9184]">
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#7D5F84] dark:text-[#BBA7CE]">
                     串联导演演员与双向关系星图
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-[11px] tabular-nums text-[#6C6763] dark:text-[#E4C37A]">
+                  <p className="font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                     03
                   </p>
-                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#242221] dark:text-[#F3EFE6]">
+                  <p className="mt-1 font-editorial text-[14px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                     角色小传
                   </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#6C6763] dark:text-[#9A9184]">
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#7D5F84] dark:text-[#BBA7CE]">
                     定格荧幕身影与实体藏卡勋章
                   </p>
                 </div>
@@ -444,7 +444,7 @@ export function ArchiveGrid({
                     aria-label={`按${plate.title}开始联网收录`}
                     className={`group text-left cursor-pointer ${plate.offsetClass}`}
                   >
-                    <div className="rounded-[12px] border border-[#E5E2DD] bg-[#FFFDFC] p-1.5 shadow-[0_4px_14px_-10px_rgba(0,0,0,0.1)] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#C5A052] dark:border-[#322D27] dark:bg-[#1B1815] dark:group-hover:border-[#D4AF6A]/70">
+                    <div className="rounded-[12px] border border-[#ECD6EA] bg-[#FFFBFD] p-1.5 shadow-[0_6px_18px_-10px_rgba(148,92,158,0.2)] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#221A34] dark:group-hover:border-[#F6D88C]/75">
                       <div className="gallery-cover-frame aspect-[3/4] w-full">
                         <img
                           src={plate.image}
@@ -455,14 +455,14 @@ export function ArchiveGrid({
                       </div>
                     </div>
                     <div className="mt-2.5 flex items-baseline justify-between gap-1 px-0.5">
-                      <span className="font-editorial text-[13px] font-medium text-[#242221] transition-opacity group-hover:opacity-75 dark:text-[#EFEAE0] dark:group-hover:text-[#E4C37A]">
+                      <span className="font-editorial text-[13px] font-medium text-[#3B2640] transition-colors group-hover:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover:text-[#F6D88C]">
                         {plate.title}
                       </span>
-                      <span className="font-mono text-[10px] tabular-nums text-[#6C6763] dark:text-[#9A9184]">
+                      <span className="font-mono text-[10px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                         {plate.num}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate px-0.5 text-[11px] text-[#6C6763] dark:text-[#9A9184]">
+                    <p className="mt-0.5 truncate px-0.5 text-[11px] text-[#7D5F84] dark:text-[#BBA7CE]">
                       {plate.caption}
                     </p>
                   </button>
@@ -478,11 +478,11 @@ export function ArchiveGrid({
   if (items.length === 0) {
     return (
       <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
-        <div className="mx-auto max-w-md rounded-2xl border border-[#E5E2DD] bg-[#FFFDFC] px-6 py-10 text-center dark:border-[#322D27] dark:bg-[#1D1A17]">
-          <p className="font-mono text-xs tracking-[0.14em] text-[#6C6763] dark:text-[#9A9184]">
-            筛查结果为空
+        <div className="royal-court-card mx-auto max-w-md rounded-2xl px-6 py-10 text-center">
+          <p className="font-mono text-xs tracking-[0.14em] text-[#9B6B22] dark:text-[#F6D88C]">
+            ✦ 筛查结果为空
           </p>
-          <h2 className="mt-2 font-editorial text-xl font-medium text-[#242221] dark:text-[#F3EFE6]">
+          <h2 className="mt-2 font-editorial text-xl font-medium text-[#3B2640] dark:text-[#FAF4FC]">
             {searchQuery
               ? `馆内暂无「${searchQuery}」`
               : activeAlbumName
@@ -496,7 +496,7 @@ export function ArchiveGrid({
               <button
                 type="button"
                 onClick={() => onJumpToSearch(searchQuery)}
-                className="min-h-[44px] rounded-xl bg-[#8E2825] px-5 text-sm font-medium text-[#FFFDFC] cursor-pointer transition-colors hover:bg-[#741F1D] active:scale-[0.98]"
+                className="hero-dream-cta min-h-[44px] rounded-xl px-5 text-sm font-medium cursor-pointer active:scale-[0.98]"
               >
                 去全网搜「{searchQuery}」
               </button>
@@ -504,7 +504,7 @@ export function ArchiveGrid({
             <button
               type="button"
               onClick={onResetFilters}
-              className="min-h-[44px] rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-5 text-sm font-medium text-[#242221] cursor-pointer transition-colors hover:border-[#CFCBC4] active:scale-[0.98] dark:border-[#3E3830] dark:bg-[#25211D] dark:text-[#F3EFE6] dark:hover:border-[#D4AF6A]"
+              className="min-h-[44px] rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-5 text-sm font-medium text-[#3B2640] cursor-pointer transition-colors hover:border-[#DDA86B] hover:text-[#BD4E82] active:scale-[0.98] dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:hover:border-[#F6D88C]"
             >
               查看全部藏品
             </button>
@@ -534,7 +534,7 @@ export function ArchiveGrid({
             return (
               <article
                 key={item.id}
-                className="group relative aspect-[2/3] overflow-hidden rounded-[10px] bg-[#1D1A17] shadow-[0_4px_12px_-8px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:-translate-y-0.5"
+                className="group relative aspect-[2/3] overflow-hidden rounded-[11px] bg-[#26193A] shadow-[0_6px_16px_-10px_rgba(95,52,135,0.34)] transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <button
                   ref={(node) => setCardButtonRef(item.id, node)}
@@ -555,12 +555,12 @@ export function ArchiveGrid({
                   aria-label={`查看${CATEGORY_LABELS[item.category]}「${item.title}」详情`}
                   className={`relative block h-full w-full text-left cursor-pointer ${
                     isSelected
-                      ? 'ring-2 ring-[#8E2825]'
+                      ? 'ring-2 ring-[#BD4E82]'
                       : isLocated
-                        ? 'ring-2 ring-[#8E2825] dark:ring-[#E4C37A]'
+                        ? 'ring-2 ring-[#BD4E82] dark:ring-[#F6D88C]'
                         : isFavorite
-                          ? 'ring-1 ring-[#C5A052]/80'
-                          : 'ring-1 ring-black/8 dark:ring-white/10'
+                          ? 'ring-1 ring-[#DDA86B]/90'
+                          : 'ring-1 ring-[#DFB7D9]/45 dark:ring-[#F6D88C]/18'
                   }`}
                 >
                   <ArchivalImage
@@ -573,16 +573,16 @@ export function ArchiveGrid({
                   />
 
                   {/* Touch-Visible Minimalist Scrim on Mobile, Pure Hover/Focus Scrim on Desktop */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/88 via-black/58 to-transparent px-2 pb-2 pt-9 opacity-100 transition-opacity duration-200 sm:px-2.5 sm:pb-2.5 sm:pt-10 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
-                    <p className="line-clamp-1 font-editorial text-[11px] font-medium text-[#FFFDFC] sm:text-[13px]">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1E1230]/92 via-[#24163A]/62 to-transparent px-2 pb-2 pt-9 opacity-100 transition-opacity duration-200 sm:px-2.5 sm:pb-2.5 sm:pt-10 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                    <p className="line-clamp-1 font-editorial text-[11px] font-medium text-[#FFFBFD] sm:text-[13px]">
                       {item.title}
                     </p>
-                    <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[9.5px] text-white/80 tabular-nums sm:text-[10px]">
+                    <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[9.5px] text-[#EBDDF3]/85 tabular-nums sm:text-[10px]">
                       <span className="truncate">
                         {item.year || CATEGORY_LABELS[item.category]}
                       </span>
                       {item.rating > 0 && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-white/95">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F6D88C]">
                           <Star className="h-2.5 w-2.5 fill-current" />
                           {item.rating}.0
                         </span>
@@ -595,8 +595,8 @@ export function ArchiveGrid({
                       aria-hidden="true"
                       className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 ${
                         isSelected
-                          ? 'border-white bg-[#8E2825] text-[#FFFDFC]'
-                          : 'border-white/90 bg-black/55 text-transparent'
+                          ? 'border-white bg-[#BD4E82] text-[#FFFBFD]'
+                          : 'border-white/90 bg-[#25173B]/60 text-transparent'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -604,7 +604,7 @@ export function ArchiveGrid({
                   )}
 
                   {!batchMode && progressLabel && (
-                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded bg-black/72 px-1.5 py-0.5 font-mono text-[9px] text-[#FFFDFC] backdrop-blur-xs md:bottom-1.5 md:left-auto md:right-1.5 md:top-auto md:group-hover:opacity-0 transition-opacity">
+                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded bg-[#25173B]/78 px-1.5 py-0.5 font-mono text-[9px] text-[#F6D88C] backdrop-blur-xs md:bottom-1.5 md:left-auto md:right-1.5 md:top-auto md:group-hover:opacity-0 transition-opacity">
                       {progressLabel}
                     </span>
                   )}
@@ -612,7 +612,7 @@ export function ArchiveGrid({
                   {!batchMode && isFavorite && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/62 text-[#FFFDFC] backdrop-blur-xs md:hidden"
+                      className="pointer-events-none absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#25173B]/70 text-[#F6B4D6] backdrop-blur-xs md:hidden"
                     >
                       <Heart className="h-3 w-3 fill-current" />
                     </span>
@@ -636,8 +636,8 @@ export function ArchiveGrid({
                         }
                         className={`flex h-7 w-7 items-center justify-center rounded-lg border backdrop-blur-xs transition-all cursor-pointer ${
                           isFavorite
-                            ? 'border-[#F28C7B]/55 bg-[#191613]/82 text-[#F28C7B] opacity-95'
-                            : 'border-white/20 bg-[#191613]/75 text-white/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[#F28C7B]'
+                            ? 'border-[#F6B4D6]/60 bg-[#25173B]/84 text-[#F6B4D6] opacity-95'
+                            : 'border-[#F6D88C]/30 bg-[#25173B]/78 text-white/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[#F6B4D6]'
                         }`}
                       >
                         <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} />
@@ -648,7 +648,7 @@ export function ArchiveGrid({
                         type="button"
                         onClick={() => onOpenCardModal(item)}
                         aria-label={`实体藏卡「${item.title}」`}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/75 text-[#F2D68A] opacity-0 backdrop-blur-xs transition-all group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#F6D88C]/35 bg-[#25173B]/78 text-[#F6D88C] opacity-0 backdrop-blur-xs transition-all group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
                       >
                         <Layers className="h-3.5 w-3.5" />
                       </button>
@@ -736,8 +736,8 @@ export function ArchiveGrid({
                       aria-hidden="true"
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                         isSelected
-                          ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC]'
-                          : 'border-[#E5E2DD] bg-[#FFFDFC] text-transparent dark:border-[#4D453B] dark:bg-[#25211D]'
+                          ? 'border-[#BD4E82] bg-[#BD4E82] text-[#FFFBFD]'
+                          : 'border-[#E8D2E8] bg-[#FFFBFD] text-transparent dark:border-[#493A68] dark:bg-[#221A34]'
                       }`}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -755,7 +755,7 @@ export function ArchiveGrid({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-[#6C6763] dark:text-[#9E9588]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
                       <span>{item.accessionNo}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_LABELS[item.category]}</span>
@@ -768,7 +768,7 @@ export function ArchiveGrid({
                       <span aria-hidden="true">·</span>
                       <span
                         className={
-                          isFavorite ? 'font-medium text-[#242221] dark:text-[#E4C37A]' : undefined
+                          isFavorite ? 'font-medium text-[#BD4E82] dark:text-[#F6D88C]' : undefined
                         }
                       >
                         {getStatusLabel(item.status, item.category)}
@@ -776,13 +776,13 @@ export function ArchiveGrid({
                       {isMasterpiece && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-medium text-[#242221] dark:text-[#E4C37A]">典藏</span>
+                          <span className="font-medium text-[#9B6B22] dark:text-[#F6D88C]">典藏</span>
                         </>
                       )}
                       {isLocated && (
                         <span
                           data-testid={`located-badge-${item.id}`}
-                          className="ml-0.5 inline-flex items-center rounded-md bg-[#8E2825] px-1.5 py-0.5 font-sans text-[10px] font-medium text-[#FFFDFC] dark:bg-[#E4C37A] dark:text-[#141210]"
+                          className="ml-0.5 inline-flex items-center rounded-md bg-[#BD4E82] px-1.5 py-0.5 font-sans text-[10px] font-medium text-[#FFFBFD] dark:bg-[#F6D88C] dark:text-[#231438]"
                         >
                           已选中
                         </span>
@@ -790,18 +790,18 @@ export function ArchiveGrid({
                     </div>
 
                     <div className="mt-0.5 flex items-baseline gap-2">
-                      <h2 className="truncate font-editorial text-[16px] font-medium text-[#242221] group-hover:opacity-75 transition-opacity dark:text-[#F3EFE6] dark:group-hover:text-[#F28C7B]">
+                      <h2 className="truncate font-editorial text-[16px] font-medium text-[#3B2640] transition-colors group-hover:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover:text-[#F6D88C]">
                         {item.title}
                       </h2>
                       {item.originalTitle && (
-                        <span className="hidden truncate text-xs text-[#6C6763] sm:inline dark:text-[#9A9184]">
+                        <span className="hidden truncate text-xs text-[#8E6F94] sm:inline dark:text-[#A894BC]">
                           {item.originalTitle}
                         </span>
                       )}
                     </div>
 
                     {excerpt && (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-[#6C6763] dark:text-[#B8AFA2]">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-[#7D5F84] dark:text-[#BBA7CE]">
                         {item.quote ? `“${item.quote}”` : excerpt}
                       </p>
                     )}
@@ -812,18 +812,18 @@ export function ArchiveGrid({
                       {item.rating > 0 ? (
                         <>
                           <Star
-                            className="h-3.5 w-3.5 fill-[#242221] text-[#242221] dark:fill-[#EB7865] dark:text-[#EB7865]"
+                            className="h-3.5 w-3.5 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]"
                             aria-hidden="true"
                           />
-                          <span className="font-medium text-[#242221] dark:text-[#F3EFE6]">
+                          <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             {item.rating}.0
                           </span>
                         </>
                       ) : (
-                        <span className="text-[#6C6763] dark:text-[#9A9184]">未评</span>
+                        <span className="text-[#8E6F94] dark:text-[#A894BC]">未评</span>
                       )}
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-[#6C6763] dark:text-[#9E9588]">
+                    <span className="font-mono text-[11px] tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
                       {item.progress
                         ? formatProgressCompact(item.progress)
                         : relatedSummary || `${completeness.tierLabel} ${completeness.score}/5`}
@@ -845,7 +845,7 @@ export function ArchiveGrid({
                         onClick={() => onIncrementProgress(item)}
                         aria-label={`将「${item.title}」进度加 1`}
                         title={`追更 +1（${formatProgressCompact(item.progress)}）`}
-                        className="inline-flex min-h-[38px] min-w-[44px] items-center justify-center gap-0.5 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-2.5 font-mono text-xs font-semibold text-[#242221] transition-colors hover:border-[#CFCBC4] active:scale-95 cursor-pointer md:h-9 md:min-h-0 md:min-w-0 dark:border-[#3E362B] dark:bg-[#241F19] dark:text-[#E8C882] dark:hover:border-[#D4AF6A]"
+                        className="inline-flex min-h-[38px] min-w-[44px] items-center justify-center gap-0.5 rounded-xl border border-[#E8D2E8] bg-[#FAF2FA] px-2.5 font-mono text-xs font-semibold text-[#BD4E82] transition-colors hover:border-[#DDA86B] hover:bg-[#FFFBFD] active:scale-95 cursor-pointer md:h-9 md:min-h-0 md:min-w-0 dark:border-[#493A68] dark:bg-[#2A2040] dark:text-[#F6D88C] dark:hover:border-[#F6D88C]"
                       >
                         <Plus className="h-3 w-3" />1
                       </button>
@@ -867,8 +867,8 @@ export function ArchiveGrid({
                       title={isFavorite ? '取消挚爱' : '标记挚爱'}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                         isFavorite
-                          ? 'border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] hover:bg-[#741F1D] dark:border-[#6B5634] dark:bg-[#2A2218] dark:text-[#F28C7B]'
-                          : 'border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] hover:border-[#CFCBC4] hover:text-[#242221] dark:border-[#3A342D] dark:bg-[#25211D] dark:text-[#A59D90] dark:hover:border-[#D4AF6A] dark:hover:text-[#F28C7B]'
+                          ? 'border-[#C25686] bg-gradient-to-r from-[#D45E94] to-[#B058B8] text-[#FFFBFD] hover:brightness-105 dark:border-[#F6B4D6]/55 dark:bg-[#331F44] dark:text-[#F6B4D6]'
+                          : 'border-[#E8D2E8] bg-[#FFFBFD] text-[#8E6F94] hover:border-[#DDA86B] hover:text-[#BD4E82] dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#BBA7CE] dark:hover:border-[#F6D88C] dark:hover:text-[#F6B4D6]'
                       }`}
                     >
                       <Heart
@@ -883,7 +883,7 @@ export function ArchiveGrid({
                       onClick={() => onOpenCardModal(item)}
                       aria-label={`以实体藏卡赏析「${item.title}」`}
                       title="实体藏卡赏析"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] transition-colors hover:border-[#CFCBC4] hover:text-[#242221] cursor-pointer dark:border-[#3A342D] dark:bg-[#25211D] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] text-[#9B6B22] transition-colors hover:border-[#DDA86B] hover:text-[#BD4E82] cursor-pointer dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#F6D88C] dark:hover:border-[#F6D88C]"
                     >
                       <Layers className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -992,16 +992,16 @@ export function ArchiveGrid({
                   }
                   className="flex flex-1 flex-col text-left select-none [-webkit-touch-callout:none] cursor-pointer active:scale-[0.99]"
                 >
-                  {/* Engraved Collectible Card Top Header: Accession + Gold Rarity Code */}
+                  {/* Engraved Collectible Card Top Header: Accession + Rose-Gold Rarity Code */}
                   <div className="flex items-center justify-between gap-1 px-2.5 pt-2 pb-1.5 min-[420px]:px-3">
-                    <span className="truncate font-mono text-[10px] font-semibold tracking-[0.06em] text-[#6C6763] tabular-nums dark:text-[#A9A092]">
+                    <span className="truncate font-mono text-[10px] font-semibold tracking-[0.06em] text-[#8E7092] tabular-nums dark:text-[#B8A2CA]">
                       {item.accessionNo}
                     </span>
                     <span className="shrink-0 font-mono text-[9.5px] font-semibold tracking-[0.08em]">
-                      <span className="text-[#B58C38] dark:text-[#ECCB81]">
+                      <span className="text-[#C25686] dark:text-[#F6B4D6]">
                         {cardMeta.rarityCode}
                       </span>
-                      <span className="text-[#6C6763] dark:text-[#9A9184]">
+                      <span className="text-[#947698] dark:text-[#B4A0C6]">
                         {' '}· {cardMeta.rarityLabel}
                       </span>
                     </span>
@@ -1023,8 +1023,8 @@ export function ArchiveGrid({
                           aria-hidden="true"
                           className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 shadow-sm ${
                             isSelected
-                              ? 'border-white bg-[#8E2825] text-[#FFFDFC]'
-                              : 'border-white/90 bg-black/55 text-transparent'
+                              ? 'border-white bg-[#BD4E82] text-[#FFFBFD]'
+                              : 'border-white/90 bg-[#25173B]/60 text-transparent'
                           }`}
                         >
                           <Check className="h-4 w-4" />
@@ -1036,7 +1036,7 @@ export function ArchiveGrid({
                               {visibleCornerBadges.map((b) => (
                                 <span
                                   key={b.kind}
-                                  className="rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-[0.05em] text-[#FFFDFC] backdrop-blur-[2px]"
+                                  className="rounded-[5px] border border-[#F6D88C]/35 bg-[#25173B]/76 px-1.5 py-0.5 text-[9.5px] font-medium tracking-[0.05em] text-[#FFF8FC] backdrop-blur-[3px]"
                                 >
                                   {b.label}
                                 </span>
@@ -1046,7 +1046,7 @@ export function ArchiveGrid({
                           {isLocated && (
                             <span
                               data-testid={`located-badge-${item.id}`}
-                              className="pointer-events-none absolute bottom-2 left-2 rounded-[5px] bg-[#8E2825] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.06em] text-[#FFFDFC] shadow-sm dark:bg-[#E4C37A] dark:text-[#141210]"
+                              className="pointer-events-none absolute bottom-2 left-2 rounded-[5px] bg-[#BD4E82] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.06em] text-[#FFFBFD] shadow-sm dark:bg-[#F6D88C] dark:text-[#231438]"
                             >
                               已选中
                             </span>
@@ -1058,7 +1058,7 @@ export function ArchiveGrid({
 
                   {/* Card Footplate Typography */}
                   <div className="flex flex-1 flex-col px-2.5 pt-2.5 pb-3 min-[420px]:px-3">
-                    <p className="truncate font-mono text-[10px] tracking-[0.02em] text-[#6C6763] tabular-nums dark:text-[#9E9587]">
+                    <p className="truncate font-mono text-[10px] tracking-[0.02em] text-[#8E6F94] tabular-nums dark:text-[#A894BC]">
                       <span>
                         {[CATEGORY_LABELS[item.category], item.year]
                           .filter(Boolean)
@@ -1068,38 +1068,38 @@ export function ArchiveGrid({
                       <span
                         className={
                           isFavorite
-                            ? 'font-medium text-[#242221] dark:text-[#EAC97F]'
+                            ? 'font-medium text-[#BD4E82] dark:text-[#F6D88C]'
                             : undefined
                         }
                       >
                         {statusLabel}
                       </span>
                     </p>
-                    <h2 className="mt-1 line-clamp-1 font-editorial text-[15.5px] font-semibold leading-snug tracking-[0.01em] text-[#242221] transition-opacity group-hover:opacity-75 min-[420px]:text-[16px] dark:text-[#F4EFE6] dark:group-hover:text-[#ECCB81]">
+                    <h2 className="mt-1 line-clamp-1 font-editorial text-[15.5px] font-semibold leading-snug tracking-[0.01em] text-[#3B2640] transition-colors group-hover:text-[#BD4E82] min-[420px]:text-[16px] dark:text-[#FAF4FC] dark:group-hover:text-[#F6D88C]">
                       {item.title}
                     </h2>
                     {subtitleLine && (
-                      <p className="mt-0.5 line-clamp-1 text-[11.5px] text-[#6C6763] dark:text-[#AEA598]">
+                      <p className="mt-0.5 line-clamp-1 text-[11.5px] text-[#7D5F84] dark:text-[#BBA7CE]">
                         {subtitleLine}
                       </p>
                     )}
 
                     {/* Subtle Quote Slip Preview if Quote Exists */}
                     {item.quote && item.quote.trim() && (
-                      <p className="mt-1.5 line-clamp-1 border-t border-dashed border-[#E5E2DD] pt-1 font-editorial text-[11px] text-[#6C6763] italic dark:border-[#2E2821] dark:text-[#B9AE9D]">
+                      <p className="mt-1.5 line-clamp-1 border-t border-dashed border-[#ECD6EA] pt-1 font-editorial text-[11px] text-[#7D5F84] italic dark:border-[#493A68] dark:text-[#BBA7CE]">
                         “{item.quote.trim()}”
                       </p>
                     )}
 
                     {/* Album Set Membership Line */}
                     {primaryAlbum && (
-                      <p className="mt-1.5 flex items-center gap-1 truncate text-[10.5px] font-medium text-[#6C6763] dark:text-[#DFBF7A]">
-                        <BookOpen className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                      <p className="mt-1.5 flex items-center gap-1 truncate text-[10.5px] font-medium text-[#9B6B22] dark:text-[#F6D88C]">
+                        <BookOpen className="h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
                         <span className="truncate">套组 · {primaryAlbum.name}</span>
                       </p>
                     )}
 
-                    <div className="mt-auto flex items-center justify-between gap-1.5 pt-2 text-[11px] text-[#6C6763] dark:text-[#9E9588]">
+                    <div className="mt-auto flex items-center justify-between gap-1.5 pt-2 text-[11px] text-[#8E6F94] dark:text-[#A894BC]">
                       <span
                         className="inline-flex shrink-0 items-center gap-1 tabular-nums"
                         aria-label={
@@ -1109,10 +1109,10 @@ export function ArchiveGrid({
                         {item.rating > 0 ? (
                           <>
                             <Star
-                              className="h-3 w-3 fill-current text-[#242221] dark:text-[#F0CF7E]"
+                              className="h-3 w-3 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]"
                               aria-hidden="true"
                             />
-                            <span className="font-mono font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                            <span className="font-mono font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                               {item.rating}.0
                             </span>
                           </>
@@ -1123,18 +1123,18 @@ export function ArchiveGrid({
                       {relatedSummary ? (
                         <span
                           data-testid={`card-relations-${item.id}`}
-                          className="truncate font-medium text-[#6C6763] tabular-nums dark:text-[#C4BCB0]"
+                          className="truncate font-medium text-[#7D5F84] tabular-nums dark:text-[#BBA7CE]"
                         >
                           {relatedSummary}
                         </span>
                       ) : (
-                        <span className="font-mono text-[10px] tabular-nums text-[#6C6763] dark:text-[#9A9184]">
+                        <span className="font-mono text-[10px] tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
                           {completeness.score}/5 成色
                         </span>
                       )}
                     </div>
 
-                    {/* Razor-Thin Archival Completeness Hairline */}
+                    {/* Razor-Thin Royal Gilded Completeness Hairline */}
                     <div
                       aria-hidden="true"
                       className="mt-2 grid grid-cols-5 gap-1"
@@ -1142,10 +1142,10 @@ export function ArchiveGrid({
                       {[0, 1, 2, 3, 4].map((idx) => (
                         <span
                           key={idx}
-                          className={`h-[2px] rounded-full ${
+                          className={`h-[2.5px] rounded-full ${
                             idx < completeness.score
-                              ? 'bg-[#242221] dark:bg-[#E4C37A]'
-                              : 'bg-[#E5E2DD] dark:bg-[#2F2A24]'
+                              ? 'bg-gradient-to-r from-[#D45E94] to-[#DDA86B] dark:from-[#F0A0C8] dark:to-[#F6D88C]'
+                              : 'bg-[#F0DFEE] dark:bg-[#3A2E54]'
                           }`}
                         />
                       ))}
@@ -1155,10 +1155,10 @@ export function ArchiveGrid({
 
                 {/* Optional Series / Franchise Watch Progress Strip with Quick +1 (Sibling of Card Button) */}
                 {!batchMode && item.progress && (
-                  <div className="flex items-center justify-between gap-2 border-t border-[#E5E2DD] bg-[#F6F5F2] px-3 py-1.5 dark:border-[#2C2721] dark:bg-[#171411]/85">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#EFE0EE] bg-[#FAF2FA]/85 px-3 py-1.5 dark:border-[#3D3158] dark:bg-[#1E1730]/85">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] tabular-nums text-[#6C6763] dark:text-[#BFB6A7]">
-                        <span className="truncate font-medium text-[#242221] dark:text-[#EFEAE0]">
+                      <div className="flex items-center justify-between gap-1.5 font-mono text-[10px] tabular-nums text-[#8E6F94] dark:text-[#BBA7CE]">
+                        <span className="truncate font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                           {formatProgressCompact(item.progress)}
                         </span>
                         {computeProgressPercent(item.progress) !== null && (
@@ -1166,9 +1166,9 @@ export function ArchiveGrid({
                         )}
                       </div>
                       {computeProgressPercent(item.progress) !== null && (
-                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#E5E2DD] dark:bg-[#2B2620]">
+                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#ECD6EA] dark:bg-[#382C52]">
                           <div
-                            className="h-full rounded-full bg-[#242221] dark:bg-[#C9A45C]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#D45E94] via-[#B868C8] to-[#E0A745] dark:from-[#F0A0C8] dark:to-[#F6D88C]"
                             style={{
                               width: `${computeProgressPercent(item.progress)}%`,
                             }}
@@ -1186,7 +1186,7 @@ export function ArchiveGrid({
                           data-testid={`card-progress-inc-${item.id}`}
                           onClick={() => onIncrementProgress(item)}
                           aria-label={`「${item.title}」追更进度加 1`}
-                          className="inline-flex min-h-[32px] min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-2 font-mono text-[11px] font-semibold text-[#242221] transition-colors hover:border-[#CFCBC4] active:scale-95 cursor-pointer sm:min-h-[26px] sm:min-w-0 sm:rounded-md sm:px-1.5 sm:text-[10px] dark:border-[#3E362B] dark:bg-[#24201B] dark:text-[#E8C882] dark:hover:border-[#D4AF6A]"
+                          className="inline-flex min-h-[32px] min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-lg border border-[#E8D2E8] bg-[#FFFBFD] px-2 font-mono text-[11px] font-semibold text-[#BD4E82] transition-colors hover:border-[#DDA86B] active:scale-95 cursor-pointer sm:min-h-[26px] sm:min-w-0 sm:rounded-md sm:px-1.5 sm:text-[10px] dark:border-[#493A68] dark:bg-[#2A2040] dark:text-[#F6D88C] dark:hover:border-[#F6D88C]"
                         >
                           <Plus className="h-3 w-3 sm:h-2.5 sm:w-2.5" />1
                         </button>
@@ -1213,8 +1213,8 @@ export function ArchiveGrid({
                         title={isFavorite ? '取消挚爱' : '标记挚爱'}
                         className={`flex h-7 w-7 items-center justify-center rounded-lg border backdrop-blur-xs transition-all duration-150 cursor-pointer ${
                           isFavorite
-                            ? 'border-[#F28C7B]/55 bg-[#191613]/82 text-[#F28C7B] opacity-95 hover:bg-[#191613]'
-                            : 'border-white/20 bg-[#191613]/76 text-[#F3EFE6]/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#191613] hover:text-[#F28C7B]'
+                            ? 'border-[#F6B4D6]/60 bg-[#25173B]/84 text-[#F6B4D6] opacity-95 hover:bg-[#25173B]'
+                            : 'border-[#F6D88C]/30 bg-[#25173B]/78 text-[#FAF4FC]/90 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#25173B] hover:text-[#F6B4D6]'
                         }`}
                       >
                         <Heart
@@ -1229,7 +1229,7 @@ export function ArchiveGrid({
                         onClick={() => onOpenCardModal(item)}
                         aria-label={`以实体藏卡赏析「${item.title}」`}
                         title="实体藏卡赏析"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/76 text-[#F2D68A] opacity-0 backdrop-blur-xs transition-all duration-150 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#191613] cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#F6D88C]/35 bg-[#25173B]/78 text-[#F6D88C] opacity-0 backdrop-blur-xs transition-all duration-150 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#25173B] cursor-pointer"
                       >
                         <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

@@ -26,6 +26,7 @@ import {
   type CuratedDeckId,
 } from '../utils/cardSystem';
 import { ArchivalImage } from './ArchivalImage';
+import { RoyalSparkleCluster } from './RoyalCourtOrnaments';
 
 interface CuratedCardDecksProps {
   items: ArchiveItem[];
@@ -120,14 +121,17 @@ export function CuratedCardDecks({
       <div className="sm:hidden">
         {!hideHeader && (
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-editorial text-[17px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
-              精选卡组
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <RoyalSparkleCluster size={13} className="shrink-0" />
+              <h2 className="font-editorial text-[17px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
+                精选卡组
+              </h2>
+            </div>
             {activeDeck.items.length > 0 && onFilterByDeck && (
               <button
                 type="button"
                 onClick={() => onFilterByDeck(activeDeck.id)}
-                className="inline-flex items-center gap-0.5 text-[11.5px] text-[#6C6763] transition-colors hover:text-[#242221] cursor-pointer dark:text-[#A0978A] dark:hover:text-[#DFBF7A]"
+                className="inline-flex items-center gap-0.5 text-[11.5px] text-[#8E6F94] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#BBA7CE] dark:hover:text-[#F6D88C]"
               >
                 <span>看全部</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -141,7 +145,7 @@ export function CuratedCardDecks({
           role="tablist"
           aria-label="切换精选卡组"
           data-testid="mobile-deck-tablist"
-          className="mt-2 flex items-center justify-between border-b border-[#E5E2DD] dark:border-[#2C261F]"
+          className="mt-2 flex items-center justify-between border-b border-[#EFE0EE] dark:border-[#3D3158]"
         >
           {decks.map((deck) => {
             const active = deck.id === activeDeck.id;
@@ -155,16 +159,16 @@ export function CuratedCardDecks({
                 onClick={() => setActiveDeckId(deck.id)}
                 className={`relative flex min-h-[34px] items-baseline gap-1 px-1 pb-2 pt-1 text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'font-semibold text-[#8E2825] dark:text-[#ECCB81]'
-                    : 'font-normal text-[#6C6763] hover:text-[#242221] dark:text-[#9D9487]'
+                    ? 'font-semibold text-[#BD4E82] dark:text-[#F6D88C]'
+                    : 'font-normal text-[#8E6F94] hover:text-[#3B2640] dark:text-[#BBA7CE]'
                 }`}
               >
                 <span>{MOBILE_DECK_LABELS[deck.id]}</span>
                 <span
                   className={`font-mono text-[10px] tabular-nums ${
                     active
-                      ? 'text-[#8E2825]/85 dark:text-[#ECCB81]/85'
-                      : 'text-[#6C6763]/80 dark:text-[#7E766B]'
+                      ? 'text-[#BD4E82]/85 dark:text-[#F6D88C]/85'
+                      : 'text-[#9A7A9D]/80 dark:text-[#9884AC]'
                   }`}
                 >
                   {deck.items.length}
@@ -172,7 +176,7 @@ export function CuratedCardDecks({
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-[#8E2825] dark:bg-[#E4C37A]"
+                    className="absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-gradient-to-r from-[#E57CA8] via-[#E5BE78] to-[#9E7AE0] dark:from-[#F4A6CE] dark:via-[#F6D88C] dark:to-[#C6A8FA]"
                   />
                 )}
               </button>
@@ -185,15 +189,16 @@ export function CuratedCardDecks({
       <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#6C6763] uppercase dark:text-[#D9B66B]">
+            <RoyalSparkleCluster size={14} className="shrink-0" />
+            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
               CURATED DECKS
             </span>
             <span
               aria-hidden="true"
-              className="h-px w-6 bg-[#E5E2DD] dark:bg-[#3A332B]"
+              className="h-px w-6 bg-gradient-to-r from-[#E2BF7D] to-transparent dark:from-[#F2D38B]/60"
             />
           </div>
-          <h2 className="mt-0.5 font-editorial text-[22px] font-semibold tracking-[-0.015em] text-[#242221] dark:text-[#F4EFE6]">
+          <h2 className="mt-0.5 font-editorial text-[22px] font-semibold tracking-[-0.015em] text-[#3B2640] dark:text-[#FAF4FC]">
             精选卡组
           </h2>
         </div>
@@ -220,20 +225,20 @@ export function CuratedCardDecks({
                 }}
                 className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'border border-[#8E2825] bg-[#8E2825] text-[#FFFDFC] dark:border-[#E4C37A]/55 dark:bg-[#F3EFE6] dark:text-[#141210]'
-                    : 'border border-transparent text-[#6C6763] hover:border-[#E5E2DD] hover:bg-[#FFFDFC] hover:text-[#242221] dark:text-[#A9A093] dark:hover:border-[#322C25] dark:hover:bg-[#1E1A16] dark:hover:text-[#F3EFE6]'
+                    ? 'hero-dream-cta'
+                    : 'border border-transparent text-[#7D5F84] hover:border-[#ECD6EA] hover:bg-[#FFFBFD] hover:text-[#3B2640] dark:text-[#BBA7CE] dark:hover:border-[#493A68] dark:hover:bg-[#241B38] dark:hover:text-[#FAF4FC]'
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 ${
-                    active ? 'text-[#FFFDFC] dark:text-[#141210]' : 'opacity-75'
+                    active ? 'text-white' : 'text-[#CFA052] dark:text-[#F6D88C]'
                   }`}
                   aria-hidden="true"
                 />
                 <span>{deck.title}</span>
                 <span
                   className={`font-mono text-[10.5px] tabular-nums ${
-                    active ? 'opacity-85' : 'text-[#6C6763]/80 dark:text-[#8E8578]'
+                    active ? 'opacity-90' : 'text-[#9A7A9D] dark:text-[#9884AC]'
                   }`}
                 >
                   {deck.items.length}
@@ -245,8 +250,8 @@ export function CuratedCardDecks({
       </div>
 
       {/* Desktop Active Deck Subheader + Scroll Controls (sm+ only) */}
-      <div className="mt-3 hidden items-center justify-between gap-2 border-b border-[#E5E2DD] pb-2.5 sm:flex dark:border-[#2B251F]">
-        <p className="truncate text-xs text-[#6C6763] dark:text-[#A0978A]">
+      <div className="mt-3 hidden items-center justify-between gap-2 border-b border-[#EFE0EE] pb-2.5 sm:flex dark:border-[#3D3158]">
+        <p className="truncate text-xs text-[#7D5F84] dark:text-[#BBA7CE]">
           {activeDeck.subtitle}
         </p>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -254,7 +259,7 @@ export function CuratedCardDecks({
             <button
               type="button"
               onClick={() => onFilterByDeck(activeDeck.id)}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-md px-2 text-[11.5px] font-medium text-[#6C6763] transition-colors hover:bg-[#ECEAE5] hover:text-[#242221] cursor-pointer dark:text-[#DFBF7A] dark:hover:bg-[#252019]"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-md px-2 text-[11.5px] font-medium text-[#7D5F84] transition-colors hover:bg-[#FAF1FA] hover:text-[#BD4E82] cursor-pointer dark:text-[#F6D88C] dark:hover:bg-[#2B2042]"
             >
               <span>在馆藏中筛选</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -266,7 +271,7 @@ export function CuratedCardDecks({
                 type="button"
                 aria-label="向左滑动卡组"
                 onClick={() => scrollRail(-1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] transition-colors hover:border-[#CFCBC4] hover:text-[#242221] cursor-pointer dark:border-[#342E27] dark:bg-[#1C1814] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] transition-colors hover:border-[#DDA86B] hover:text-[#3B2640] cursor-pointer dark:border-[#493A68] dark:bg-[#241B38] dark:text-[#DFCCF0] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -274,7 +279,7 @@ export function CuratedCardDecks({
                 type="button"
                 aria-label="向右滑动卡组"
                 onClick={() => scrollRail(1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] transition-colors hover:border-[#CFCBC4] hover:text-[#242221] cursor-pointer dark:border-[#342E27] dark:bg-[#1C1814] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] transition-colors hover:border-[#DDA86B] hover:text-[#3B2640] cursor-pointer dark:border-[#493A68] dark:bg-[#241B38] dark:text-[#DFCCF0] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]"
               >
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -285,9 +290,9 @@ export function CuratedCardDecks({
 
       {/* Empty State */}
       {activeDeck.items.length === 0 ? (
-        <div className="mt-3 flex flex-col items-start justify-between gap-2.5 rounded-xl border border-dashed border-[#E5E2DD] bg-[#FFFDFC] px-4 py-3.5 sm:mt-3.5 sm:flex-row sm:items-center sm:py-4 dark:border-[#342E27] dark:bg-[#191612]">
-          <div className="flex items-center gap-2.5 text-xs text-[#6C6763] dark:text-[#A49B8E]">
-            <Film className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#D4AF6A]" aria-hidden="true" />
+        <div className="mt-3 flex flex-col items-start justify-between gap-2.5 rounded-xl border border-dashed border-[#E6CCE6] bg-[#FFFBFD]/90 px-4 py-3.5 sm:mt-3.5 sm:flex-row sm:items-center sm:py-4 dark:border-[#493A68] dark:bg-[#221A34]">
+          <div className="flex items-center gap-2.5 text-xs text-[#7D5F84] dark:text-[#BBA7CE]">
+            <Film className="h-4 w-4 shrink-0 text-[#CFA052] dark:text-[#F6D88C]" aria-hidden="true" />
             <span>{activeDeck.emptyHint}</span>
           </div>
           {onJumpToSearch &&
@@ -299,7 +304,7 @@ export function CuratedCardDecks({
                     activeDeck.id === 'characters' ? 'character' : 'person'
                   )
                 }
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-[#E5E2DD] bg-[#FFFDFC] px-3 text-xs font-medium text-[#242221] transition-colors hover:border-[#CFCBC4] cursor-pointer dark:border-[#3B342B] dark:bg-[#221D17] dark:text-[#F3EFE6] dark:hover:border-[#E4C37A]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-3 text-xs font-medium text-[#3B2640] transition-colors hover:border-[#DDA86B] cursor-pointer dark:border-[#493A68] dark:bg-[#2B2042] dark:text-[#FAF4FC] dark:hover:border-[#ECC87E]"
               >
                 <span>去收录</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -324,18 +329,18 @@ export function CuratedCardDecks({
                     className="foil-album-card flex aspect-[3/4] flex-col justify-between overflow-hidden p-3 cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[9.5px] tracking-[0.08em] text-[#6C6763] tabular-nums dark:text-[#C5AE7E]">
+                      <span className="font-mono text-[9.5px] tracking-[0.08em] text-[#8E6F94] tabular-nums dark:text-[#F6D88C]">
                         {item.accessionNo}
                       </span>
-                      <span className="text-[9.5px] font-medium text-[#6C6763] dark:text-[#A89A84]">
+                      <span className="text-[9.5px] font-medium text-[#BD4E82] dark:text-[#F6B4D6]">
                         金句
                       </span>
                     </div>
-                    <blockquote className="line-clamp-5 font-editorial text-[13px] leading-[1.65] text-[#242221] dark:text-[#F3ECE1]">
+                    <blockquote className="line-clamp-5 font-editorial text-[13px] leading-[1.65] text-[#3B2640] dark:text-[#FAF4FC]">
                       “{item.quote}”
                     </blockquote>
-                    <div className="border-t border-[#E5E2DD] pt-2 dark:border-[#2F2821]">
-                      <p className="truncate font-editorial text-[12.5px] font-semibold text-[#242221] dark:text-[#F4EFE6]">
+                    <div className="border-t border-[#EFE0EE] pt-2 dark:border-[#3D3158]">
+                      <p className="truncate font-editorial text-[12.5px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                         {item.title}
                       </p>
                     </div>
@@ -356,7 +361,7 @@ export function CuratedCardDecks({
                   className="foil-album-card group flex flex-col overflow-hidden cursor-pointer"
                 >
                   {/* Uniform 3:4 full-bleed photo/poster window (original colors) */}
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EFEDE9] dark:bg-[#221E1A]">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4E8F5] dark:bg-[#221A34]">
                     <ArchivalImage
                       src={item.coverUrl}
                       alt={`${item.title}封面`}
@@ -377,10 +382,10 @@ export function CuratedCardDecks({
                     />
 
                     <div className="pointer-events-none absolute inset-x-2 top-1.5 z-10 flex items-center justify-between gap-1">
-                      <span className="rounded-[3px] bg-black/48 px-1.5 py-[1px] font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#FFFDFC] tabular-nums backdrop-blur-[2px]">
+                      <span className="rounded-[4px] border border-[#F6D88C]/30 bg-[#25173B]/72 px-1.5 py-[1px] font-mono text-[9.5px] font-medium tracking-[0.06em] text-[#FFF8FC] tabular-nums backdrop-blur-[2px]">
                         {item.accessionNo}
                       </span>
-                      <span className="rounded-[3px] bg-black/48 px-1.5 py-[1px] text-[9.5px] font-medium tracking-[0.04em] text-[#FFFDFC] backdrop-blur-[2px]">
+                      <span className="rounded-[4px] border border-[#F6D88C]/30 bg-[#25173B]/72 px-1.5 py-[1px] text-[9.5px] font-medium tracking-[0.04em] text-[#FFF8FC] backdrop-blur-[2px]">
                         {meta.categoryLabel}
                       </span>
                     </div>
@@ -388,18 +393,18 @@ export function CuratedCardDecks({
 
                   {/* Clean compact letterpress nameplate */}
                   <div className="foil-card-nameplate flex flex-1 flex-col justify-center px-2.5 py-2">
-                    <h3 className="truncate font-editorial text-[13.5px] font-semibold leading-snug text-[#242221] dark:text-[#F4EFE6]">
+                    <h3 className="truncate font-editorial text-[13.5px] font-semibold leading-snug text-[#3B2640] dark:text-[#FAF4FC]">
                       {item.title}
                     </h3>
-                    <div className="mt-0.5 flex items-center justify-between gap-1 text-[10.5px] text-[#6C6763] dark:text-[#9E9587]">
+                    <div className="mt-0.5 flex items-center justify-between gap-1 text-[10.5px] text-[#8E6F94] dark:text-[#BBA7CE]">
                       <span className="truncate">{cardSubline}</span>
                       {item.rating > 0 ? (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold text-[#242221] tabular-nums dark:text-[#E8C574]">
-                          <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                        <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold text-[#BD4E82] tabular-nums dark:text-[#F6D88C]">
+                          <Star className="h-2.5 w-2.5 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]" aria-hidden="true" />
                           {item.rating}.0
                         </span>
                       ) : (
-                        <span className="shrink-0 font-mono text-[9.5px] font-semibold text-[#B58C38] dark:text-[#D9B66B]">
+                        <span className="shrink-0 font-mono text-[9.5px] font-semibold text-[#9B6B22] dark:text-[#F6D88C]">
                           {meta.rarityCode}
                         </span>
                       )}
@@ -430,21 +435,21 @@ export function CuratedCardDecks({
                     className={`collectible-card-frame ${archetypeClass} group flex w-[276px] shrink-0 snap-start flex-col justify-between p-4 cursor-pointer`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 border-b border-[#E5E2DD] pb-2 dark:border-[#352E25]">
-                        <span className="font-mono text-[10px] tracking-[0.12em] text-[#6C6763] tabular-nums dark:text-[#B7A68E]">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#EFE0EE] pb-2 dark:border-[#3D3158]">
+                        <span className="font-mono text-[10px] tracking-[0.12em] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
                           {item.accessionNo} · QUOTE
                         </span>
                         <span className="collectible-stamp collectible-stamp-masterpiece">
                           金句藏卡
                         </span>
                       </div>
-                      <blockquote className="mt-3 line-clamp-4 font-editorial text-[14.5px] leading-[1.7] text-[#242221] dark:text-[#F2ECE1]">
+                      <blockquote className="mt-3 line-clamp-4 font-editorial text-[14.5px] leading-[1.7] text-[#3B2640] dark:text-[#FAF4FC]">
                         “{item.quote}”
                       </blockquote>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2.5 border-t border-[#E5E2DD] pt-2.5 dark:border-[#2F2821]">
-                      <div className="h-10 w-7 shrink-0 overflow-hidden rounded-[4px] border border-[#E5E2DD] bg-[#EFEDE9] dark:border-[#3A3229] dark:bg-[#231F1B]">
+                    <div className="mt-4 flex items-center gap-2.5 border-t border-[#EFE0EE] pt-2.5 dark:border-[#3D3158]">
+                      <div className="h-10 w-7 shrink-0 overflow-hidden rounded-[4px] border border-[#ECD6EA] bg-[#F4E8F5] dark:border-[#493A68] dark:bg-[#231B36]">
                         <ArchivalImage
                           src={item.coverUrl}
                           alt={`${item.title}封面`}
@@ -455,10 +460,10 @@ export function CuratedCardDecks({
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-editorial text-[13px] font-semibold text-[#242221] dark:text-[#F3EFE6]">
+                        <p className="truncate font-editorial text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                           {item.title}
                         </p>
-                        <p className="truncate font-mono text-[10.5px] text-[#6C6763] dark:text-[#A39A8C]">
+                        <p className="truncate font-mono text-[10.5px] text-[#8E6F94] dark:text-[#BBA7CE]">
                           {[item.year, meta.categoryLabel].filter(Boolean).join(' · ')}
                         </p>
                       </div>
@@ -476,21 +481,21 @@ export function CuratedCardDecks({
                 >
                   {/* Engraved Card Header Bar: Accession + Gold Rarity Code */}
                   <div className="mb-2 flex items-center justify-between gap-1 px-0.5">
-                    <span className="font-mono text-[10px] font-medium tracking-[0.06em] text-[#6C6763] tabular-nums dark:text-[#A79E90]">
+                    <span className="font-mono text-[10px] font-medium tracking-[0.06em] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
                       {item.accessionNo}
                     </span>
                     <span className="font-mono text-[9.5px] font-semibold tracking-[0.08em]">
-                      <span className="text-[#B58C38] dark:text-[#EAC97F]">
+                      <span className="text-[#9B6B22] dark:text-[#F6D88C]">
                         {meta.rarityCode}
                       </span>
-                      <span className="text-[#6C6763] dark:text-[#9A9184]">
+                      <span className="text-[#8E6F94] dark:text-[#BBA7CE]">
                         {' '}· {meta.rarityLabel}
                       </span>
                     </span>
                   </div>
 
                   {/* Framed Artwork Window (True Colors) */}
-                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[9px] border border-[#E5E2DD] bg-[#EFEDE9] dark:border-[#322C25] dark:bg-[#221E1A]">
+                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[9px] border border-[#ECD6EA] bg-[#F4E8F5] dark:border-[#493A68] dark:bg-[#221A34]">
                     <ArchivalImage
                       src={item.coverUrl}
                       alt={`${item.title}封面`}
@@ -505,9 +510,9 @@ export function CuratedCardDecks({
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/62 via-black/18 to-transparent"
                     />
 
-                    {/* Top-left Micro-Stamp (neutral dark translucent on photo) */}
+                    {/* Top-left Micro-Stamp (royal velvet translucent on photo) */}
                     {meta.badges[0] && (
-                      <span className="absolute top-1.5 left-1.5 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[9.5px] font-medium tracking-[0.04em] text-[#FFFDFC] backdrop-blur-xs">
+                      <span className="absolute top-1.5 left-1.5 rounded-[5px] border border-[#F6D88C]/35 bg-[#25173B]/78 px-1.5 py-0.5 text-[9.5px] font-medium tracking-[0.04em] text-[#FFF8FC] backdrop-blur-xs">
                         {meta.badges[0].label}
                       </span>
                     )}
@@ -522,7 +527,7 @@ export function CuratedCardDecks({
                         }}
                         aria-label={`赏析《${item.title}》实体藏卡`}
                         title="赏析实体藏卡"
-                        className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-md bg-black/55 text-[#FFFDFC] opacity-0 backdrop-blur-xs transition-opacity hover:bg-black/80 hover:opacity-100 cursor-pointer group-hover:opacity-100"
+                        className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-md border border-[#F6D88C]/35 bg-[#25173B]/78 text-[#F6D88C] opacity-0 backdrop-blur-xs transition-opacity hover:bg-[#25173B] hover:opacity-100 cursor-pointer group-hover:opacity-100"
                       >
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -548,10 +553,10 @@ export function CuratedCardDecks({
                   {/* Card Footplate: Title, Meta, Set Affiliation */}
                   <div className="mt-2.5 flex flex-1 flex-col justify-between px-0.5">
                     <div>
-                      <h3 className="line-clamp-1 font-editorial text-[14px] font-semibold text-[#242221] transition-opacity group-hover:opacity-75 dark:text-[#F3EFE6] dark:group-hover:text-[#E8C574]">
+                      <h3 className="line-clamp-1 font-editorial text-[14px] font-semibold text-[#3B2640] transition-colors group-hover:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover:text-[#F6D88C]">
                         {item.title}
                       </h3>
-                      <p className="mt-0.5 truncate text-[11px] text-[#6C6763] dark:text-[#A39A8C]">
+                      <p className="mt-0.5 truncate text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                         {item.category === 'character' && item.relatedWorkTitle
                           ? `出自《${item.relatedWorkTitle}》`
                           : item.category === 'person' && item.relatedWorkTitle
@@ -563,14 +568,14 @@ export function CuratedCardDecks({
                     </div>
 
                     {primaryAlbum ? (
-                      <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#E5E2DD] pt-1.5 text-[10px] text-[#6C6763] dark:border-[#2E2821] dark:text-[#DFBF7A]">
+                      <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#EFE0EE] pt-1.5 text-[10px] text-[#8E6F94] dark:border-[#3D3158] dark:text-[#F6D88C]">
                         <span className="truncate">套组 · {primaryAlbum.name}</span>
                         {primaryAlbum.isComplete && (
-                          <span className="shrink-0 font-semibold text-[#242221] dark:text-[#DFBF7A]">齐</span>
+                          <span className="shrink-0 font-semibold text-[#BD4E82] dark:text-[#F6D88C]">齐</span>
                         )}
                       </div>
                     ) : (
-                      <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#E5E2DD] pt-1.5 text-[10px] text-[#6C6763] dark:border-[#2E2821] dark:text-[#968D80]">
+                      <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#EFE0EE] pt-1.5 text-[10px] text-[#8E6F94] dark:border-[#3D3158] dark:text-[#A894BC]">
                         <span className="truncate">{meta.archetypeLabel}</span>
                         <span className="font-mono tabular-nums">
                           {meta.completenessPercent}%

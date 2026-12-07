@@ -159,41 +159,41 @@ export function getArchiveCardVisualClasses({
     if (isSelected) {
       return {
         frameClassName:
-          'border-[#8E2825] bg-[#FFFDFC] ring-2 ring-[#8E2825]/70 dark:bg-[#2F1A17] dark:border-[#D95B48]',
+          'border-[#BD4E82] bg-[#FFFBFD] ring-2 ring-[#BD4E82]/70 dark:bg-[#2F1D3E] dark:border-[#F0A0C8]',
         hasFavoriteGlow: false,
       };
     }
     if (isLocated) {
       return {
         frameClassName:
-          'archive-card-located border-[#8E2825] bg-[#FFFDFC] ring-2 ring-[#8E2825]/65 dark:border-[#E4C37A] dark:bg-[#282119] dark:ring-[#E4C37A]/70',
+          'archive-card-located border-[#BD4E82] bg-[#FFFBFD] ring-2 ring-[#BD4E82]/65 dark:border-[#F6D88C] dark:bg-[#281E3C] dark:ring-[#F6D88C]/70',
         hasFavoriteGlow: isFavorite,
       };
     }
     if (isPressing) {
       return {
         frameClassName:
-          'scale-[0.992] border-[#8E2825]/70 bg-[#F6F5F2] ring-2 ring-[#8E2825]/20 dark:bg-[#28221D] dark:border-[#D95B48]/70',
+          'scale-[0.992] border-[#BD4E82]/70 bg-[#FAF2FA] ring-2 ring-[#BD4E82]/25 dark:bg-[#281E3B] dark:border-[#F0A0C8]/70',
         hasFavoriteGlow: false,
       };
     }
     if (isFavorite) {
       return {
         frameClassName:
-          'archive-card-favorite archive-card-favorite-list border-[#C5A052]/80 bg-[#FFFDFC] dark:border-[#C9A45C]/75 dark:bg-[#211D18]',
+          'archive-card-favorite archive-card-favorite-list border-[#D9A756]/85 bg-[#FFFBFD] dark:border-[#E5BE6C]/75 dark:bg-[#241B36]',
         hasFavoriteGlow: true,
       };
     }
     if (isMasterpiece) {
       return {
         frameClassName:
-          'archive-card-surface archive-card-list archive-card-masterpiece border-[#E5E2DD] bg-[#FFFDFC] hover:border-[#CFCBC4] hover:bg-[#FFFDFC] dark:border-[#C9A45C]/38 dark:bg-[#1D1A17] dark:hover:border-[#D4AF6A]/58 dark:hover:bg-[#24201B]',
+          'archive-card-surface archive-card-list archive-card-masterpiece border-[#E8D2E8] bg-[#FFFBFD] hover:border-[#DDA86B] hover:bg-[#FFFDFE] dark:border-[#E5BE6C]/42 dark:bg-[#221A34] dark:hover:border-[#F6D88C]/62 dark:hover:bg-[#291F3E]',
         hasFavoriteGlow: false,
       };
     }
     return {
       frameClassName:
-        'archive-card-surface archive-card-list border-[#E5E2DD] bg-[#FFFDFC] hover:border-[#CFCBC4] hover:bg-[#FFFDFC] dark:border-[#C9A45C]/25 dark:bg-[#1D1A17] dark:hover:border-[#D4AF6A]/45 dark:hover:bg-[#24201C]',
+        'archive-card-surface archive-card-list border-[#ECD6EA] bg-[#FFFBFD] hover:border-[#DFB7D9] hover:bg-[#FFFDFE] dark:border-[#493A68] dark:bg-[#221A34] dark:hover:border-[#6A5692] dark:hover:bg-[#281F3D]',
       hasFavoriteGlow: false,
     };
   }
@@ -201,41 +201,41 @@ export function getArchiveCardVisualClasses({
   if (isSelected) {
     return {
       frameClassName:
-        'border-[#8E2825] ring-2 ring-[#8E2825]/80 dark:border-[#D95B48]',
+        'border-[#BD4E82] ring-2 ring-[#BD4E82]/80 dark:border-[#F0A0C8]',
       hasFavoriteGlow: false,
     };
   }
   if (isLocated) {
     return {
       frameClassName:
-        'archive-card-located border-[#8E2825] ring-2 ring-[#8E2825]/75 dark:border-[#E4C37A] dark:ring-[#E4C37A]/75',
+        'archive-card-located border-[#BD4E82] ring-2 ring-[#BD4E82]/75 dark:border-[#F6D88C] dark:ring-[#F6D88C]/75',
       hasFavoriteGlow: isFavorite,
     };
   }
   if (isPressing) {
     return {
       frameClassName:
-        'scale-[0.985] border-[#8E2825]/70 ring-2 ring-[#8E2825]/25 dark:border-[#D95B48]/70',
+        'scale-[0.985] border-[#BD4E82]/70 ring-2 ring-[#BD4E82]/25 dark:border-[#F0A0C8]/70',
       hasFavoriteGlow: false,
     };
   }
   if (isFavorite) {
     return {
       frameClassName:
-        'archive-card-favorite archive-card-favorite-grid border-[#C5A052]/80 dark:border-[#C9A45C]/75',
+        'archive-card-favorite archive-card-favorite-grid border-[#D9A756]/85 dark:border-[#E5BE6C]/75',
       hasFavoriteGlow: true,
     };
   }
   if (isMasterpiece) {
     return {
       frameClassName:
-        'archive-card-surface archive-card-grid gallery-card-masterpiece archive-card-masterpiece border-[#E5E2DD] hover:border-[#CFCBC4] dark:border-[#C9A45C]/40 dark:hover:border-[#D4AF6A]/60',
+        'archive-card-surface archive-card-grid gallery-card-masterpiece archive-card-masterpiece border-[#E8D2E8] hover:border-[#DDA86B] dark:border-[#E5BE6C]/42 dark:hover:border-[#F6D88C]/65',
       hasFavoriteGlow: false,
     };
   }
   return {
     frameClassName:
-      'archive-card-surface archive-card-grid border-[#E5E2DD] hover:border-[#CFCBC4] dark:border-[#C9A45C]/25 dark:hover:border-[#D4AF6A]/46',
+      'archive-card-surface archive-card-grid border-[#ECD6EA] hover:border-[#DFB7D9] dark:border-[#493A68] dark:hover:border-[#6A5692]',
     hasFavoriteGlow: false,
   };
 }

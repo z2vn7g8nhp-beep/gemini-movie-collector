@@ -7,17 +7,15 @@ interface BrandLogoProps {
 }
 
 /**
- * 「光影志」 (CinéArchive) Signature Emblem — 「放映光扉 · 朱砂印」
- * Architectural chiaroscuro cinema-frame mark:
- *  - Matte warm obsidian darkroom lacquer tile with refined gilded bevel
- *  - Precision champagne-gold widescreen cinema gate & micro 35mm leader marks (影)
- *  - Sculpted diagonal shaft of warm silver-ivory projector light (光)
- *  - Matte cinnabar-vermilion archival square seal stamped in the shadow corner (志)
+ * 「光影志」 (CinéArchive) Dreamy Otome Starlight Emblem
+ * Luminous pearl-sakura-lavender crystal tile with rose-champagne cinema gate,
+ * moonlit ivory light beam, and rose-quartz archival seal.
  */
 export function BrandLogo({ size = 28, className = '' }: BrandLogoProps) {
   const uid = useId().replace(/:/g, '');
   const tileBgId = `brand-tile-${uid}`;
   const rimGradId = `brand-rim-${uid}`;
+  const screenBgId = `brand-screen-${uid}`;
   const frameGoldId = `brand-frame-${uid}`;
   const beamGradId = `brand-beam-${uid}`;
   const sealGradId = `brand-seal-${uid}`;
@@ -35,109 +33,109 @@ export function BrandLogo({ size = 28, className = '' }: BrandLogoProps) {
       className={`shrink-0 select-none ${className}`}
     >
       <defs>
-        {/* Matte Warm Darkroom Obsidian Lacquer */}
-        <linearGradient id={tileBgId} x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#241F1A" />
-          <stop offset="55%" stopColor="#171411" />
-          <stop offset="100%" stopColor="#100E0C" />
+        {/* Iridescent Sakura-Lavender Pearl Tile */}
+        <linearGradient id={tileBgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF0F7" />
+          <stop offset="52%" stopColor="#F3E8FF" />
+          <stop offset="100%" stopColor="#FCE7F2" />
         </linearGradient>
 
-        {/* Subtle Gilded Bevel Rim */}
+        {/* Rose-Champagne Crystal Bevel Rim */}
         <linearGradient id={rimGradId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F0D79A" stopOpacity="0.52" />
-          <stop offset="50%" stopColor="#C8A054" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#8E6C32" stopOpacity="0.38" />
+          <stop offset="0%" stopColor="#F2B8D2" />
+          <stop offset="50%" stopColor="#C9A8EA" />
+          <stop offset="100%" stopColor="#E4AE96" />
         </linearGradient>
 
-        {/* Champagne-Gold Widescreen Gate */}
+        {/* Dreamy Twilight Lilac Cinema Gate Interior */}
+        <linearGradient id={screenBgId} x1="12" y1="16" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9B6CC6" />
+          <stop offset="55%" stopColor="#C46B9E" />
+          <stop offset="100%" stopColor="#E29AB8" />
+        </linearGradient>
+
+        {/* Rose-Champagne Gold Gate Frame */}
         <linearGradient id={frameGoldId} x1="10" y1="15" x2="54" y2="49" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F4DEAA" />
-          <stop offset="55%" stopColor="#D4AE66" />
-          <stop offset="100%" stopColor="#B0863D" />
+          <stop offset="0%" stopColor="#E6A6BE" />
+          <stop offset="50%" stopColor="#D89F88" />
+          <stop offset="100%" stopColor="#B884D4" />
         </linearGradient>
 
-        {/* Diagonal Silver-Ivory Projector Beam (光) */}
+        {/* Luminous Moonlit Pearl Light Beam (光) */}
         <linearGradient id={beamGradId} x1="14" y1="18" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFDF8" />
-          <stop offset="52%" stopColor="#F5E7C6" />
-          <stop offset="100%" stopColor="#D7B570" stopOpacity="0.88" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+          <stop offset="58%" stopColor="#FFF1F8" stopOpacity="0.78" />
+          <stop offset="100%" stopColor="#FBE6F4" stopOpacity="0.4" />
         </linearGradient>
 
-        {/* Matte Cinnabar-Vermilion Archival Seal (志) */}
-        <linearGradient id={sealGradId} x1="38" y1="21" x2="48" y2="31" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D94B38" />
-          <stop offset="100%" stopColor="#AD3021" />
+        {/* Rose-Quartz Gem Seal (志) */}
+        <linearGradient id={sealGradId} x1="38" y1="20" x2="49" y2="31" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F284AE" />
+          <stop offset="100%" stopColor="#BD4B80" />
         </linearGradient>
 
-        {/* Inner Cinema Screen Mat Clip */}
         <clipPath id={screenClipId}>
-          <rect x="13" y="18" width="38" height="28" rx="1.6" />
+          <rect x="13" y="18" width="38" height="28" rx="2.4" />
         </clipPath>
       </defs>
 
-      {/* Outer Darkroom Obsidian Squircle */}
-      <rect x="1" y="1" width="62" height="62" rx="14.5" fill={`url(#${tileBgId})`} />
+      {/* Outer Pearlescent Squircle */}
+      <rect x="1" y="1" width="62" height="62" rx="15" fill={`url(#${tileBgId})`} />
       <rect
         x="1.6"
         y="1.6"
         width="60.8"
         height="60.8"
-        rx="13.9"
+        rx="14.4"
         stroke={`url(#${rimGradId})`}
-        strokeWidth="1.2"
+        strokeWidth="1.4"
       />
 
-      {/* Delicate 35mm Cinema Leader Ticks (Top & Bottom) */}
-      <g fill={`url(#${frameGoldId})`} opacity="0.48">
-        <rect x="16" y="10.2" width="5.2" height="1.7" rx="0.85" />
-        <rect x="29.4" y="10.2" width="5.2" height="1.7" rx="0.85" />
-        <rect x="42.8" y="10.2" width="5.2" height="1.7" rx="0.85" />
-        <rect x="16" y="52.1" width="5.2" height="1.7" rx="0.85" />
-        <rect x="29.4" y="52.1" width="5.2" height="1.7" rx="0.85" />
-        <rect x="42.8" y="52.1" width="5.2" height="1.7" rx="0.85" />
+      {/* Delicate Sprocket Dots (Top & Bottom) */}
+      <g fill={`url(#${frameGoldId})`} opacity="0.65">
+        <rect x="16" y="9.8" width="5.2" height="1.8" rx="0.9" />
+        <rect x="29.4" y="9.8" width="5.2" height="1.8" rx="0.9" />
+        <rect x="42.8" y="9.8" width="5.2" height="1.8" rx="0.9" />
+        <rect x="16" y="52.4" width="5.2" height="1.8" rx="0.9" />
+        <rect x="29.4" y="52.4" width="5.2" height="1.8" rx="0.9" />
+        <rect x="42.8" y="52.4" width="5.2" height="1.8" rx="0.9" />
       </g>
 
-      {/* Widescreen Cinema Gate Frame (影) */}
+      {/* Dreamy Rose-Lavender Cinema Gate Frame */}
       <rect
         x="10.2"
         y="15.2"
         width="43.6"
         height="33.6"
-        rx="3.6"
-        fill="#12100E"
+        rx="4.4"
+        fill={`url(#${screenBgId})`}
         stroke={`url(#${frameGoldId})`}
-        strokeWidth="1.9"
+        strokeWidth="1.8"
       />
 
-      {/* Clipped Chiaroscuro Projection Stage */}
+      {/* Clipped Dreamy Moonbeam Projection */}
       <g clipPath={`url(#${screenClipId})`}>
-        {/* Soft Ambient Light Falloff */}
-        <polygon points="13,18 33.5,18 51,46 21,46" fill="#E8C984" fillOpacity="0.1" />
-        {/* Primary Diagonal Shaft of Projector Light (光) */}
+        <polygon points="13,18 33.5,18 51,46 21,46" fill="#FFFFFF" fillOpacity="0.16" />
         <polygon points="13,18 26.8,18 44.5,46 23.2,46" fill={`url(#${beamGradId})`} />
-        {/* Crisp Architectural Shadow Split Accent Line */}
-        <line
-          x1="26.8"
-          y1="18"
-          x2="44.5"
-          y2="46"
-          stroke="#FFFDF8"
-          strokeWidth="0.6"
-          strokeOpacity="0.45"
+        {/* Tiny four-point starlight glint inside screen */}
+        <path
+          d="M21 24.5 L21.7 26.5 L23.7 27.2 L21.7 27.9 L21 29.9 L20.3 27.9 L18.3 27.2 L20.3 26.5 Z"
+          fill="#FFFFFF"
+          opacity="0.92"
         />
       </g>
 
-      {/* Matte Cinnabar-Vermilion Archival Square Seal (志) */}
-      <rect x="38.2" y="20.6" width="9.8" height="9.8" rx="2" fill={`url(#${sealGradId})`} />
+      {/* Rose-Quartz Archival Seal */}
+      <rect x="38" y="20.5" width="9.8" height="9.8" rx="2.6" fill={`url(#${sealGradId})`} />
       <rect
-        x="40"
-        y="22.4"
+        x="39.8"
+        y="22.3"
         width="6.2"
         height="6.2"
-        rx="0.9"
-        stroke="#FAF4E8"
-        strokeWidth="0.75"
-        strokeOpacity="0.45"
+        rx="1.2"
+        stroke="#FFF7FB"
+        strokeWidth="0.85"
+        strokeOpacity="0.72"
       />
     </svg>
   );

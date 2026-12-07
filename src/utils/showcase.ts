@@ -220,6 +220,21 @@ export function formatSpotlightDateStamp(todayKey: string): SpotlightDateStamp {
   };
 }
 
+/**
+ * Extracts the real numeric card sequence from an accession number
+ * (e.g. "CA-002" -> "02", "CA-015" -> "15", "CA-128" -> "128").
+ */
+export function formatHeroCardNumber(accessionNo?: string | null): string {
+  if (!accessionNo) return '';
+  const trimmed = accessionNo.trim();
+  if (!trimmed) return '';
+  const match = /(\d+)(?!.*\d)/.exec(trimmed);
+  if (!match) return '';
+  const num = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return String(num).padStart(2, '0');
+}
+
 const FAVORITE_WHISPERS = [
   '挚爱私藏，推开藏馆便与心动重逢。',
   '念念不忘的心头挚爱，值得每日再看一眼。',

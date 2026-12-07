@@ -172,7 +172,7 @@ test('getArchiveCardVisualClasses applies golden outline glow for favorite cards
     viewMode: 'grid',
   });
   assert.equal(selectedFav.hasFavoriteGlow, false);
-  assert.match(selectedFav.frameClassName, /ring-\[#8E2825\]/);
+  assert.match(selectedFav.frameClassName, /ring-\[#BD4E82\]/);
   assert.doesNotMatch(selectedFav.frameClassName, /archive-card-surface/);
 
   // Cross-jump located state highlights the card in both grid and list views

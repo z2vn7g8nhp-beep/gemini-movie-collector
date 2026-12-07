@@ -12,6 +12,9 @@ import {
   selectSeasonProgress,
   formatEpisodeCounter,
   formatEpisodeAriaValueText,
+  computeEpisodeTileToggle,
+  resolveEpisodeGemColumns,
+  formatFloatingEpisodeLabel,
 } from './watchProgress';
 
 describe('watchProgress utilities', () => {
@@ -203,5 +206,25 @@ describe('watchProgress utilities', () => {
     assert.equal(jumped.season, 5);
     assert.equal(jumped.total, 16);
     assert.equal(jumped.current, 0);
+  });
+
+  it('toggles episode gems cleanly and formats floating labels', () => {
+    assert.equal(computeEpisodeTileToggle(0, 4), 4);
+    assert.equal(computeEpisodeTileToggle(4, 4), 3);
+    assert.equal(computeEpisodeTileToggle(1, 1), 0);
+    assert.equal(computeEpisodeTileToggle(6, 2), 2);
+
+    assert.equal(resolveEpisodeGemColumns(6), 6);
+    assert.equal(resolveEpisodeGemColumns(8), 4);
+    assert.equal(resolveEpisodeGemColumns(9), 5);
+    assert.equal(resolveEpisodeGemColumns(12), 6);
+
+    assert.equal(formatFloatingEpisodeLabel(0, 9, 'episode', false), '未开始');
+    assert.equal(formatFloatingEpisodeLabel(3, 9, 'episode', false), '第 3 集');
+    assert.equal(
+      formatFloatingEpisodeLabel(9, 9, 'episode', true),
+      '全 9 集 已追完'
+    );
+    assert.equal(formatFloatingEpisodeLabel(2, 4, 'part', false), '第 2 部');
   });
 });

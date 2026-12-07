@@ -1280,7 +1280,7 @@ function DetailDrawerShell({
           {item.coverUrl && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-[#191613]/72 text-[#F5F1E8] opacity-85 backdrop-blur-xs transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100"
+              className="pointer-events-none absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg border border-[#F6D88C]/35 bg-[#25173B]/75 text-[#FFF8FC] opacity-85 backdrop-blur-xs transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </span>
@@ -1291,9 +1291,9 @@ function DetailDrawerShell({
         type="button"
         data-testid="change-cover-btn"
         onClick={() => setCoverPickerOpen(true)}
-        className="mt-2 inline-flex min-h-[34px] w-full items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[#625C54] transition-colors hover:bg-[#ECE6DB]/80 hover:text-[#1A1816] whitespace-nowrap cursor-pointer md:text-[11px] dark:text-[#A89F92] dark:hover:bg-[#27221D] dark:hover:text-[#F3EFE6]"
+        className="mt-2 inline-flex min-h-[34px] w-full items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] hover:text-[#BD4E82] whitespace-nowrap cursor-pointer md:text-[11px] dark:text-[#BBA7CE] dark:hover:bg-[#2A2040] dark:hover:text-[#F6D88C]"
       >
-        <ImagePlus className="h-3.5 w-3.5 shrink-0 text-[#B43B2B] dark:text-[#EB7865]" aria-hidden="true" />
+        <ImagePlus className="h-3.5 w-3.5 shrink-0 text-[#BD4E82] dark:text-[#F6B4D6]" aria-hidden="true" />
         <span>更换封面</span>
       </button>
     </div>
@@ -1306,13 +1306,13 @@ function DetailDrawerShell({
         <span
           className={`font-medium tracking-[0.04em] ${
             completeness.tier === 'masterpiece'
-              ? 'text-[#8E6523] dark:text-[#E4C37A]'
-              : 'text-[#6E675E] dark:text-[#B8AFA2]'
+              ? 'text-[#9B6B22] dark:text-[#F6D88C]'
+              : 'text-[#7D5F84] dark:text-[#BBA7CE]'
           }`}
         >
-          {completeness.tierLabel}级
+          ✦ {completeness.tierLabel}级
         </span>
-        <span className="font-mono tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+        <span className="font-mono tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
           {completeness.score}/{completeness.maxScore}
         </span>
         <span
@@ -1322,12 +1322,12 @@ function DetailDrawerShell({
           {[0, 1, 2, 3, 4].map((idx) => (
             <span
               key={idx}
-              className={`h-[2px] rounded-full ${
+              className={`h-[2.5px] rounded-full ${
                 idx < completeness.score
                   ? completeness.tier === 'masterpiece'
-                    ? 'bg-[#A67C37] dark:bg-[#D4AF6A]'
-                    : 'bg-[#B43B2B] dark:bg-[#E06856]'
-                  : 'bg-[#DDD6C9] dark:bg-[#353029]'
+                    ? 'bg-gradient-to-r from-[#DDA86B] to-[#E5B85B] dark:from-[#F6D88C] dark:to-[#E5BE6C]'
+                    : 'bg-gradient-to-r from-[#D45E94] to-[#B058B8] dark:from-[#F0A0C8] dark:to-[#C69CF2]'
+                  : 'bg-[#F0DFEE] dark:bg-[#3A2E54]'
               }`}
             />
           ))}
@@ -1336,7 +1336,7 @@ function DetailDrawerShell({
           <button
             type="button"
             onClick={handleJumpToEditNotes}
-            className="text-[#8E6523] underline decoration-[#CBB896] underline-offset-4 transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#E4C37A] dark:decoration-[#6B593B] dark:hover:text-[#F5DC9B]"
+            className="text-[#9B6B22] underline decoration-[#E2C28E] underline-offset-4 transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#F6D88C] dark:decoration-[#765D36] dark:hover:text-[#F6B4D6]"
           >
             补齐「{completeness.missingLabels[0]}」
           </button>
@@ -1346,7 +1346,7 @@ function DetailDrawerShell({
       {/* Title & Subtitle */}
       <h2
         id="detail-drawer-title"
-        className={`mt-2 font-editorial font-medium leading-[1.2] tracking-[0.01em] text-[#1A1816] dark:text-[#F5F1E8] ${
+        className={`mt-2 font-editorial font-medium leading-[1.2] tracking-[0.01em] text-[#3B2640] dark:text-[#FAF4FC] ${
           useWideLayout
             ? 'text-[34px]'
             : 'text-[24px] min-[420px]:text-[26px] sm:text-[28px]'
@@ -1355,31 +1355,31 @@ function DetailDrawerShell({
         {charTitleParts.primaryName}
       </h2>
       {isCharacter && charTitleParts.secondaryAlias && (
-        <p className="mt-0.5 text-[14px] font-medium text-[#524C44] dark:text-[#C4BCB0]">
+        <p className="mt-0.5 text-[14px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]">
           {charTitleParts.secondaryAlias}
         </p>
       )}
       {item.originalTitle && (
-        <p className="mt-1 break-words text-[13px] tracking-[0.01em] text-[#7A7268] md:text-xs dark:text-[#A59D90]">
+        <p className="mt-1 break-words text-[13px] tracking-[0.01em] text-[#8E6F94] md:text-xs dark:text-[#A894BC]">
           {item.originalTitle}
         </p>
       )}
 
       {isCharacter ? (
-        <div className="mt-2 space-y-1 text-[13px] text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+        <div className="mt-2 space-y-1 text-[13px] text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
           {(item.relatedWorkTitle || linkedWorkItem) && (
             <p className="truncate">
-              <span className="text-[#8C857B] dark:text-[#9A9184]">出处：</span>
+              <span className="text-[#8E6F94] dark:text-[#A894BC]">出处：</span>
               {linkedWorkItem ? (
                 <button
                   type="button"
                   onClick={() => onSelectRelated(linkedWorkItem)}
-                  className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
+                  className="font-medium text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 hover:text-[#BD4E82] cursor-pointer dark:text-[#FAF4FC] dark:decoration-[#66508A] dark:hover:text-[#F6B4D6]"
                 >
                   《{linkedWorkItem.title}》
                 </button>
               ) : (
-                <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                   《{item.relatedWorkTitle}》
                 </span>
               )}
@@ -1387,17 +1387,17 @@ function DetailDrawerShell({
           )}
           {(item.portrayedBy || linkedActorItem) && (
             <p className="truncate">
-              <span className="text-[#8C857B] dark:text-[#9A9184]">饰演：</span>
+              <span className="text-[#8E6F94] dark:text-[#A894BC]">饰演：</span>
               {linkedActorItem ? (
                 <button
                   type="button"
                   onClick={() => onSelectRelated(linkedActorItem)}
-                  className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 hover:text-[#B43B2B] cursor-pointer dark:text-[#F3EFE6] dark:decoration-[#5A5247] dark:hover:text-[#F28C7B]"
+                  className="font-medium text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 hover:text-[#BD4E82] cursor-pointer dark:text-[#FAF4FC] dark:decoration-[#66508A] dark:hover:text-[#F6B4D6]"
                 >
                   {linkedActorItem.title}
                 </button>
               ) : (
-                <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                   {item.portrayedBy}
                 </span>
               )}
@@ -1406,7 +1406,7 @@ function DetailDrawerShell({
         </div>
       ) : (
         item.subtitle && (
-          <p className="mt-1.5 text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C8C0B4]">
+          <p className="mt-1.5 text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
             {item.subtitle}
           </p>
         )
@@ -1443,14 +1443,14 @@ function DetailDrawerShell({
               <Star
                 className={`h-[19px] w-[19px] transition-colors sm:h-[18px] sm:w-[18px] ${
                   filled
-                    ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
-                    : 'text-[#CFC7B9] hover:text-[#B43B2B]/60 dark:text-[#4D453C] dark:hover:text-[#EB7865]/70'
+                    ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                    : 'text-[#E3CAE3] hover:text-[#DDA86B] dark:text-[#4D3D6E] dark:hover:text-[#F6D88C]/75'
                 }`}
               />
             </button>
           );
         })}
-        <span className="ml-1.5 shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[#625C54] dark:text-[#B8AFA2]">
+        <span className="ml-1.5 shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[#7D5F84] dark:text-[#BBA7CE]">
           {item.rating > 0 ? (
             <>
               <span>{item.rating}.0</span>
@@ -1467,7 +1467,7 @@ function DetailDrawerShell({
         data-testid="hero-quick-status"
         role="group"
         aria-label="快捷切换收藏状态"
-        className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl border border-[#E2DBD0] bg-[#FAF8F3]/90 p-1 dark:border-[#322D27] dark:bg-[#1B1815]/90"
+        className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl border border-[#ECD6EA] bg-[#FAF2FA]/90 p-1 dark:border-[#493A68] dark:bg-[#1E1730]/90"
       >
         {STATUS_CHOICES.map((st) => {
           const active = item.status === st;
@@ -1482,9 +1482,9 @@ function DetailDrawerShell({
               className={`min-h-[38px] rounded-lg px-1.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 sm:min-h-[34px] ${
                 active
                   ? isFav
-                    ? 'bg-[#221D17] text-[#F2D68A] shadow-xs dark:bg-[#E4C37A] dark:text-[#141210]'
-                    : 'bg-[#1A1816] text-[#F7F5F0] shadow-xs dark:bg-[#F3EFE6] dark:text-[#141210]'
-                  : 'text-[#625C54] hover:bg-[#EFEAE0] hover:text-[#1A1816] dark:text-[#A59D90] dark:hover:bg-[#2A2520] dark:hover:text-[#F3EFE6]'
+                    ? 'bg-gradient-to-r from-[#D45E94] to-[#B058B8] text-[#FFFBFD] shadow-xs ring-1 ring-[#F6D88C]/50 dark:from-[#E5BE6C] dark:to-[#DDA86B] dark:text-[#231438]'
+                    : 'bg-[#3B2640] text-[#FFFBFD] shadow-xs dark:bg-[#F6D88C] dark:text-[#231438]'
+                  : 'text-[#7D5F84] hover:bg-[#FFFBFD] hover:text-[#BD4E82] dark:text-[#BBA7CE] dark:hover:bg-[#2A2040] dark:hover:text-[#FAF4FC]'
               }`}
             >
               {getStatusLabel(st, item.category)}
@@ -1497,9 +1497,9 @@ function DetailDrawerShell({
 
   const accessionLedgerBlock = (
     <div className="dossier-verso-header-plate mt-4 p-3.5 sm:p-4">
-      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E7DEC9] pb-2 dark:border-[#302A22]">
-        <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
-          CARD VERSO · 卡背档案铭文
+      <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#EFE0EE] pb-2 dark:border-[#3D3158]">
+        <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
+          ✦ CARD VERSO · 卡背档案铭文
         </span>
         <span
           className={`collectible-stamp ${
@@ -1521,11 +1521,11 @@ function DetailDrawerShell({
       >
         {accessionMetadataRows.map((row) => (
           <div key={row.key} className="min-w-0">
-            <dt className="text-[11px] tracking-[0.06em] text-[#8C857B] dark:text-[#8E8578]">
+            <dt className="text-[11px] tracking-[0.06em] text-[#8E6F94] dark:text-[#A894BC]">
               {row.label}
             </dt>
             <dd
-              className={`mt-0.5 truncate text-[13px] font-medium text-[#1A1816] md:text-xs dark:text-[#EFEAE0] ${
+              className={`mt-0.5 truncate text-[13px] font-medium text-[#3B2640] md:text-xs dark:text-[#FAF4FC] ${
                 row.mono ? 'font-mono tabular-nums' : ''
               }`}
             >
@@ -1534,7 +1534,7 @@ function DetailDrawerShell({
                   href={row.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex max-w-full items-center gap-1 text-[#1A1816] underline decoration-[#C9C0B1] underline-offset-4 transition-colors hover:text-[#B43B2B] dark:text-[#EFEAE0] dark:decoration-[#5A5247] dark:hover:text-[#E4C37A]"
+                  className="inline-flex max-w-full items-center gap-1 text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 transition-colors hover:text-[#BD4E82] dark:text-[#FAF4FC] dark:decoration-[#66508A] dark:hover:text-[#F6D88C]"
                 >
                   <span className="truncate">{row.value}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1580,25 +1580,25 @@ function DetailDrawerShell({
       <span
         className={`font-medium tracking-[0.04em] ${
           completeness.tier === 'masterpiece'
-            ? 'text-[#8E6523] dark:text-[#E4C37A]'
-            : 'text-[#6E675E] dark:text-[#B8AFA2]'
+            ? 'text-[#9B6B22] dark:text-[#F6D88C]'
+            : 'text-[#7D5F84] dark:text-[#BBA7CE]'
         }`}
       >
         档案完整度 · {completeness.tierLabel}级
       </span>
-      <span className="font-mono tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+      <span className="font-mono tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
         {completeness.score}/{completeness.maxScore}
       </span>
       <span aria-hidden="true" className="inline-grid w-14 grid-cols-5 gap-0.5">
         {[0, 1, 2, 3, 4].map((idx) => (
           <span
             key={idx}
-            className={`h-[2px] rounded-full ${
+            className={`h-[2.5px] rounded-full ${
               idx < completeness.score
                 ? completeness.tier === 'masterpiece'
-                  ? 'bg-[#A67C37] dark:bg-[#D4AF6A]'
-                  : 'bg-[#B43B2B] dark:bg-[#E06856]'
-                : 'bg-[#DDD6C9] dark:bg-[#353029]'
+                  ? 'bg-gradient-to-r from-[#DDA86B] to-[#E5B85B] dark:from-[#F6D88C] dark:to-[#E5BE6C]'
+                  : 'bg-gradient-to-r from-[#D45E94] to-[#B058B8] dark:from-[#F0A0C8] dark:to-[#C69CF2]'
+                : 'bg-[#F0DFEE] dark:bg-[#3A2E54]'
             }`}
           />
         ))}
@@ -1607,7 +1607,7 @@ function DetailDrawerShell({
         <button
           type="button"
           onClick={handleJumpToEditNotes}
-          className="text-[#8E6523] underline decoration-[#CBB896] underline-offset-4 transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#E4C37A] dark:decoration-[#6B593B] dark:hover:text-[#F5DC9B]"
+          className="text-[#9B6B22] underline decoration-[#E2C28E] underline-offset-4 transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#F6D88C] dark:decoration-[#765D36] dark:hover:text-[#F6B4D6]"
         >
           补齐「{completeness.missingLabels[0]}」
         </button>
@@ -1620,10 +1620,10 @@ function DetailDrawerShell({
       {/* Editorial Pull Quote (Card Verso Letterpress Slip) */}
       {item.quote && (
         <blockquote className="collectible-archetype-quote mt-5 rounded-2xl border px-5 py-4 text-center shadow-2xs">
-          <span className="block font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9A6E1C] uppercase dark:text-[#DFBF7A]">
-            EXCERPT · 经典台词摘录
+          <span className="block font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
+            ✦ EXCERPT · 经典台词摘录
           </span>
-          <p className="mt-2 font-editorial text-[16.5px] italic leading-[1.75] text-[#221E1A] md:text-[17px] dark:text-[#F2ECE0]">
+          <p className="mt-2 font-editorial text-[16.5px] italic leading-[1.75] text-[#3B2640] md:text-[17px] dark:text-[#FAF4FC]">
             “{item.quote}”
           </p>
         </blockquote>
@@ -1634,22 +1634,22 @@ function DetailDrawerShell({
         <section
           aria-label="私人短评与策展手记"
           data-testid="dossier-curator-notes"
-          className="mt-5 rounded-2xl border border-[#DFD6C7] bg-[#FFFDF9] px-4.5 py-4 shadow-2xs dark:border-[#322C24] dark:bg-[#1C1814]"
+          className="royal-court-card mt-5 rounded-2xl px-4.5 py-4"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#EDE6D9] pb-2 dark:border-[#2C261F]">
-            <h3 className="font-mono text-[10.5px] font-semibold tracking-[0.14em] text-[#9A6E1C] uppercase dark:text-[#E4C37A]">
-              CURATOR NOTES · 馆主短评与手记
+          <div className="flex items-center justify-between gap-2 border-b border-[#EFE0EE] pb-2 dark:border-[#3D3158]">
+            <h3 className="font-mono text-[10.5px] font-semibold tracking-[0.14em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
+              ✦ CURATOR NOTES · 馆主短评与手记
             </h3>
             <button
               type="button"
               onClick={handleJumpToEditNotes}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7A7268] transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#9A9184] dark:hover:text-[#F0D28D]"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7D5F84] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#BBA7CE] dark:hover:text-[#F6D88C]"
             >
               <PencilLine className="h-3 w-3" aria-hidden="true" />
               <span>续写</span>
             </button>
           </div>
-          <p className="mt-2.5 whitespace-pre-line text-[14.5px] leading-[1.82] text-[#282420] md:text-[14px] dark:text-[#E6DFD3]">
+          <p className="mt-2.5 whitespace-pre-line text-[14.5px] leading-[1.82] text-[#3B2640] md:text-[14px] dark:text-[#EFE4FA]">
             {item.notes}
           </p>
         </section>
@@ -1667,11 +1667,11 @@ function DetailDrawerShell({
       ) : (
         item.summary && (
           <section aria-label="档案梗概" className="mt-5">
-            <h3 className="text-[11px] font-medium tracking-[0.12em] text-[#8C857B] dark:text-[#8E8578]">
-              {item.category === 'person' ? '人物简介' : '作品梗概'}
+            <h3 className="text-[11px] font-medium tracking-[0.12em] text-[#9B6B22] dark:text-[#F6D88C]">
+              ✦ {item.category === 'person' ? '人物简介' : '作品梗概'}
             </h3>
             <p
-              className={`mt-2 text-[14.5px] leading-[1.82] text-[#2E2A26] dark:text-[#DED7CB] ${
+              className={`mt-2 text-[14.5px] leading-[1.82] text-[#45314B] dark:text-[#E5D8F2] ${
                 !summaryExpanded && item.summary.length > 220
                   ? 'line-clamp-4'
                   : ''
@@ -1684,7 +1684,7 @@ function DetailDrawerShell({
               <button
                 type="button"
                 onClick={() => setSummaryExpanded((v) => !v)}
-                className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#7A7268] transition-colors hover:text-[#1A1816] cursor-pointer dark:text-[#A59D90] dark:hover:text-[#F3EFE6]"
+                className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#7D5F84] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#BBA7CE] dark:hover:text-[#F6D88C]"
               >
                 <span>{summaryExpanded ? '收起简介' : '展开全文'}</span>
                 {summaryExpanded ? (
@@ -1716,7 +1716,7 @@ function DetailDrawerShell({
             <div
               key={rel.id}
               data-testid={`linked-item-${rel.id}`}
-              className="group/rel flex items-center justify-between gap-2 rounded-xl border border-[#E4DFD5] bg-[#FFFDF9] p-2.5 transition-colors hover:border-[#C8BFB0] dark:border-[#302B25] dark:bg-[#1B1815] dark:hover:border-[#4D453B]"
+              className="group/rel flex items-center justify-between gap-2 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] p-2.5 transition-colors hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#221A34] dark:hover:border-[#F6D88C]/60"
             >
               <button
                 type="button"
@@ -1733,15 +1733,15 @@ function DetailDrawerShell({
                   className="h-12 w-9 shrink-0 rounded-lg"
                 />
                 <div className="min-w-0">
-                  <p className="text-[11px] text-[#8C857B] dark:text-[#9A9184]">
+                  <p className="text-[11px] text-[#8E6F94] dark:text-[#A894BC]">
                     {CATEGORY_LABELS[rel.category]}
                     {rel.year ? ` · ${rel.year}` : ''}
                   </p>
-                  <p className="truncate font-editorial text-[14px] font-medium text-[#1A1816] transition-colors group-hover/rel:text-[#B43B2B] dark:text-[#F3EFE6] dark:group-hover/rel:text-[#F28C7B]">
+                  <p className="truncate font-editorial text-[14px] font-medium text-[#3B2640] transition-colors group-hover/rel:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover/rel:text-[#F6D88C]">
                     {rel.title}
                   </p>
                   {rel.subtitle && (
-                    <p className="truncate text-[11px] text-[#6E675E] dark:text-[#A59D90]">
+                    <p className="truncate text-[11px] text-[#7D5F84] dark:text-[#BBA7CE]">
                       {rel.subtitle}
                     </p>
                   )}
@@ -2251,7 +2251,7 @@ function DetailDrawerShell({
 
           {/* 44px Touch Star Rating */}
           <div>
-            <span className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]">
+            <span className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
               个人评分
             </span>
             <div className="mt-1.5 flex items-center gap-1">
@@ -2262,18 +2262,18 @@ function DetailDrawerShell({
                   onClick={() => setRating(rating === starVal ? 0 : starVal)}
                   aria-label={`评为 ${starVal} 星`}
                   aria-pressed={rating >= starVal}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#ECE7DD] cursor-pointer dark:hover:bg-[#2A2520]"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#FAF2FA] cursor-pointer dark:hover:bg-[#2A2040]"
                 >
                   <Star
                     className={`h-6 w-6 ${
                       starVal <= rating
-                        ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
-                        : 'text-[#CBC3B6] dark:text-[#4E463D]'
+                        ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                        : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
                     }`}
                   />
                 </button>
               ))}
-              <span className="ml-2 font-mono text-[13px] tabular-nums text-[#625C54] md:text-xs dark:text-[#A59D90]">
+              <span className="ml-2 font-mono text-[13px] tabular-nums text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
                 {rating > 0 ? `${rating}.0 / 5` : '未评'}
               </span>
             </div>
@@ -2282,7 +2282,7 @@ function DetailDrawerShell({
           <div>
             <label
               htmlFor="detail-quote"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
             >
               经典台词 / 语录
             </label>
@@ -2292,7 +2292,7 @@ function DetailDrawerShell({
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
               placeholder="摘录最打动你的一句话…"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
             />
           </div>
 
@@ -2300,7 +2300,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-char-highlights"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 名场面 / 高光时刻
               </label>
@@ -2310,7 +2310,7 @@ function DetailDrawerShell({
                 value={charHighlights}
                 onChange={(e) => setCharHighlights(e.target.value)}
                 placeholder="记下最难忘的出场镜头、反转或高光片段…"
-                className="mt-1.5 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 py-2.5 text-[16px] leading-relaxed text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
           )}
@@ -2318,7 +2318,7 @@ function DetailDrawerShell({
           <div>
             <label
               htmlFor="detail-notes"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
             >
               {isCharacter ? '喜欢理由 / 收藏手记' : '观影手记 / 收藏理由'}
             </label>
@@ -2328,7 +2328,7 @@ function DetailDrawerShell({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="写下你的感受或备忘…"
-              className="mt-1.5 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+              className="mt-1.5 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 py-2.5 text-[16px] leading-relaxed text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
             />
           </div>
 
@@ -2336,7 +2336,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-work"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 {item.category === 'person' ? '代表作品' : '导演 / 主创'}
               </label>
@@ -2345,7 +2345,7 @@ function DetailDrawerShell({
                 type="text"
                 value={relatedWorkTitle}
                 onChange={(e) => setRelatedWorkTitle(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:focus:border-[#F6D88C]"
               />
             </div>
           )}
@@ -2354,7 +2354,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-cover"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 自定义封面链接（自动服务端直连代理）
               </label>
@@ -2364,7 +2364,7 @@ function DetailDrawerShell({
                 value={coverUrlInput}
                 onChange={(e) => setCoverUrlInput(e.target.value)}
                 placeholder="https://..."
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 font-mono text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-xs dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 font-mono text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-xs dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
           )}
@@ -2377,7 +2377,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-char-alias"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 别名 / 称号
               </label>
@@ -2387,13 +2387,13 @@ function DetailDrawerShell({
                 value={charAlias}
                 onChange={(e) => setCharAlias(e.target.value)}
                 placeholder="如 毁灭博士 / 雷神"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
             <div>
               <label
                 htmlFor="detail-char-identity"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 身份定位
               </label>
@@ -2403,7 +2403,7 @@ function DetailDrawerShell({
                 value={charIdentity}
                 onChange={(e) => setCharIdentity(e.target.value)}
                 placeholder="如 拉托维尼亚君主 · 科学家"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
           </div>
@@ -2412,7 +2412,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-char-affiliation"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 所属阵营 / 组织
               </label>
@@ -2422,13 +2422,13 @@ function DetailDrawerShell({
                 value={charAffiliation}
                 onChange={(e) => setCharAffiliation(e.target.value)}
                 placeholder="如 复仇者联盟 / 拉托维尼亚"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
             <div>
               <label
                 htmlFor="detail-char-origin"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 出身 / 籍贯
               </label>
@@ -2438,7 +2438,7 @@ function DetailDrawerShell({
                 value={charOrigin}
                 onChange={(e) => setCharOrigin(e.target.value)}
                 placeholder="如 阿斯加德 / 布鲁克林"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
           </div>
@@ -2446,7 +2446,7 @@ function DetailDrawerShell({
           <div>
             <label
               htmlFor="detail-char-abilities"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
             >
               能力 / 武器 / 性格特质
             </label>
@@ -2456,7 +2456,7 @@ function DetailDrawerShell({
               value={charAbilities}
               onChange={(e) => setCharAbilities(e.target.value)}
               placeholder="如 天才智力 · 魔法 · 动力装甲"
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
             />
           </div>
 
@@ -2464,7 +2464,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-char-first"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 首次登场
               </label>
@@ -2474,13 +2474,13 @@ function DetailDrawerShell({
                 value={charFirstAppearance}
                 onChange={(e) => setCharFirstAppearance(e.target.value)}
                 placeholder="如 《神奇四侠》#5（1962）"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
             <div>
               <label
                 htmlFor="detail-char-creator"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 原案创作者
               </label>
@@ -2490,7 +2490,7 @@ function DetailDrawerShell({
                 value={charCreator}
                 onChange={(e) => setCharCreator(e.target.value)}
                 placeholder="如 斯坦·李 · 杰克·科比"
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
               />
             </div>
           </div>
@@ -2499,7 +2499,7 @@ function DetailDrawerShell({
             <div>
               <label
                 htmlFor="detail-work"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 出处作品
               </label>
@@ -2508,13 +2508,13 @@ function DetailDrawerShell({
                 type="text"
                 value={relatedWorkTitle}
                 onChange={(e) => setRelatedWorkTitle(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:focus:border-[#F6D88C]"
               />
             </div>
             <div>
               <label
                 htmlFor="detail-actor"
-                className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+                className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
               >
                 饰演演员 / 配音
               </label>
@@ -2523,7 +2523,7 @@ function DetailDrawerShell({
                 type="text"
                 value={portrayedBy}
                 onChange={(e) => setPortrayedBy(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:focus:border-[#D4AF6A]"
+                className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:focus:border-[#F6D88C]"
               />
             </div>
           </div>
@@ -2531,7 +2531,7 @@ function DetailDrawerShell({
           <div>
             <label
               htmlFor="detail-char-bio"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
             >
               人物小传（角色背景与生平）
             </label>
@@ -2541,14 +2541,14 @@ function DetailDrawerShell({
               value={charBio}
               onChange={(e) => setCharBio(e.target.value)}
               placeholder="填写角色背景故事、性格演变或人物脉络…"
-              className="mt-1.5 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 py-2.5 text-[16px] leading-relaxed text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:text-sm dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+              className="mt-1.5 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 py-2.5 text-[16px] leading-relaxed text-[#3B2640] focus:border-[#C25686] focus:outline-none md:text-sm dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
             />
           </div>
 
           <div>
             <label
               htmlFor="detail-cover"
-              className="block text-[13px] font-medium text-[#4B453E] md:text-xs dark:text-[#C4BCB0]"
+              className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]"
             >
               自定义角色剧照链接（自动服务端直连代理）
             </label>
@@ -2558,7 +2558,7 @@ function DetailDrawerShell({
               value={coverUrlInput}
               onChange={(e) => setCoverUrlInput(e.target.value)}
               placeholder="https://..."
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#DCD6CB] bg-white px-3.5 font-mono text-[16px] text-[#1A1816] focus:border-[#1A1816] focus:outline-none md:h-11 md:text-xs dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:placeholder:text-[#8E8578] dark:focus:border-[#D4AF6A]"
+              className="mt-1.5 h-12 w-full rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 font-mono text-[16px] text-[#3B2640] focus:border-[#C25686] focus:outline-none md:h-11 md:text-xs dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:placeholder:text-[#8E7AA8] dark:focus:border-[#F6D88C]"
             />
           </div>
         </div>
@@ -2576,12 +2576,12 @@ function DetailDrawerShell({
   );
 
   const deleteActionBlock = (
-    <div className="mt-5 flex items-center justify-between border-t border-[#E4DFD5] pt-3 dark:border-[#2E2924]">
+    <div className="mt-5 flex items-center justify-between border-t border-[#EFE0EE] pt-3 dark:border-[#3D3158]">
       {!confirmDelete ? (
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[13px] font-medium text-[#7A7268] hover:text-[#B43B2B] cursor-pointer md:min-h-[42px] md:text-xs dark:text-[#A59D90] dark:hover:text-[#F28C7B]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[13px] font-medium text-[#8E6F94] hover:text-[#BD4E82] cursor-pointer md:min-h-[42px] md:text-xs dark:text-[#A894BC] dark:hover:text-[#F6B4D6]"
         >
           <Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden="true" />
           移除此藏品
@@ -2591,14 +2591,14 @@ function DetailDrawerShell({
           <button
             type="button"
             onClick={() => void handleConfirmDelete()}
-            className="min-h-[42px] rounded-xl bg-[#B43B2B] px-4 text-[13px] font-medium text-white cursor-pointer md:min-h-[40px] md:text-xs"
+            className="min-h-[42px] rounded-xl bg-[#BD4E82] px-4 text-[13px] font-medium text-[#FFFBFD] cursor-pointer md:min-h-[40px] md:text-xs"
           >
             确认移除
           </button>
           <button
             type="button"
             onClick={() => setConfirmDelete(false)}
-            className="min-h-[42px] rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[13px] text-[#4B453E] cursor-pointer md:min-h-[40px] md:text-xs dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#C4BCB0]"
+            className="min-h-[42px] rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[13px] text-[#7D5F84] cursor-pointer md:min-h-[40px] md:text-xs dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#BBA7CE]"
           >
             取消
           </button>
@@ -2643,7 +2643,7 @@ function DetailDrawerShell({
         data-state={phase}
         data-wide-mode={useWideLayout ? 'true' : 'false'}
         data-tab-mode={tabInteractionMode}
-        className={`archive-sidebar-panel relative flex h-[94dvh] max-h-[94dvh] w-full max-w-full flex-col overflow-hidden rounded-t-3xl bg-[#F7F5F0] shadow-[0_-14px_34px_-12px_rgba(20,16,12,0.28)] [contain:layout_style] will-change-transform transition-[max-width] duration-200 md:h-full md:max-h-full md:max-w-[600px] md:rounded-none md:border-l md:border-[#DFD9CD] md:shadow-[-18px_0_38px_-14px_rgba(20,16,12,0.24)] dark:bg-[#141210] ${
+        className={`archive-sidebar-panel relative flex h-[94dvh] max-h-[94dvh] w-full max-w-full flex-col overflow-hidden rounded-t-3xl bg-[#FCF7FB] shadow-[0_-14px_34px_-12px_rgba(112,62,126,0.22)] [contain:layout_style] will-change-transform transition-[max-width] duration-200 md:h-full md:max-h-full md:max-w-[600px] md:rounded-none md:border-l md:border-[#ECD9EA] md:shadow-[-18px_0_38px_-14px_rgba(112,62,126,0.2)] dark:bg-[#171224] dark:md:border-[#3A2E54] ${
           wideMode ? 'lg:max-w-[1140px] xl:max-w-[1200px]' : ''
         } ${motionClasses.panel}`}
       >
@@ -2671,17 +2671,17 @@ function DetailDrawerShell({
             className="flex shrink-0 justify-center pt-2 pb-0.5 md:hidden"
             aria-hidden="true"
           >
-            <div className="h-1 w-9 rounded-full bg-[#D3CCC0] dark:bg-[#423B33]" />
+            <div className="h-1 w-9 rounded-full bg-[#E1C9E2] dark:bg-[#493B66]" />
           </div>
 
           {/* Sticky Sheet Header: Compact Icon Row on Mobile, Full Toolbar on Desktop */}
           {isMobileViewport ? (
             <div
               data-testid="mobile-compact-header"
-              className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E6E0D5]/80 bg-[#F7F5F0]/95 px-3.5 py-1.5 dark:border-[#2C2721] dark:bg-[#141210]/95"
+              className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFE0EE]/90 bg-[#FCF7FB]/95 px-3.5 py-1.5 dark:border-[#34294D] dark:bg-[#171224]/95"
             >
-              <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-[#7A7268] dark:text-[#9A9184]">
-                <span className="truncate font-medium text-[#4B453E] dark:text-[#C8C0B4]">
+              <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-[#8E6F94] dark:text-[#B49FC8]">
+                <span className="truncate font-medium text-[#4A3052] dark:text-[#E9DCF6]">
                   {CATEGORY_LABELS[item.category]}藏卡
                 </span>
                 {positionLabel && (
@@ -2704,7 +2704,7 @@ function DetailDrawerShell({
                       onClick={handlePrevItem}
                       aria-label="上一张藏卡"
                       title="上一张"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#4B453E] transition-colors hover:bg-[#EAE4D9] active:bg-[#E2DBCE] disabled:opacity-30 cursor-pointer dark:text-[#C4BCB0] dark:hover:bg-[#26221D]"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] active:bg-[#F3E2F4] disabled:opacity-30 cursor-pointer dark:text-[#BBA7CE] dark:hover:bg-[#2A2040]"
                     >
                       <ChevronLeft className="h-[18px] w-[18px]" />
                     </button>
@@ -2715,13 +2715,13 @@ function DetailDrawerShell({
                       onClick={handleNextItem}
                       aria-label="下一张藏卡"
                       title="下一张"
-                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#4B453E] transition-colors hover:bg-[#EAE4D9] active:bg-[#E2DBCE] disabled:opacity-30 cursor-pointer dark:text-[#C4BCB0] dark:hover:bg-[#26221D]"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] active:bg-[#F3E2F4] disabled:opacity-30 cursor-pointer dark:text-[#BBA7CE] dark:hover:bg-[#2A2040]"
                     >
                       <ChevronRight className="h-[18px] w-[18px]" />
                     </button>
                     <span
                       aria-hidden="true"
-                      className="mx-0.5 h-4 w-px bg-[#DFD8CC] dark:bg-[#322C25]"
+                      className="mx-0.5 h-4 w-px bg-[#ECD6EA] dark:bg-[#3D3158]"
                     />
                   </>
                 )}
@@ -2740,8 +2740,8 @@ function DetailDrawerShell({
                     title={isPinnedToShowcase ? '已置顶展位' : '置顶展位'}
                     className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors cursor-pointer ${
                       isPinnedToShowcase
-                        ? 'bg-[#1A1816] text-[#F2D68A] ring-1 ring-[#C9A45C]/55 dark:bg-[#E4C37A] dark:text-[#141210]'
-                        : 'text-[#5A534B] hover:bg-[#EAE4D9] hover:text-[#1A1816] dark:text-[#B8AFA2] dark:hover:bg-[#26221D] dark:hover:text-[#F3EFE6]'
+                        ? 'bg-gradient-to-r from-[#D45E94] to-[#B058B8] text-[#FFFBFD] ring-1 ring-[#F6D88C]/60 dark:from-[#E5BE6C] dark:to-[#DDA86B] dark:text-[#231438]'
+                        : 'text-[#7D5F84] hover:bg-[#FAF2FA] hover:text-[#BD4E82] dark:text-[#BBA7CE] dark:hover:bg-[#2A2040] dark:hover:text-[#F6D88C]'
                     }`}
                   >
                     <Pin
@@ -2758,7 +2758,7 @@ function DetailDrawerShell({
                     onClick={() => onOpenCardModal(item)}
                     aria-label="以实体藏卡模式赏析"
                     title="实体藏卡"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#9A6E1C] transition-colors hover:bg-[#EAE4D9] hover:text-[#7A5412] cursor-pointer dark:text-[#E4C37A] dark:hover:bg-[#26221D]"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#9B6B22] transition-colors hover:bg-[#FAF2FA] hover:text-[#BD4E82] cursor-pointer dark:text-[#F6D88C] dark:hover:bg-[#2A2040]"
                   >
                     <Layers className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -2769,7 +2769,7 @@ function DetailDrawerShell({
                   onClick={onClose}
                   aria-label="关闭档案详情"
                   title="关闭"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#5A534B] transition-colors hover:bg-[#EAE4D9] hover:text-[#1A1816] cursor-pointer dark:text-[#B8AFA2] dark:hover:bg-[#26221D] dark:hover:text-[#F3EFE6]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] hover:text-[#3B2640] cursor-pointer dark:text-[#BBA7CE] dark:hover:bg-[#2A2040] dark:hover:text-[#FAF4FC]"
                 >
                   <X className="h-[18px] w-[18px]" />
                 </button>
@@ -2777,22 +2777,22 @@ function DetailDrawerShell({
             </div>
           ) : (
             <div
-              className={`flex shrink-0 items-center justify-between gap-2 bg-[#F7F5F0]/95 px-4 py-1.5 min-[420px]:px-5 md:border-b md:border-[#E4DFD5] md:py-2.5 dark:bg-[#141210]/95 dark:md:border-[#2E2924] ${
+              className={`flex shrink-0 items-center justify-between gap-2 bg-[#FCF7FB]/95 px-4 py-1.5 min-[420px]:px-5 md:border-b md:border-[#EFE0EE] md:py-2.5 dark:bg-[#171224]/95 dark:md:border-[#34294D] ${
                 item.category === 'film' || Boolean(item.progress)
-                  ? 'border-b border-[#EAE4D9]/55 dark:border-[#25211C]'
-                  : 'border-b border-[#E4DFD5] dark:border-[#2E2924]'
+                  ? 'border-b border-[#EFE0EE]/70 dark:border-[#2E2444]'
+                  : 'border-b border-[#EFE0EE] dark:border-[#34294D]'
               }`}
             >
               <div className="min-w-0 flex-1 overflow-hidden">
                 <div
                   key={item.id}
-                  className={`flex min-w-0 items-center gap-1.5 font-mono text-[12px] tabular-nums text-[#625C54] sm:gap-2 dark:text-[#A59D90] ${
+                  className={`flex min-w-0 items-center gap-1.5 font-mono text-[12px] tabular-nums text-[#8E6F94] sm:gap-2 dark:text-[#BBA7CE] ${
                     hasSwitchedItem && !prefersReducedMotion
                       ? 'detail-content-switch-neutral'
                       : ''
                   }`}
                 >
-                  <span className="shrink-0 font-semibold text-[#1A1816] dark:text-[#F3EFE6]">
+                  <span className="shrink-0 font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
                     {item.accessionNo}
                   </span>
                   <span aria-hidden="true" className="hidden min-[420px]:inline">
@@ -2804,7 +2804,7 @@ function DetailDrawerShell({
                   {positionLabel && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="shrink-0 text-[#8C857B] dark:text-[#9A9184]">
+                      <span className="shrink-0 text-[#9B6B22] dark:text-[#F6D88C]">
                         {positionLabel}
                       </span>
                     </>
@@ -2813,7 +2813,7 @@ function DetailDrawerShell({
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {(onPrevItem || onNextItem) && (
-                  <div className="mr-0.5 flex items-center rounded-xl border border-[#E0D9CD] bg-white p-0.5 dark:border-[#3A342D] dark:bg-[#1D1A17]">
+                  <div className="mr-0.5 flex items-center rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] p-0.5 dark:border-[#493A68] dark:bg-[#221A34]">
                     <button
                       type="button"
                       data-testid="drawer-prev-item-btn"
@@ -2821,7 +2821,7 @@ function DetailDrawerShell({
                       onClick={handlePrevItem}
                       aria-label="上一件藏品"
                       title="上一件藏品 (←)"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4B453E] transition-colors hover:bg-[#F3EFE8] hover:text-[#1A1816] disabled:opacity-35 cursor-pointer dark:text-[#C4BCB0] dark:hover:bg-[#2C2721] dark:hover:text-[#F3EFE6]"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] hover:text-[#BD4E82] disabled:opacity-35 cursor-pointer dark:text-[#BBA7CE] dark:hover:bg-[#2E2346] dark:hover:text-[#F6D88C]"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -2832,7 +2832,7 @@ function DetailDrawerShell({
                       onClick={handleNextItem}
                       aria-label="下一件藏品"
                       title="下一件藏品 (→)"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4B453E] transition-colors hover:bg-[#F3EFE8] hover:text-[#1A1816] disabled:opacity-35 cursor-pointer dark:text-[#C4BCB0] dark:hover:bg-[#2C2721] dark:hover:text-[#F3EFE6]"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] hover:text-[#BD4E82] disabled:opacity-35 cursor-pointer dark:text-[#BBA7CE] dark:hover:bg-[#2E2346] dark:hover:text-[#F6D88C]"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -2847,8 +2847,8 @@ function DetailDrawerShell({
                   title={wideMode ? '切换回侧栏模式' : '展开为宽屏杂志展厅'}
                   className={`hidden h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors lg:inline-flex ${
                     wideMode
-                      ? 'border-[#1A1816] bg-[#1A1816] text-[#F5F1E8] dark:border-[#E4C37A] dark:bg-[#2A241A] dark:text-[#F5DC9B]'
-                      : 'border-[#DCD6CB] bg-white text-[#4B453E] hover:border-[#1A1816] hover:text-[#1A1816] dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]'
+                      ? 'border-[#C25686] bg-gradient-to-r from-[#D45E94] to-[#B058B8] text-[#FFFBFD] dark:border-[#F6D88C] dark:bg-[#2D2146] dark:text-[#F6D88C]'
+                      : 'border-[#E8D2E8] bg-[#FFFBFD] text-[#7D5F84] hover:border-[#DDA86B] hover:text-[#BD4E82] dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#BBA7CE] dark:hover:border-[#F6D88C] dark:hover:text-[#FAF4FC]'
                   }`}
                 >
                   {wideMode ? (
@@ -2876,8 +2876,8 @@ function DetailDrawerShell({
                     }
                     className={`inline-flex h-9 items-center gap-1 rounded-xl border px-2.5 text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors md:text-xs ${
                       isPinnedToShowcase
-                        ? 'border-[#1A1816] bg-[#1A1816] text-[#F5DC9B] dark:border-[#D4AF6A] dark:bg-[#2A241A] dark:text-[#F5DC9B]'
-                        : 'border-[#DCD6CB] bg-white text-[#1A1816] hover:border-[#1A1816] dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:hover:border-[#D4AF6A]'
+                        ? 'border-[#C25686] bg-gradient-to-r from-[#D45E94] to-[#B058B8] text-[#FFFBFD] dark:border-[#F6D88C] dark:bg-[#2D2146] dark:text-[#F6D88C]'
+                        : 'border-[#E8D2E8] bg-[#FFFBFD] text-[#3B2640] hover:border-[#DDA86B] hover:text-[#BD4E82] dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:hover:border-[#F6D88C]'
                     }`}
                   >
                     <Pin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2894,10 +2894,10 @@ function DetailDrawerShell({
                     type="button"
                     onClick={() => onOpenCardModal(item)}
                     aria-label="以实体藏卡模式赏析"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DCD6CB] bg-white px-2.5 text-[13px] font-medium text-[#1A1816] whitespace-nowrap cursor-pointer transition-colors hover:border-[#1A1816] sm:px-3 md:text-xs dark:border-[#3A342D] dark:bg-[#1D1A17] dark:text-[#F3EFE6] dark:hover:border-[#D4AF6A]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-2.5 text-[13px] font-medium text-[#3B2640] whitespace-nowrap cursor-pointer transition-colors hover:border-[#DDA86B] hover:text-[#BD4E82] sm:px-3 md:text-xs dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#FAF4FC] dark:hover:border-[#F6D88C]"
                   >
                     <Layers
-                      className="h-3.5 w-3.5 text-[#A67C37] dark:text-[#E4C37A]"
+                      className="h-3.5 w-3.5 text-[#C78F3E] dark:text-[#F6D88C]"
                       aria-hidden="true"
                     />
                     <span>藏卡</span>
@@ -2908,7 +2908,7 @@ function DetailDrawerShell({
                   onClick={onClose}
                   aria-label="关闭档案详情"
                   title="关闭 (Esc)"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#625C54] transition-colors hover:bg-[#EAE4D9] hover:text-[#1A1816] cursor-pointer sm:h-10 sm:w-10 dark:text-[#A59D90] dark:hover:bg-[#2A2520] dark:hover:text-[#F3EFE6]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-[#7D5F84] transition-colors hover:bg-[#FAF2FA] hover:text-[#3B2640] cursor-pointer sm:h-10 sm:w-10 dark:text-[#BBA7CE] dark:hover:bg-[#2A2040] dark:hover:text-[#FAF4FC]"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -2923,7 +2923,7 @@ function DetailDrawerShell({
             role="tablist"
             aria-label="藏卡详情分区"
             data-testid="dossier-section-nav"
-            className="grid shrink-0 grid-cols-4 border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-2 dark:border-[#2E2924] dark:bg-[#141210]/95"
+            className="grid shrink-0 grid-cols-4 border-b border-[#EFE0EE] bg-[#FCF7FB]/95 px-2 dark:border-[#34294D] dark:bg-[#171224]/95"
           >
             {sectionTabs.map((tab) => {
               const isActive = activeSection === tab.id;
@@ -2940,23 +2940,23 @@ function DetailDrawerShell({
                   onClick={() => handleJumpToSection(tab.id)}
                   className={`relative flex min-h-[40px] items-center justify-center gap-0.5 px-1 text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-[#1A1816] dark:text-[#F5F1E8]'
+                      ? 'text-[#42264B] dark:text-[#FAF2FE]'
                       : isUnsavedNotes
-                        ? 'text-[#B43B2B] dark:text-[#F28C7B]'
-                        : 'text-[#6E675E] active:text-[#1A1816] dark:text-[#9A9184] dark:active:text-[#F3EFE6]'
+                        ? 'text-[#C25686] dark:text-[#F4A6CE]'
+                        : 'text-[#8C6D92] active:text-[#42264B] dark:text-[#A995C0] dark:active:text-[#FAF2FE]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {isUnsavedNotes && (
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B43B2B] dark:bg-[#EB7865]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9699D] dark:bg-[#F4A6CE]"
                     />
                   )}
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#B43B2B] dark:bg-[#E4C37A]"
+                      className="absolute inset-x-3 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#E478AB] via-[#C36AB9] to-[#9478E4]"
                     />
                   )}
                 </button>
@@ -2967,7 +2967,7 @@ function DetailDrawerShell({
           <nav
             aria-label="档案快捷定位"
             data-testid="dossier-section-nav"
-            className="no-scrollbar relative flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#E4DFD5] bg-[#F7F5F0]/95 px-4 min-[420px]:px-5 md:bg-[#FAF8F3] dark:border-[#2E2924] dark:bg-[#141210]/95 dark:md:bg-[#191613]"
+            className="no-scrollbar relative flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#EFE0EE] bg-[#FCF7FB]/95 px-4 min-[420px]:px-5 md:bg-[#FAF2FA]/90 dark:border-[#34294D] dark:bg-[#171224]/95 dark:md:bg-[#1C152B]"
           >
             {sectionTabs.map((tab) => {
               const isActive = activeSection === tab.id;
@@ -2981,22 +2981,22 @@ function DetailDrawerShell({
                   onClick={() => handleJumpToSection(tab.id)}
                   className={`relative min-h-[34px] shrink-0 px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer md:min-h-[38px] ${
                     isActive
-                      ? 'text-[#1A1816] dark:text-[#F5F1E8]'
+                      ? 'text-[#3B2640] dark:text-[#FAF4FC]'
                       : isUnsavedNotes
-                        ? 'text-[#B43B2B] dark:text-[#F28C7B]'
-                        : 'text-[#6E675E] hover:text-[#1A1816] dark:text-[#A59D90] dark:hover:text-[#F3EFE6]'
+                        ? 'text-[#BD4E82] dark:text-[#F6B4D6]'
+                        : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#BBA7CE] dark:hover:text-[#FAF4FC]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {typeof tab.count === 'number' && tab.count > 0 && (
-                    <span className="ml-1 font-mono text-[11px] tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+                    <span className="ml-1 font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                       {tab.count}
                     </span>
                   )}
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#B43B2B] dark:bg-[#E4C37A]"
+                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#E478AB] via-[#D9A756] to-[#9478E4]"
                     />
                   )}
                 </button>
@@ -3006,7 +3006,7 @@ function DetailDrawerShell({
             <div
               ref={progressBarRef}
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-[#B43B2B]/55 transition-[width] duration-100 ease-out dark:bg-[#E4C37A]/60"
+              className="pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-gradient-to-r from-[#D45E94] to-[#DDA86B] transition-[width] duration-100 ease-out dark:from-[#F0A0C8] dark:to-[#F6D88C]"
               style={{ width: '0%' }}
             />
           </nav>
@@ -3069,7 +3069,7 @@ function DetailDrawerShell({
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]"
                       >
-                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(201,164,92,0.18),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(212,175,106,0.22),transparent_65%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,148,196,0.22),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(246,216,140,0.2),transparent_65%)]" />
                         {item.coverUrl && (
                           <img
                             src={item.coverUrl}
@@ -3079,7 +3079,7 @@ function DetailDrawerShell({
                             className="h-full w-full scale-110 object-cover opacity-[0.18] blur-2xl saturate-125 dark:opacity-[0.26]"
                           />
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/22 via-[#F7F5F0]/74 to-[#F7F5F0] dark:from-[#141210]/26 dark:via-[#141210]/76 dark:to-[#141210]" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#FCF7FB]/22 via-[#FCF7FB]/74 to-[#FCF7FB] dark:from-[#171224]/26 dark:via-[#171224]/76 dark:to-[#171224]" />
                       </div>
 
                       {/* Centered Protagonist Collectible Card */}
@@ -3088,7 +3088,7 @@ function DetailDrawerShell({
                         className="relative mx-auto w-[212px]"
                       >
                         <div
-                          className={`collectible-card-frame ${cardArchetypeClass} p-2 shadow-[0_18px_38px_-16px_rgba(24,18,12,0.44)] dark:shadow-[0_22px_44px_-16px_rgba(0,0,0,0.82)]`}
+                          className={`collectible-card-frame ${cardArchetypeClass} p-2 shadow-[0_18px_38px_-16px_rgba(128,74,154,0.36)] dark:shadow-[0_22px_44px_-16px_rgba(8,4,22,0.82)]`}
                         >
                           <button
                             type="button"
@@ -3105,7 +3105,7 @@ function DetailDrawerShell({
                                 ? `放大赏析「${item.title}」藏卡封面`
                                 : `为「${item.title}」选择封面`
                             }
-                            className="gallery-cover-frame group relative block w-full overflow-hidden rounded-[9px] border border-[#DDD5C6] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B43B2B] dark:border-[#3A342C]"
+                            className="gallery-cover-frame group relative block w-full overflow-hidden rounded-[9px] border border-[#E8D2E8] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BD4E82] dark:border-[#493A68]"
                           >
                             <ArchivalImage
                               src={item.coverUrl}
@@ -3119,7 +3119,7 @@ function DetailDrawerShell({
                             {/* Card Corner 1: Accession Number (Top-Left) */}
                             <span
                               data-testid="mobile-card-corner-accession"
-                              className="pointer-events-none absolute top-2 left-2 rounded-md border border-white/15 bg-[#161310]/76 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] tabular-nums text-[#F5F1E8] backdrop-blur-xs"
+                              className="pointer-events-none absolute top-2 left-2 rounded-md border border-[#F6D88C]/30 bg-[#25173B]/78 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] tabular-nums text-[#FFF8FC] backdrop-blur-xs"
                             >
                               {item.accessionNo}
                             </span>
@@ -3129,10 +3129,10 @@ function DetailDrawerShell({
                               data-testid="mobile-card-corner-rarity"
                               className={`pointer-events-none absolute top-2 right-2 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] backdrop-blur-xs ${
                                 cardMeta.archetype === 'favorite'
-                                  ? 'border-[#E4C37A]/55 bg-[#161310]/82 text-[#F3D68C]'
+                                  ? 'border-[#F6D88C]/60 bg-[#25173B]/84 text-[#F6D88C]'
                                   : cardMeta.archetype === 'character'
-                                    ? 'border-[#6AB2A6]/55 bg-[#161310]/82 text-[#93D5C9]'
-                                    : 'border-white/20 bg-[#161310]/76 text-[#EFEAE0]'
+                                    ? 'border-[#D4B4F8]/55 bg-[#25173B]/84 text-[#E6CEFF]'
+                                    : 'border-[#F6B4D6]/45 bg-[#25173B]/80 text-[#FFE2F1]'
                               }`}
                             >
                               {cardMeta.rarityCode}
@@ -3141,7 +3141,7 @@ function DetailDrawerShell({
                             {item.coverUrl && (
                               <span
                                 aria-hidden="true"
-                                className="pointer-events-none absolute right-2 bottom-2 flex h-6 w-6 items-center justify-center rounded-md border border-white/18 bg-[#191613]/68 text-[#F5F1E8] backdrop-blur-xs"
+                                className="pointer-events-none absolute right-2 bottom-2 flex h-6 w-6 items-center justify-center rounded-md border border-[#F6D88C]/30 bg-[#25173B]/72 text-[#FFF8FC] backdrop-blur-xs"
                               >
                                 <Maximize2 className="h-3 w-3" />
                               </span>
@@ -3154,22 +3154,22 @@ function DetailDrawerShell({
                       <div className="relative mt-4 px-1 text-center">
                         <h2
                           id="detail-drawer-title"
-                          className="font-editorial text-[26px] font-medium leading-[1.2] tracking-[0.02em] text-[#1A1816] dark:text-[#F5F1E8]"
+                          className="font-editorial text-[26px] font-medium leading-[1.2] tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]"
                         >
                           {charTitleParts.primaryName}
                         </h2>
                         {isCharacter && charTitleParts.secondaryAlias && (
-                          <p className="mt-0.5 text-[13.5px] font-medium text-[#524C44] dark:text-[#C4BCB0]">
+                          <p className="mt-0.5 text-[13.5px] font-medium text-[#7D5F84] dark:text-[#BBA7CE]">
                             {charTitleParts.secondaryAlias}
                           </p>
                         )}
                         {item.originalTitle && (
-                          <p className="mt-1 text-[13px] tracking-[0.015em] text-[#7A7268] dark:text-[#A59D90]">
+                          <p className="mt-1 text-[13px] tracking-[0.015em] text-[#8E6F94] dark:text-[#A894BC]">
                             {item.originalTitle}
                           </p>
                         )}
                         {isCharacter ? (
-                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-[#5C554C] dark:text-[#B8AFA2]">
+                          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-[#7D5F84] dark:text-[#BBA7CE]">
                             {(item.relatedWorkTitle || linkedWorkItem) && (
                               <span>
                                 出处：
@@ -3177,12 +3177,12 @@ function DetailDrawerShell({
                                   <button
                                     type="button"
                                     onClick={() => onSelectRelated(linkedWorkItem)}
-                                    className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 dark:text-[#F3EFE6] dark:decoration-[#5A5247]"
+                                    className="font-medium text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 dark:text-[#FAF4FC] dark:decoration-[#66508A]"
                                   >
                                     《{linkedWorkItem.title}》
                                   </button>
                                 ) : (
-                                  <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                                  <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                                     《{item.relatedWorkTitle}》
                                   </span>
                                 )}
@@ -3195,12 +3195,12 @@ function DetailDrawerShell({
                                   <button
                                     type="button"
                                     onClick={() => onSelectRelated(linkedActorItem)}
-                                    className="font-medium text-[#1A1816] underline decoration-[#CFC7B9] underline-offset-4 dark:text-[#F3EFE6] dark:decoration-[#5A5247]"
+                                    className="font-medium text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 dark:text-[#FAF4FC] dark:decoration-[#66508A]"
                                   >
                                     {linkedActorItem.title}
                                   </button>
                                 ) : (
-                                  <span className="font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                                  <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                                     {item.portrayedBy}
                                   </span>
                                 )}
@@ -3209,7 +3209,7 @@ function DetailDrawerShell({
                           </div>
                         ) : (
                           mobileSubtitleText && (
-                            <p className="mt-1.5 text-[12.5px] text-[#5C554C] dark:text-[#B8AFA2]">
+                            <p className="mt-1.5 text-[12.5px] text-[#7D5F84] dark:text-[#BBA7CE]">
                               {mobileSubtitleText}
                             </p>
                           )
@@ -3218,7 +3218,7 @@ function DetailDrawerShell({
                         {/* Single Compact Rating & Collection Status Row (Shown ONCE) */}
                         <div
                           data-testid="mobile-compact-rating-status"
-                          className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] text-[#5C554C] dark:text-[#C4BCB0]"
+                          className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] text-[#7D5F84] dark:text-[#BBA7CE]"
                         >
                           <span
                             className="inline-flex items-center gap-0.5"
@@ -3231,20 +3231,20 @@ function DetailDrawerShell({
                                 key={starVal}
                                 className={`h-3.5 w-3.5 ${
                                   starVal <= item.rating
-                                    ? 'fill-[#B43B2B] text-[#B43B2B] dark:fill-[#EB7865] dark:text-[#EB7865]'
-                                    : 'text-[#D3CBBF] dark:text-[#453E36]'
+                                    ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                                    : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
                                 }`}
                                 aria-hidden="true"
                               />
                             ))}
-                            <span className="ml-1 font-mono text-[12px] font-medium tabular-nums text-[#3A3530] dark:text-[#EAE3D6]">
+                            <span className="ml-1 font-mono text-[12px] font-medium tabular-nums text-[#3B2640] dark:text-[#FAF4FC]">
                               {item.rating > 0 ? `${item.rating}.0` : '未评'}
                             </span>
                           </span>
 
                           <span
                             aria-hidden="true"
-                            className="text-[#CFC7B9] dark:text-[#4D453C]"
+                            className="text-[#DFB7D9] dark:text-[#5B487E]"
                           >
                             ·
                           </span>
@@ -3252,8 +3252,8 @@ function DetailDrawerShell({
                           <span
                             className={`font-medium ${
                               item.status === 'favorite'
-                                ? 'text-[#8E6523] dark:text-[#E4C37A]'
-                                : 'text-[#3A3530] dark:text-[#EAE3D6]'
+                                ? 'text-[#BD4E82] dark:text-[#F6D88C]'
+                                : 'text-[#3B2640] dark:text-[#FAF4FC]'
                             }`}
                           >
                             {getStatusLabel(item.status, item.category)}
@@ -3263,11 +3263,11 @@ function DetailDrawerShell({
                             <>
                               <span
                                 aria-hidden="true"
-                                className="text-[#CFC7B9] dark:text-[#4D453C]"
+                                className="text-[#DFB7D9] dark:text-[#5B487E]"
                               >
                                 ·
                               </span>
-                              <span className="font-mono text-[11.5px] tabular-nums text-[#7A7268] dark:text-[#A59D90]">
+                              <span className="font-mono text-[11.5px] tabular-nums text-[#8E6F94] dark:text-[#A894BC]">
                                 {formatProgressCompact(item.progress)}
                               </span>
                             </>
@@ -3291,7 +3291,7 @@ function DetailDrawerShell({
                     {/* End-of-Dossier Archival Completeness & Source Ledger */}
                     <div
                       data-testid="mobile-overview-footer-ledger"
-                      className="mt-6 border-t border-[#E6E0D5] pt-4 dark:border-[#2C2721]"
+                      className="mt-6 border-t border-[#EFE0EE] pt-4 dark:border-[#3D3158]"
                     >
                       {completenessStripBlock}
                       {accessionLedgerBlock}
@@ -3345,9 +3345,9 @@ function DetailDrawerShell({
                       data-testid="linked-relations-section"
                     >
                       <div className="flex items-center justify-between">
-                        <h3 className="text-[12px] font-medium tracking-[0.08em] text-[#6E675E] dark:text-[#A59D90]">
+                        <h3 className="text-[12px] font-medium tracking-[0.08em] text-[#7D5F84] dark:text-[#BBA7CE]">
                           已关联馆藏
-                          <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+                          <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                             {relatedItems.length}
                           </span>
                         </h3>
@@ -3373,7 +3373,7 @@ function DetailDrawerShell({
                         <button
                           type="button"
                           onClick={handleJumpToEditNotes}
-                          className="inline-flex min-h-[32px] items-center gap-1 text-[12px] font-medium text-[#7A7268] transition-colors hover:text-[#B43B2B] cursor-pointer dark:text-[#A59D90] dark:hover:text-[#E4C37A]"
+                          className="inline-flex min-h-[32px] items-center gap-1 text-[12px] font-medium text-[#7D5F84] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#BBA7CE] dark:hover:text-[#F6D88C]"
                         >
                           <PencilLine className="h-3 w-3" aria-hidden="true" />
                           <span>去「手记与编辑」管理标签</span>
@@ -3386,7 +3386,7 @@ function DetailDrawerShell({
                       <section
                         aria-label="联网演职员与角色发现"
                         data-testid="online-relations-section"
-                        className="overflow-hidden rounded-2xl border border-[#E4DFD5] bg-[#FFFDF9] dark:border-[#302B25] dark:bg-[#1B1815]"
+                        className="royal-court-card overflow-hidden rounded-2xl"
                       >
                         <button
                           type="button"
@@ -3395,15 +3395,15 @@ function DetailDrawerShell({
                           onClick={() =>
                             setMobileOnlineRelationsOpen((prev) => !prev)
                           }
-                          className="flex min-h-[50px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F7F3EB] cursor-pointer dark:hover:bg-[#231F1A]"
+                          className="flex min-h-[50px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[#FAF2FA] cursor-pointer dark:hover:bg-[#2A2040]"
                         >
                           <div className="min-w-0">
-                            <span className="block text-[13.5px] font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                            <span className="block text-[13.5px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                               {item.category === 'film'
                                 ? '联网演职员与登场角色'
                                 : '联网参演作品与角色'}
                             </span>
-                            <span className="mt-0.5 block text-[11.5px] text-[#7A7268] dark:text-[#9A9184]">
+                            <span className="mt-0.5 block text-[11.5px] text-[#8E6F94] dark:text-[#A894BC]">
                               {relationsLoading && totalOnlineCount === 0
                                 ? '正在检索公开资料库…'
                                 : totalOnlineCount > 0
@@ -3411,7 +3411,7 @@ function DetailDrawerShell({
                                   : '点击展开联网检索名单'}
                             </span>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#7A7268] dark:text-[#A59D90]">
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#8E6F94] dark:text-[#BBA7CE]">
                             <span>{mobileOnlineRelationsOpen ? '收起' : '展开'}</span>
                             <ChevronDown
                               className={`h-4 w-4 transition-transform duration-200 ${
@@ -3423,7 +3423,7 @@ function DetailDrawerShell({
                         </button>
 
                         {mobileOnlineRelationsOpen && (
-                          <div className="border-t border-[#ECE6DA] px-3.5 py-3 dark:border-[#2E2924]">
+                          <div className="border-t border-[#EFE0EE] px-3.5 py-3 dark:border-[#3D3158]">
                             {onlineRelationsInnerBlock}
                           </div>
                         )}
@@ -3433,26 +3433,26 @@ function DetailDrawerShell({
                     {/* 4. Collapsed Disclosure: Manual Link & Quick Create */}
                     <section
                       aria-label="手动关联与建档"
-                      className="overflow-hidden rounded-2xl border border-[#E4DFD5] bg-[#FFFDF9] dark:border-[#302B25] dark:bg-[#1B1815]"
+                      className="royal-court-card overflow-hidden rounded-2xl"
                     >
                       <button
                         type="button"
                         data-testid="mobile-manual-link-toggle"
                         aria-expanded={mobileManualLinkOpen}
                         onClick={() => setMobileManualLinkOpen((prev) => !prev)}
-                        className="flex min-h-[50px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[#F7F3EB] cursor-pointer dark:hover:bg-[#231F1A]"
+                        className="flex min-h-[50px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-[#FAF2FA] cursor-pointer dark:hover:bg-[#2A2040]"
                       >
                         <div className="min-w-0">
-                          <span className="block text-[13.5px] font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                          <span className="block text-[13.5px] font-medium text-[#3B2640] dark:text-[#FAF4FC]">
                             手动关联与建档
                           </span>
-                          <span className="mt-0.5 block text-[11.5px] text-[#7A7268] dark:text-[#9A9184]">
+                          <span className="mt-0.5 block text-[11.5px] text-[#8E6F94] dark:text-[#A894BC]">
                             {smartRecommendations.length > 0
                               ? `有 ${smartRecommendations.length} 项馆内推荐关联 · 也可手动建档`
                               : '关联已有藏品或手动新建相关档案'}
                           </span>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#7A7268] dark:text-[#A59D90]">
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#8E6F94] dark:text-[#BBA7CE]">
                           <span>{mobileManualLinkOpen ? '收起' : '展开'}</span>
                           <ChevronDown
                             className={`h-4 w-4 transition-transform duration-200 ${
@@ -3464,7 +3464,7 @@ function DetailDrawerShell({
                       </button>
 
                       {mobileManualLinkOpen && (
-                        <div className="border-t border-[#ECE6DA] px-3.5 pb-3.5 pt-1 dark:border-[#2E2924]">
+                        <div className="border-t border-[#EFE0EE] px-3.5 pb-3.5 pt-1 dark:border-[#3D3158]">
                           {smartAndManualLinkBlock}
                           {!isCharacter && quickCreateButtonsBlock}
                         </div>
@@ -3482,7 +3482,7 @@ function DetailDrawerShell({
                     data-testid="mobile-tabpanel-notes"
                   >
                     {/* Cover Manager Row */}
-                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E4DFD5] bg-[#FFFDF9] p-3 dark:border-[#302B25] dark:bg-[#1B1815]">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECD9EA] bg-gradient-to-r from-[#FFFFFF] via-[#FFF9FD] to-[#F9F4FF] p-3 shadow-[0_6px_18px_-12px_rgba(164,92,158,0.18)] dark:border-[#3E3259] dark:from-[#261E3B] dark:to-[#1E1730]">
                       <div className="flex min-w-0 items-center gap-3">
                         <ArchivalImage
                           src={item.coverUrl}
@@ -3490,13 +3490,13 @@ function DetailDrawerShell({
                           title={item.title}
                           category={item.category}
                           compact
-                          className="h-14 w-10 shrink-0 rounded-lg"
+                          className="h-14 w-10 shrink-0 rounded-lg ring-1 ring-[#EAD3E8]/70 dark:ring-[#4A3B6A]"
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-editorial text-[14.5px] font-medium text-[#1A1816] dark:text-[#F3EFE6]">
+                          <p className="truncate font-editorial text-[14.5px] font-medium text-[#3D2645] dark:text-[#F8ECFC]">
                             {item.title}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-[#7A7268] dark:text-[#9A9184]">
+                          <p className="mt-0.5 font-mono text-[11px] text-[#927398] dark:text-[#B29DC8]">
                             {item.accessionNo} · {cardMeta.rarityCode}
                           </p>
                         </div>
@@ -3505,19 +3505,19 @@ function DetailDrawerShell({
                         type="button"
                         data-testid="change-cover-btn"
                         onClick={() => setCoverPickerOpen(true)}
-                        className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#DCD6CB] bg-[#FAF8F3] px-3 text-[13px] font-medium text-[#1A1816] whitespace-nowrap transition-colors hover:border-[#B43B2B] cursor-pointer dark:border-[#3D362E] dark:bg-[#24201C] dark:text-[#F3EFE6]"
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-white/95 px-3 text-[12.5px] font-medium text-[#54375E] whitespace-nowrap shadow-xs transition-all hover:border-[#D68AB6] hover:bg-[#FFF5FA] hover:text-[#B44A7C] cursor-pointer active:scale-95 dark:border-[#463864] dark:bg-[#2B2243] dark:text-[#EFE2FA]"
                       >
                         <ImagePlus
-                          className="h-3.5 w-3.5 text-[#B43B2B] dark:text-[#EB7865]"
+                          className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F4A6CE]"
                           aria-hidden="true"
                         />
                         <span>更换封面</span>
                       </button>
                     </div>
 
-                    {/* Film Progress Slider Inside Edit Tab */}
+                    {/* Film Progress Tracker Inside Edit Tab */}
                     {(item.category === 'film' || Boolean(item.progress)) && (
-                      <div className="mt-4 overflow-hidden rounded-2xl border border-[#E4DFD5] dark:border-[#302B25]">
+                      <div className="mt-3.5 overflow-hidden rounded-2xl border border-[#ECD9EA] shadow-[0_8px_22px_-14px_rgba(164,92,158,0.22)] dark:border-[#3E3259]">
                         <MobileTopProgressSlider
                           itemId={item.id}
                           itemTitle={item.title}
@@ -3547,15 +3547,15 @@ function DetailDrawerShell({
 
                     {/* External Reference Link */}
                     {item.sourceUrl && (
-                      <div className="mt-5 flex items-center justify-between gap-2 rounded-xl border border-[#E6E0D5] bg-[#FFFDF9] px-3.5 py-2.5 text-[12.5px] dark:border-[#2E2924] dark:bg-[#1B1815]">
-                        <span className="truncate text-[#6E675E] dark:text-[#A59D90]">
+                      <div className="mt-5 flex items-center justify-between gap-2 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] px-3.5 py-2.5 text-[12.5px] dark:border-[#493A68] dark:bg-[#221A34]">
+                        <span className="truncate text-[#8E6F94] dark:text-[#A894BC]">
                           资料链接 · {item.sourceName || '外部来源'}
                         </span>
                         <a
                           href={item.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex shrink-0 items-center gap-1 font-medium text-[#1A1816] underline decoration-[#C9C0B1] underline-offset-4 hover:text-[#B43B2B] dark:text-[#EFEAE0] dark:decoration-[#5A5247] dark:hover:text-[#E4C37A]"
+                          className="inline-flex shrink-0 items-center gap-1 font-medium text-[#3B2640] underline decoration-[#DFB7D9] underline-offset-4 hover:text-[#BD4E82] dark:text-[#FAF4FC] dark:decoration-[#66508A] dark:hover:text-[#F6D88C]"
                         >
                           <span>打开来源</span>
                           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3575,7 +3575,7 @@ function DetailDrawerShell({
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-5 -right-6 -left-6 h-[240px] overflow-hidden [contain:strict]"
                   >
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(201,164,92,0.12),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,106,0.14),transparent_60%)]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(232,148,196,0.18),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(246,216,140,0.16),transparent_60%)]" />
                     {bodyHydrated && phase === 'open' && item.coverUrl && (
                       <img
                         src={item.coverUrl}
@@ -3585,7 +3585,7 @@ function DetailDrawerShell({
                         className="h-full w-full scale-105 object-cover opacity-[0.1] blur-lg saturate-110 transition-opacity duration-300 dark:opacity-[0.16]"
                       />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/35 via-[#F7F5F0]/80 to-[#F7F5F0] dark:from-[#141210]/40 dark:via-[#141210]/80 dark:to-[#141210]" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#FCF7FB]/35 via-[#FCF7FB]/80 to-[#FCF7FB] dark:from-[#171224]/40 dark:via-[#171224]/80 dark:to-[#171224]" />
                   </div>
                 )}
 
@@ -3622,7 +3622,7 @@ function DetailDrawerShell({
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-0 overflow-hidden [contain:strict]"
                           >
-                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(201,164,92,0.16),transparent_64%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,106,0.18),transparent_62%)]" />
+                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(232,148,196,0.22),transparent_64%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(246,216,140,0.18),transparent_62%)]" />
                             {bodyHydrated && phase === 'open' && item.coverUrl && (
                               <img
                                 src={item.coverUrl}
@@ -3632,7 +3632,7 @@ function DetailDrawerShell({
                                 className="h-full w-full scale-110 object-cover opacity-[0.2] blur-xl saturate-125 transition-opacity duration-300 dark:opacity-[0.26]"
                               />
                             )}
-                            <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F0]/28 via-[#F7F5F0]/76 to-[#F7F5F0] dark:from-[#141210]/30 dark:via-[#141210]/76 dark:to-[#141210]" />
+                            <div className="absolute inset-0 bg-gradient-to-b from-[#FCF7FB]/28 via-[#FCF7FB]/76 to-[#FCF7FB] dark:from-[#171224]/30 dark:via-[#171224]/76 dark:to-[#171224]" />
                           </div>
 
                           <div className="relative flex gap-3.5 sm:gap-5">
@@ -3697,14 +3697,14 @@ function DetailDrawerShell({
 
                         {/* Cross-Entity Links: Existing Collected Relations */}
                         <section
-                          className="mt-7 border-t border-[#E6E0D5] pt-5 dark:border-[#2C2721]"
+                          className="mt-7 border-t border-[#EFE0EE] pt-5 dark:border-[#3D3158]"
                           aria-label="已关联馆藏"
                           data-testid="linked-relations-section"
                         >
                           <div className="flex items-center justify-between">
-                            <h3 className="text-[12px] font-medium tracking-[0.08em] text-[#6E675E] dark:text-[#A59D90]">
+                            <h3 className="text-[12px] font-medium tracking-[0.08em] text-[#7D5F84] dark:text-[#BBA7CE]">
                               已关联馆藏
-                              <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#8C857B] dark:text-[#8E8578]">
+                              <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#9B6B22] dark:text-[#F6D88C]">
                                 {relatedItems.length}
                               </span>
                             </h3>
@@ -3716,11 +3716,11 @@ function DetailDrawerShell({
                         {/* Live Online Discovery: Films & People ONLY */}
                         {!isCharacter && (
                           <section
-                            className="mt-7 border-t border-[#E6E0D5] pt-5 dark:border-[#2C2721]"
+                            className="mt-7 border-t border-[#EFE0EE] pt-5 dark:border-[#3D3158]"
                             aria-label="联网演职员与角色发现"
                             data-testid="online-relations-section"
                           >
-                            <h3 className="mb-1 text-[12px] font-medium tracking-[0.08em] text-[#6E675E] dark:text-[#A59D90]">
+                            <h3 className="mb-1 text-[12px] font-medium tracking-[0.08em] text-[#7D5F84] dark:text-[#BBA7CE]">
                               {item.category === 'film'
                                 ? '联网演职员与登场角色'
                                 : '联网参演作品与角色'}
@@ -3762,9 +3762,9 @@ function DetailDrawerShell({
             data-testid="drawer-saved-toast"
             role="status"
             aria-live="polite"
-            className="toast-pop-in pointer-events-none absolute right-5 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex items-center gap-1.5 rounded-xl border border-[#C8DFD0] bg-[#191613]/95 px-3.5 py-2 text-xs font-medium text-[#F5F1E8] shadow-lg dark:border-[#2B523B] dark:bg-[#172B20] dark:text-[#9FE2BC]"
+            className="toast-pop-in pointer-events-none absolute right-5 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 inline-flex items-center gap-1.5 rounded-xl border border-[#F6D88C]/40 bg-[#25173B]/95 px-3.5 py-2 text-xs font-medium text-[#FFF8FC] shadow-lg dark:border-[#F6D88C]/35 dark:bg-[#2A1B45]"
           >
-            <Check className="h-3.5 w-3.5 text-[#6CC492]" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-[#F6D88C]" aria-hidden="true" />
             <span>{savedFeedback}</span>
           </div>
         )}
@@ -3773,14 +3773,14 @@ function DetailDrawerShell({
         {(isDirty || saving) && (
           <div
             data-testid="drawer-dirty-save-bar"
-            className="detail-drawer-bar-in border-t border-[#E4DFD5] bg-[#FAF8F3] px-4 py-3 pb-[calc(0.85rem+env(safe-area-inset-bottom))] min-[420px]:px-5 dark:border-[#2E2924] dark:bg-[#191613]"
+            className="detail-drawer-bar-in border-t border-[#EFE0EE] bg-[#FCF7FB]/95 px-4 py-3 pb-[calc(0.85rem+env(safe-area-inset-bottom))] min-[420px]:px-5 dark:border-[#34294D] dark:bg-[#171224]/95"
           >
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleResetDraft}
                 disabled={saving}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#DCD6CB] bg-white px-3.5 text-[14px] font-medium text-[#4B453E] whitespace-nowrap cursor-pointer transition-colors hover:border-[#1A1816] hover:text-[#1A1816] disabled:opacity-50 md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#C4BCB0] dark:hover:border-[#D4AF6A] dark:hover:text-[#F3EFE6]"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#E8D2E8] bg-[#FFFBFD] px-3.5 text-[14px] font-medium text-[#7D5F84] whitespace-nowrap cursor-pointer transition-colors hover:border-[#DDA86B] hover:text-[#BD4E82] disabled:opacity-50 md:text-xs dark:border-[#493A68] dark:bg-[#221A34] dark:text-[#BBA7CE] dark:hover:border-[#F6D88C] dark:hover:text-[#FAF4FC]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>还原</span>
@@ -3789,7 +3789,7 @@ function DetailDrawerShell({
                 type="submit"
                 form="detail-edit-form"
                 disabled={saving}
-                className="h-11 flex-1 rounded-xl bg-[#B43B2B] text-[15px] font-medium text-white shadow-xs transition-colors hover:bg-[#932D20] active:scale-[0.98] cursor-pointer disabled:opacity-60 md:text-sm"
+                className="hero-dream-cta h-11 flex-1 rounded-xl text-[15px] font-medium shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-60 md:text-sm"
               >
                 {saving ? '保存中…' : '保存档案修订'}
               </button>

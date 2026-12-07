@@ -6,6 +6,7 @@ import {
   buildCategoryDistribution,
   type CategorySliceDatum,
 } from '../utils/collectionStats';
+import { RoyalSparkleCluster } from './RoyalCourtOrnaments';
 
 interface CollectionStatsCapsuleProps {
   items: ArchiveItem[];
@@ -25,7 +26,7 @@ function ArchivalPieTooltip({ active, payload }: CustomTooltipProps) {
   if (!datum) return null;
 
   return (
-    <div className="rounded-xl border border-[#DFD6C7] bg-[#1C1916]/95 px-2.5 py-1.5 text-[12px] text-[#FAF7F0] shadow-md">
+    <div className="rounded-xl border border-[#EBC680]/60 bg-[#271940]/95 px-2.5 py-1.5 text-[12px] text-[#FFFDFB] shadow-md">
       <div className="flex items-center gap-1.5 whitespace-nowrap">
         <span
           aria-hidden="true"
@@ -33,7 +34,7 @@ function ArchivalPieTooltip({ active, payload }: CustomTooltipProps) {
           style={{ backgroundColor: datum.color }}
         />
         <span className="font-medium">{datum.label}</span>
-        <span className="font-mono tabular-nums text-[#E4C37A]">
+        <span className="font-mono tabular-nums text-[#F8DC96]">
           {datum.count} 件 ({datum.percent}%)
         </span>
       </div>
@@ -47,7 +48,7 @@ const EMPTY_RING_DATA = [
     label: '待收录',
     count: 1,
     percent: 0,
-    color: 'var(--pie-empty-fill, #EAE4D9)',
+    color: 'var(--pie-empty-fill, #ECD9EA)',
   },
 ];
 
@@ -72,14 +73,15 @@ export function CollectionStatsCapsule({
       <div
         aria-label="藏馆数据构成"
         data-testid="collection-stats-capsule"
-        className="gallery-card border border-[#E4DFD5] p-4 min-[420px]:p-5 dark:border-[#322D27]"
+        className="royal-court-card p-4 min-[420px]:p-5"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-editorial text-[18px] font-medium text-[#1A1816] md:text-base dark:text-[#F3EFE6]">
-              藏馆数据构成
+            <h2 className="flex items-center gap-1.5 font-editorial text-[18px] font-semibold text-[#3B2640] md:text-base dark:text-[#FAF4FC]">
+              <span>藏馆数据构成</span>
+              <RoyalSparkleCluster tone="gold" className="h-3.5 w-4" />
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#7A7268] md:text-xs dark:text-[#A59D90]">
+            <p className="mt-0.5 text-[13px] text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
               {distribution.achievementHint}
             </p>
           </div>
@@ -87,23 +89,23 @@ export function CollectionStatsCapsule({
             <button
               type="button"
               onClick={onJumpToSearch}
-              className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-[#DCD6CB] bg-[#FAF9F6] px-3.5 text-[13px] font-medium text-[#1A1816] whitespace-nowrap cursor-pointer transition-colors hover:border-[#1A1816] md:min-h-[36px] md:text-xs dark:border-[#3A342D] dark:bg-[#24201C] dark:text-[#F3EFE6] dark:hover:border-[#D4AF6A]"
+              className="hero-dream-cta inline-flex min-h-[38px] shrink-0 items-center rounded-xl px-3.5 text-[12.5px] font-medium whitespace-nowrap cursor-pointer md:text-xs"
             >
               去收录
             </button>
           )}
         </div>
 
-        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-[#ECE7DD] pt-3.5 text-center dark:border-[#2E2924]">
+        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-[#EFE0EE] pt-3.5 text-center dark:border-[#3D3158]">
           {distribution.segments.map((seg) => (
             <div key={seg.key}>
               <p
                 data-testid={`stats-category-count-${seg.key}`}
-                className="font-mono text-[20px] font-medium tabular-nums text-[#1A1816] md:text-lg dark:text-[#F5F1E8]"
+                className="font-mono text-[20px] font-semibold tabular-nums text-[#3B2640] md:text-lg dark:text-[#FAF4FC]"
               >
                 0
               </p>
-              <p className="mt-0.5 text-[12px] text-[#625C54] md:text-[11px] dark:text-[#A59D90]">
+              <p className="mt-0.5 text-[12px] text-[#7D5F84] md:text-[11px] dark:text-[#BBA7CE]">
                 {CATEGORY_DISPLAY_NAMES[seg.key]}
               </p>
             </div>
@@ -117,24 +119,25 @@ export function CollectionStatsCapsule({
     <div
       aria-label="藏馆数据构成"
       data-testid="collection-stats-capsule"
-      className="gallery-card border border-[#E4DFD5] p-4 min-[420px]:p-5 dark:border-[#322D27]"
+      className="royal-court-card p-4 min-[420px]:p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-editorial text-[18px] font-medium text-[#1A1816] md:text-base dark:text-[#F3EFE6]">
-            藏馆数据构成
+          <h2 className="flex items-center gap-1.5 font-editorial text-[18px] font-semibold text-[#3B2640] md:text-base dark:text-[#FAF4FC]">
+            <span>藏馆数据构成</span>
+            <RoyalSparkleCluster tone="gold" className="h-3.5 w-4" />
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#7A7268] md:text-xs dark:text-[#A59D90]">
+          <p className="mt-0.5 text-[13px] text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
             {distribution.achievementHint}
           </p>
         </div>
-        <span className="shrink-0 whitespace-nowrap font-mono text-[13px] font-medium tabular-nums text-[#7A7268] md:text-xs dark:text-[#A59D90]">
+        <span className="shrink-0 whitespace-nowrap font-mono text-[13px] font-semibold tabular-nums text-[#9B6B22] md:text-xs dark:text-[#F6D88C]">
           共 {distribution.total} 件
         </span>
       </div>
 
-      <div className="mt-3.5 flex flex-col items-center gap-4 border-t border-[#EFEAE0] pt-3.5 min-[420px]:flex-row min-[420px]:items-center dark:border-[#2E2924]">
-        {/* Recharts Archival Donut */}
+      <div className="mt-3.5 flex flex-col items-center gap-4 border-t border-[#EFE0EE] pt-3.5 min-[420px]:flex-row min-[420px]:items-center dark:border-[#3D3158]">
+        {/* Recharts Royal Donut */}
         <div
           role="img"
           aria-label={`馆藏分类占比饼图：${distribution.segments.map((s) => `${s.label}${s.count}件占${s.percent}%`).join('，')}`}
@@ -152,7 +155,7 @@ export function CollectionStatsCapsule({
               outerRadius={54}
               paddingAngle={pieData.length > 1 ? 3 : 0}
               cornerRadius={4}
-              stroke="var(--pie-slice-stroke, #FFFDF9)"
+              stroke="var(--pie-slice-stroke, #FFFBFD)"
               strokeWidth={1.5}
               isAnimationActive={false}
               onClick={(_, index) => {
@@ -191,11 +194,11 @@ export function CollectionStatsCapsule({
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span
               data-testid="collection-stats-total"
-              className="font-mono text-[20px] font-semibold leading-none tabular-nums text-[#1A1816] dark:text-[#FAF7F0]"
+              className="font-mono text-[20px] font-semibold leading-none tabular-nums text-[#3B2640] dark:text-[#FAF4FC]"
             >
               {distribution.total}
             </span>
-            <span className="mt-1 text-[10px] tracking-[0.06em] text-[#7A7268] dark:text-[#9A9184]">
+            <span className="mt-1 text-[10px] tracking-[0.06em] text-[#8E6F94] dark:text-[#BBA7CE]">
               件馆藏
             </span>
           </div>
@@ -214,10 +217,10 @@ export function CollectionStatsCapsule({
                 data-testid={`stats-category-btn-${seg.key}`}
                 aria-label={`查看${displayLabel}（${seg.count} 件，占 ${seg.percent}%）`}
                 onClick={() => onSelectCategory?.(seg.key)}
-                className="group block w-full rounded-xl border border-[#ECE6DA] bg-[#FAF9F6]/80 px-3 py-2 text-left transition-colors hover:border-[#CFC5B4] hover:bg-[#FAF7F0] disabled:cursor-default dark:border-[#2E2924] dark:bg-[#231F1B] dark:hover:border-[#524A40] dark:hover:bg-[#29241F] cursor-pointer"
+                className="group block w-full rounded-xl border border-[#EFE0EE] bg-[#FCF7FC]/90 px-3 py-2 text-left transition-colors hover:border-[#DFA8CA] hover:bg-[#FFF9FC] disabled:cursor-default dark:border-[#3D3158] dark:bg-[#241C38] dark:hover:border-[#6A5294] cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-[#2F2B26] md:text-xs dark:text-[#E8E2D7]">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-[#3B2640] md:text-xs dark:text-[#F4E8FA]">
                     <span
                       aria-hidden="true"
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -229,19 +232,19 @@ export function CollectionStatsCapsule({
                   <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[12px] tabular-nums">
                     <span
                       data-testid={`stats-category-count-${seg.key}`}
-                      className="font-semibold text-[#1A1816] dark:text-[#FAF7F0]"
+                      className="font-semibold text-[#3B2640] dark:text-[#FAF4FC]"
                     >
                       {seg.count}
                     </span>
                     <span
                       data-testid={`stats-category-percent-${seg.key}`}
-                      className="text-[11px] text-[#7A7268] dark:text-[#9A9184]"
+                      className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]"
                     >
                       ({seg.percent}%)
                     </span>
                     {isClickable && (
                       <ChevronRight
-                        className="h-3.5 w-3.5 text-[#9A9184] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1A1816] dark:group-hover:text-[#E4C37A]"
+                        className="h-3.5 w-3.5 text-[#B494BC] transition-transform group-hover:translate-x-0.5 group-hover:text-[#C25686] dark:group-hover:text-[#F5D68E]"
                         aria-hidden="true"
                       />
                     )}
@@ -250,7 +253,7 @@ export function CollectionStatsCapsule({
 
                 <div
                   aria-hidden="true"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE4D9] dark:bg-[#322D27]"
+                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F1E2F1] dark:bg-[#372B50]"
                 >
                   <div
                     className="h-full rounded-full transition-all duration-300"
