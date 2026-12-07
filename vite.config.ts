@@ -38,8 +38,8 @@ export default defineConfig(() => {
           short_name: '光影志',
           description:
             '支持离线翻阅与 GitHub Pages 独立部署的个人影视、影人与角色收藏档案馆。',
-          theme_color: '#F7F5F0',
-          background_color: '#F7F5F0',
+          theme_color: '#FFFBFD',
+          background_color: '#FDF8FC',
           display: 'standalone',
           start_url: './',
           scope: './',

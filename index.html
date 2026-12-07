@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#F6F5F2" />
+    <meta name="theme-color" content="#FFFBFD" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -44,12 +44,12 @@
           root.classList.toggle('dark', isDark);
           root.style.colorScheme = isDark ? 'dark' : 'light';
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', isDark ? '#141210' : '#F6F5F2');
+          if (meta) meta.setAttribute('content', isDark ? '#19122A' : '#FFFBFD');
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#F6F5F2] text-[#242221] antialiased overflow-x-clip selection:bg-[#8E2825]/15 selection:text-[#8E2825] dark:bg-[#141210] dark:text-[#F3EFE6] dark:selection:bg-[#E8725F]/25 dark:selection:text-[#FAF7F0]">
+  <body class="bg-[#FDF8FC] text-[#3B2640] antialiased overflow-x-clip selection:bg-[#C25686]/15 selection:text-[#BD4E82] dark:bg-[#161024] dark:text-[#FAF4FC] dark:selection:bg-[#F4A6CE]/25 dark:selection:text-[#FAF4FC]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

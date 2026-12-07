@@ -113,19 +113,19 @@ export function AppTopBar({
   const isDark = theme === 'dark';
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#E8C8E0]/85 bg-[#FFFBFD]/88 backdrop-blur-xl pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_1px_12px_-6px_rgba(196,134,176,0.2)] transition-colors duration-200 dark:border-[#493866]/90 dark:bg-[#19122A]/92">
+    <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#E8C8E0]/85 bg-[#FFFBFD]/95 backdrop-blur-xl pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_1px_12px_-6px_rgba(196,134,176,0.18)] transition-colors duration-200 dark:border-[#493866]/90 dark:bg-[#19122A]/95">
       {/* Mobile Compact App Bar (48px — luminous pearl-sakura frosted header) */}
-      <div className="flex h-[48px] items-center justify-between gap-2.5 px-4 min-[420px]:px-5 md:hidden">
+      <div className="flex h-[48px] items-center justify-between gap-2 px-4 min-[420px]:px-5 md:hidden">
         <button
           type="button"
           onClick={() => onSelectTab('library')}
           aria-label="光影志 · 返回藏馆首页"
-          className="group flex min-w-0 items-center gap-2 font-editorial text-[18px] font-semibold tracking-[0.1em] text-[#3B2640] whitespace-nowrap cursor-pointer dark:text-[#FAF4FC]"
+          className="group flex min-h-[36px] min-w-0 items-center gap-2 font-editorial text-[18px] font-semibold tracking-[0.08em] text-[#3B2640] whitespace-nowrap cursor-pointer dark:text-[#FAF4FC]"
         >
           {activeTab === 'library' && (
             <BrandLogo
               size={22}
-              className="transition-transform duration-200 group-active:scale-95"
+              className="shrink-0 transition-transform duration-200 group-active:scale-95"
             />
           )}
           <span className="truncate">{TAB_TITLES[activeTab]}</span>
@@ -141,12 +141,12 @@ export function AppTopBar({
               aria-pressed={isDark}
               aria-label={isDark ? '切换为浅色白纸模式' : '切换为深色暗房模式'}
               title={isDark ? '切换浅色模式' : '切换深色模式'}
-              className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg text-[#8D6B94] cursor-pointer active:scale-[0.96] transition-colors hover:text-[#BD4E82] dark:text-[#E5B8DE] dark:hover:text-[#FAF4FC]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8D6B94] cursor-pointer active:scale-[0.96] transition-colors hover:bg-[#FAF0F8] hover:text-[#BD4E82] dark:text-[#E5B8DE] dark:hover:bg-[#271F3D] dark:hover:text-[#FAF4FC]"
             >
               {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
+                <Sun className="h-[17px] w-[17px]" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
+                <Moon className="h-[17px] w-[17px]" aria-hidden="true" />
               )}
             </button>
           )}
@@ -159,7 +159,7 @@ export function AppTopBar({
               onClick={onQuickCheckIn}
               aria-label="今日尚未巡馆盖章，点击立即盖章"
               title="今日尚未巡馆盖章，点击立即盖章"
-              className="inline-flex h-[32px] items-center gap-1 rounded-lg border border-[#EBCBE0] bg-gradient-to-b from-[#FFFFFF] to-[#FDF2F8] px-2 text-[11.5px] font-medium text-[#7B4067] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-colors hover:border-[#DDA6CA] dark:border-[#4D3B6C] dark:bg-[#271F3D] dark:text-[#F6B4D6]"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#EBCBE0] bg-gradient-to-b from-[#FFFFFF] to-[#FDF2F8] px-2.5 text-[12px] font-medium text-[#7B4067] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-colors hover:border-[#DDA6CA] dark:border-[#4D3B6C] dark:bg-[#271F3D] dark:text-[#F6B4D6]"
             >
               <Stamp className="h-3.5 w-3.5 shrink-0 text-[#C25686] dark:text-[#F6B4D6]" aria-hidden="true" />
               <span>盖章</span>
@@ -170,7 +170,7 @@ export function AppTopBar({
             <button
               type="button"
               onClick={() => onSelectTab('search')}
-              className="inline-flex h-[32px] items-center justify-center rounded-xl border border-[#E6C5DF] bg-gradient-to-b from-[#FFFFFF] to-[#FDF1F8] px-2.5 text-[12px] font-medium text-[#7A3F68] shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_2px_6px_rgba(164,92,152,0.1)] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-colors hover:border-[#D69AC7] dark:border-[#534073] dark:from-[#2C2245] dark:to-[#221A36] dark:text-[#F6D4EA]"
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-[#E6C5DF] bg-gradient-to-b from-[#FFFFFF] to-[#FDF1F8] px-3 text-[12px] font-medium text-[#7A3F68] shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_2px_6px_rgba(164,92,152,0.1)] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-colors hover:border-[#D69AC7] dark:border-[#534073] dark:from-[#2C2245] dark:to-[#221A36] dark:text-[#F6D4EA]"
             >
               收新卡
             </button>

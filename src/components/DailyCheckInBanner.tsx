@@ -30,25 +30,25 @@ export function DailyCheckInBanner({
     <aside
       aria-label="今日巡馆盖章提醒"
       data-testid="daily-checkin-banner"
-      className="mx-auto max-w-[1180px] px-4 pt-3 min-[420px]:px-5 md:px-8 md:pt-4"
+      className="mx-auto max-w-[1180px] px-4 pt-2.5 min-[420px]:px-5 md:px-8 md:pt-4"
     >
-      <div className="flex flex-col gap-2.5 rounded-xl border border-[#E5E2DD] bg-[#FFFDFC] px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#302A22] dark:bg-[#1B1814]/90">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/95 px-3.5 py-2.5 shadow-[0_6px_18px_-14px_rgba(154,92,152,0.22)] sm:flex-row sm:items-center sm:justify-between dark:border-[#463664] dark:bg-[#231B36]/95">
         {/* Top / Left: Seal Mark + Readable Editorial Copy + Mobile Dismiss */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <Stamp
-            className="h-4 w-4 shrink-0 text-[#6C6763] dark:text-[#EB7865]"
+            className="h-4 w-4 shrink-0 text-[#C25686] dark:text-[#F6B4D6]"
             aria-hidden="true"
           />
 
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium leading-snug text-[#242221] dark:text-[#EFEAE0]">
+            <p className="text-[13px] font-medium leading-snug text-[#3B2640] dark:text-[#FAF4FC]">
               {reminder.headline}
-              <span className="hidden font-normal text-[#6C6763] lg:inline dark:text-[#9A9184]">
+              <span className="hidden font-normal text-[#8E6F94] lg:inline dark:text-[#BBA7CE]">
                 {' · '}
                 {reminder.encouragement}
               </span>
             </p>
-            <p className="mt-0.5 text-[12px] leading-snug text-[#6C6763] lg:hidden dark:text-[#9A9184]">
+            <p className="mt-0.5 text-[12px] leading-snug text-[#8E6F94] lg:hidden dark:text-[#BBA7CE]">
               {reminder.encouragement}
             </p>
           </div>
@@ -58,14 +58,14 @@ export function DailyCheckInBanner({
             data-testid="reminder-dismiss-btn-mobile"
             onClick={onDismissToday}
             aria-label="今日暂不提醒"
-            className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6C6763] transition-colors hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer sm:hidden dark:text-[#9A9184] dark:hover:bg-[#2B2620] dark:hover:text-[#F3EFE6]"
+            className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#8E6F94] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B2640] cursor-pointer sm:hidden dark:text-[#BBA7CE] dark:hover:bg-[#31254A] dark:hover:text-[#FAF4FC]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Bottom / Right Actions: Primary Stamp CTA + Browser Notify Toggle + Desktop Dismiss */}
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E5E2DD] pt-2 sm:border-t-0 sm:pt-0 dark:border-[#2C2721]">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#EFE0EE] pt-2 sm:border-t-0 sm:pt-0 dark:border-[#3D3158]">
           {notificationPermission !== 'unsupported' && (
             <button
               type="button"
@@ -77,10 +77,10 @@ export function DailyCheckInBanner({
                   ? '关闭浏览器每日巡馆通知'
                   : '开启浏览器每日巡馆通知'
               }
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer sm:h-8 ${
                 notifyActive
-                  ? 'border-[#8E2825] bg-[#8E2825]/6 text-[#8E2825] dark:border-[#C9A45C]/70 dark:bg-[#2E2518] dark:text-[#E4C37A]'
-                  : 'border-transparent text-[#6C6763] hover:border-[#E5E2DD] hover:bg-[#F6F5F2] hover:text-[#242221] dark:text-[#A59D90] dark:hover:border-[#3A342D] dark:hover:bg-[#25211D] dark:hover:text-[#F3EFE6]'
+                  ? 'border-[#D69AC7] bg-[#FDF0F7] text-[#BD4E82] dark:border-[#ECC87E]/65 dark:bg-[#2F2348] dark:text-[#F6D88C]'
+                  : 'border-transparent text-[#8E6F94] hover:border-[#ECD6EA] hover:bg-[#FAF0F8] hover:text-[#3B2640] dark:text-[#BBA7CE] dark:hover:border-[#493A68] dark:hover:bg-[#2B2242] dark:hover:text-[#FAF4FC]'
               }`}
             >
               {notifyActive ? (
@@ -101,7 +101,7 @@ export function DailyCheckInBanner({
             type="button"
             data-testid="reminder-stamp-btn"
             onClick={() => void onCheckInToday()}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#8E2825] px-3 text-xs font-medium text-[#FFFDFC] whitespace-nowrap cursor-pointer transition-colors hover:bg-[#741F1D] active:scale-[0.97] dark:bg-[#9E2B22] dark:text-[#FFFDFC] dark:hover:bg-[#B2342A]"
+            className="hero-dream-cta inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-medium whitespace-nowrap cursor-pointer sm:h-8"
           >
             <span>{reminder.ctaLabel}</span>
           </button>
@@ -111,7 +111,7 @@ export function DailyCheckInBanner({
             data-testid="reminder-dismiss-btn"
             onClick={onDismissToday}
             aria-label="今日暂不提醒"
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6C6763] transition-colors hover:bg-[#F6F5F2] hover:text-[#242221] cursor-pointer sm:flex dark:text-[#9A9184] dark:hover:bg-[#2B2620] dark:hover:text-[#F3EFE6]"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#8E6F94] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B2640] cursor-pointer sm:flex dark:text-[#BBA7CE] dark:hover:bg-[#31254A] dark:hover:text-[#FAF4FC]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

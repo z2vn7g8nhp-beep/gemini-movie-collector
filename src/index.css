@@ -1925,15 +1925,13 @@ html.dark {
 /* Harmonized Pearl-Silk & Sakura-Lilac Card-Binder Page */
 .album-binder-page {
   position: relative;
-  border-radius: 6px 16px 16px 6px;
+  border-radius: 16px;
   border: 1px solid #EDD9EC;
   background-color: #FFFBFD;
   background-image: linear-gradient(168deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 248, 253, 0.96) 56%, rgba(248, 244, 255, 0.97) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    2px 2px 0 #F6EBF6,
-    3px 3px 0 #EBD7EB,
-    0 8px 22px -14px rgba(154, 92, 152, 0.18);
+    0 8px 22px -14px rgba(154, 92, 152, 0.2);
 }
 
 .album-binder-page::after {
@@ -1948,14 +1946,27 @@ html.dark {
 
 .dark .album-binder-page {
   border-color: rgba(214, 180, 238, 0.28);
-  border-left: 1.5px solid rgba(255, 236, 252, 0.16);
   background-color: #231C35;
   background-image: linear-gradient(168deg, #29203E 0%, #1F1831 58%, #251B38 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 252, 0.08),
-    2px 2px 0 #181226,
-    3px 3px 0 rgba(206, 172, 234, 0.16),
     0 12px 26px -16px rgba(6, 3, 18, 0.78);
+}
+
+.album-binder-page-selected {
+  border-color: #C25686;
+  box-shadow:
+    0 0 0 2px #FDF8FC,
+    0 0 0 4px #C25686,
+    0 8px 22px -14px rgba(194, 86, 134, 0.34);
+}
+
+.dark .album-binder-page-selected {
+  border-color: #F4A6CE;
+  box-shadow:
+    0 0 0 2px #161024,
+    0 0 0 4px #F4A6CE,
+    0 12px 26px -14px rgba(244, 166, 206, 0.28);
 }
 
 .dark .album-binder-spine {

@@ -57,7 +57,7 @@ export function ThemedAlbumsSection({
       className="mt-3.5 md:mt-10"
     >
       {/* Mobile Editorial Header (< md) */}
-      <div className="flex items-baseline justify-between gap-2 md:hidden">
+      <div className="flex items-center justify-between gap-2 md:hidden">
         <div className="flex items-center gap-1.5">
           <h2 className="font-editorial text-[16.5px] font-semibold tracking-[0.02em] text-[#3B283E] dark:text-[#FAF4FC]">
             专题收藏册
@@ -74,7 +74,7 @@ export function ThemedAlbumsSection({
           type="button"
           data-testid="create-album-btn-mobile"
           onClick={() => onOpenAlbumModal()}
-          className="inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[#7A426A] transition-colors hover:bg-[#F7EAF5] cursor-pointer dark:text-[#F4B6D6] dark:hover:bg-[#2B2242]"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl px-2.5 text-[12px] font-medium text-[#7A426A] transition-colors hover:bg-[#F7EAF5] active:scale-[0.97] cursor-pointer dark:text-[#F4B6D6] dark:hover:bg-[#2B2242]"
         >
           <Plus className="h-3.5 w-3.5 text-[#C25686] dark:text-[#F4B6D6]" aria-hidden="true" />
           <span>新建册</span>
@@ -152,27 +152,25 @@ export function ThemedAlbumsSection({
                   key={album.id}
                   data-testid={`mobile-album-binder-${album.id}`}
                   className={`album-binder-page overflow-hidden ${
-                    isSelected
-                      ? 'ring-1.5 ring-[#C25686] ring-offset-2 ring-offset-[#FCF7FB] dark:ring-[#F4A6CE] dark:ring-offset-[#171224]'
-                      : ''
+                    isSelected ? 'album-binder-page-selected' : ''
                   }`}
                 >
-                    {/* Tactile Left Binder Spine Margin with 3 blush-lilac pearl ring punch holes */}
+                  {/* Tactile Left Binder Spine Margin with 3 blush-lilac pearl ring punch holes */}
                   <div className="relative flex">
                     <div
                       aria-hidden="true"
-                      className="flex w-[18px] shrink-0 flex-col items-center justify-evenly bg-gradient-to-b from-[#FDF0F7] via-[#F6EEFC] to-[#FCF1F6] py-6 dark:bg-[#1B152C]"
+                      className="flex w-[16px] shrink-0 flex-col items-center justify-evenly bg-gradient-to-b from-[#FDF0F7] via-[#F6EEFC] to-[#FCF1F6] py-6 dark:from-[#261D3D] dark:via-[#1E1731] dark:to-[#241B38]"
                     >
-                      <span className="h-[7px] w-[7px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
-                      <span className="h-[7px] w-[7px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
-                      <span className="h-[7px] w-[7px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
+                      <span className="h-[6.5px] w-[6.5px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
+                      <span className="h-[6.5px] w-[6.5px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
+                      <span className="h-[6.5px] w-[6.5px] rounded-full border border-[#DFB9D8] bg-[#FFFBFD] shadow-[inset_0_1px_1.5px_rgba(146,88,148,0.18)] dark:border-[#55447A] dark:bg-[#141022]" />
                     </div>
 
                     {/* Right Main Binder Page Content */}
-                    <div className="album-binder-spine min-w-0 flex-1 py-3.5">
+                    <div className="album-binder-spine min-w-0 flex-1 py-3">
                       {/* Page Header */}
-                      <div className="flex items-start justify-between gap-2 px-4">
-                        <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2 pl-3.5 pr-2.5">
+                        <div className="min-w-0 flex-1 pt-0.5">
                           <div className="flex items-baseline gap-2">
                             <button
                               type="button"
@@ -207,8 +205,8 @@ export function ThemedAlbumsSection({
                           </p>
                         </div>
 
-                        {/* Quiet Utility Icons */}
-                        <div className="flex shrink-0 items-center gap-0.5 opacity-85">
+                        {/* Quiet Utility Icons — 36px mobile touch targets */}
+                        <div className="flex shrink-0 items-center">
                           {onExportAlbumPoster && (
                             <button
                               type="button"
@@ -217,9 +215,9 @@ export function ThemedAlbumsSection({
                               }
                               title="导出套组海报"
                               aria-label={`导出专题册「${album.name}」海报`}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-[#95759A] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B283E] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#31264A]"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#95759A] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B283E] active:scale-[0.95] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#31264A]"
                             >
-                              <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              <ImageDown className="h-[15px] w-[15px]" aria-hidden="true" />
                             </button>
                           )}
                           <button
@@ -227,9 +225,9 @@ export function ThemedAlbumsSection({
                             onClick={() => onOpenAlbumModal(album)}
                             title="编辑专题册"
                             aria-label={`编辑专题册「${album.name}」`}
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-[#95759A] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B283E] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#31264A]"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#95759A] transition-colors hover:bg-[#FAF0F8] hover:text-[#3B283E] active:scale-[0.95] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#31264A]"
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Pencil className="h-[15px] w-[15px]" aria-hidden="true" />
                           </button>
                           {onDeleteAlbum && (
                             <button
@@ -237,16 +235,16 @@ export function ThemedAlbumsSection({
                               onClick={() => onDeleteAlbum(album.id)}
                               title="删除专题册"
                               aria-label={`删除专题册「${album.name}」`}
-                              className="flex h-7 w-7 items-center justify-center rounded-md text-[#95759A] transition-colors hover:bg-[#FFF0F6] hover:text-[#C25686] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#3B2340]"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#95759A] transition-colors hover:bg-[#FFF0F6] hover:text-[#C25686] active:scale-[0.95] cursor-pointer dark:text-[#B49EC6] dark:hover:bg-[#3B2340]"
                             >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Trash2 className="h-[15px] w-[15px]" aria-hidden="true" />
                             </button>
                           )}
                         </div>
                       </div>
 
                       {/* Iridescent Rose-to-Wisteria Progress Line */}
-                      <div className="mt-2.5 px-4">
+                      <div className="mt-2 px-3.5">
                         <div className="h-[3px] w-full overflow-hidden rounded-full bg-[#F3E5F2] dark:bg-[#32274B]">
                           <div
                             className={`h-full rounded-full transition-[width] duration-300 ${
@@ -259,11 +257,11 @@ export function ThemedAlbumsSection({
                         </div>
                       </div>
 
-                      {/* Horizontal Swipeable Card-Pocket Row: aligned with page inner padding via scroll-px-4 */}
-                      <div className="relative mt-3">
+                      {/* Horizontal Swipeable Card-Pocket Row: crisp 3-card + peek proportions */}
+                      <div className="relative mt-2.5">
                         <div
                           data-testid={`mobile-album-slots-rail-${album.id}`}
-                          className="deck-scroll-rail flex snap-x snap-proximity scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 pt-0.5"
+                          className="deck-scroll-rail flex snap-x snap-proximity scroll-px-3.5 gap-2.5 overflow-x-auto px-3.5 pb-1 pt-0.5"
                         >
                           {binderSlots.map((slot) => {
                             if (slot.kind === 'filled') {
@@ -275,9 +273,9 @@ export function ThemedAlbumsSection({
                                   data-testid={`mobile-binder-slot-filled-${item.id}`}
                                   onClick={() => onSelectItem(item)}
                                   aria-label={`查看已集藏卡《${item.title}》`}
-                                  className="foil-album-card-mini group flex w-[80px] shrink-0 snap-start flex-col overflow-hidden text-left cursor-pointer"
+                                  className="foil-album-card-mini group flex w-[92px] shrink-0 snap-start flex-col overflow-hidden text-left cursor-pointer"
                                 >
-                                  <div className="relative h-[96px] w-full overflow-hidden bg-[#F7EFFA] dark:bg-[#221A34]">
+                                  <div className="relative h-[108px] w-full overflow-hidden bg-[#F7EFFA] dark:bg-[#221A34]">
                                     <ArchivalImage
                                       src={item.coverUrl}
                                       alt={item.title}
@@ -316,7 +314,7 @@ export function ThemedAlbumsSection({
                                       : onOpenAlbumModal(album)
                                   }
                                   aria-label={`补齐目标藏卡 ${slot.code} ${slot.title}`}
-                                  className="album-binder-pocket album-binder-pocket-target group flex h-[122px] w-[80px] shrink-0 snap-start flex-col justify-between px-2 pb-2 pt-3 text-left cursor-pointer hover:border-[#D99BC4]"
+                                  className="album-binder-pocket album-binder-pocket-target group flex h-[135px] w-[92px] shrink-0 snap-start flex-col justify-between px-2 pb-2 pt-3 text-left cursor-pointer hover:border-[#D99BC4]"
                                 >
                                   <span className="font-mono text-[8.5px] font-medium tracking-[0.06em] text-[#A47CA8] tabular-nums dark:text-[#B29BC6]">
                                     {slot.code}
@@ -355,7 +353,7 @@ export function ThemedAlbumsSection({
                                     : onOpenAlbumModal(album)
                                 }
                                 aria-label={`补齐专题册「${album.name}」第 ${slot.slotNumber} 号空位`}
-                                className="album-binder-pocket group flex h-[122px] w-[80px] shrink-0 snap-start flex-col items-center justify-between px-2 pb-2 pt-3 cursor-pointer hover:border-[#D99BC4]"
+                                className="album-binder-pocket group flex h-[135px] w-[92px] shrink-0 snap-start flex-col items-center justify-between px-2 pb-2 pt-3 cursor-pointer hover:border-[#D99BC4]"
                               >
                                 <span className="self-start font-mono text-[8.5px] font-medium tracking-[0.06em] text-[#A47CA8] tabular-nums dark:text-[#9F8AB6]">
                                   NO.{slot.slotNumber}
@@ -377,23 +375,23 @@ export function ThemedAlbumsSection({
                         {/* Subtle right-edge pearl fade indicating swipeable cards ahead */}
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-[#FFFBFD] to-transparent dark:from-[#231C35]"
+                          className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#FFFBFD] to-transparent dark:from-[#231C35]"
                         />
                       </div>
 
-                      {/* Quiet Binder Footer */}
-                      <div className="mt-2.5 flex items-center justify-between gap-2 px-4 pt-1 text-[11px] text-[#8E6F92] dark:text-[#B4A0C6]">
-                        <span>
+                      {/* Quiet Binder Footer with 36px touch-friendly actions */}
+                      <div className="mt-2 flex items-center justify-between gap-2 pl-3.5 pr-2 text-[11px] text-[#8E6F92] dark:text-[#B4A0C6]">
+                        <span className="truncate">
                           {progress.isComplete
                             ? '已加盖全册典藏印'
                             : '左滑翻槽 · 点空位补卡'}
                         </span>
-                        <div className="flex shrink-0 items-center gap-3">
+                        <div className="flex shrink-0 items-center gap-1">
                           {!progress.isComplete && onFillMissingCard && (
                             <button
                               type="button"
                               onClick={() => onFillMissingCard(album)}
-                              className="font-medium text-[#BD4E82] transition-opacity hover:opacity-75 cursor-pointer dark:text-[#F6B4D6]"
+                              className="inline-flex min-h-[36px] items-center rounded-lg px-2 text-[12px] font-medium text-[#BD4E82] transition-colors hover:bg-[#FDF0F7] cursor-pointer dark:text-[#F6B4D6] dark:hover:bg-[#31254A]"
                             >
                               去补卡
                             </button>
@@ -403,10 +401,10 @@ export function ThemedAlbumsSection({
                             onClick={() =>
                               onSelectAlbumFilter(isSelected ? '' : album.id)
                             }
-                            className={`font-medium transition-colors cursor-pointer ${
+                            className={`inline-flex min-h-[36px] items-center rounded-lg px-2 text-[12px] font-medium transition-colors cursor-pointer ${
                               isSelected
-                                ? 'text-[#BD4E82] dark:text-[#F6B4D6]'
-                                : 'text-[#7F6482] hover:text-[#3B283E] dark:text-[#CDBBDD]'
+                                ? 'bg-[#FDF0F7] text-[#BD4E82] dark:bg-[#34254E] dark:text-[#F6B4D6]'
+                                : 'text-[#7F6482] hover:bg-[#FAF0F8] hover:text-[#3B283E] dark:text-[#CDBBDD] dark:hover:bg-[#31254A]'
                             }`}
                           >
                             {isSelected ? '取消筛选' : '只看本册'}

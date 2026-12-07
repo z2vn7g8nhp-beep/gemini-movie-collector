@@ -2081,15 +2081,15 @@ export default function App() {
             <section
               ref={collectionWallRef}
               aria-label="馆藏卡墙"
-              className="mx-auto max-w-[1180px] scroll-mt-16 px-4 pt-6 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-10 md:pb-2"
+              className="mx-auto max-w-[1180px] scroll-mt-16 px-4 pt-5 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-10 md:pb-2"
             >
               {items.length > 0 && (
                 <>
                   {/* Mobile Clean Card-Wall Header with "看全部" (Curated Decks) entry */}
-                  <div className="mb-3 flex items-baseline justify-between gap-2 md:hidden">
+                  <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
                     <div className="flex items-center gap-2">
                       <RoyalSparkleCluster size={14} className="shrink-0" />
-                      <h2 className="font-editorial text-[18px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
+                      <h2 className="font-editorial text-[17.5px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
                         馆藏卡墙
                       </h2>
                       <span className="font-mono text-[11px] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
@@ -2101,7 +2101,7 @@ export default function App() {
                       data-testid="mobile-view-all-decks-btn"
                       onClick={() => setMobileDecksSheetOpen(true)}
                       aria-label="看全部与精选卡组"
-                      className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[#8B6890] transition-colors hover:text-[#BD4E82] cursor-pointer dark:text-[#C5B2D4] dark:hover:text-[#F6B4D6]"
+                      className="inline-flex min-h-[36px] items-center gap-0.5 rounded-lg px-2 -mr-2 text-[12px] font-medium text-[#8B6890] transition-colors hover:bg-[#FAF0F8] hover:text-[#BD4E82] cursor-pointer dark:text-[#C5B2D4] dark:hover:bg-[#271F3D] dark:hover:text-[#F6B4D6]"
                     >
                       <span>看全部</span>
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2322,14 +2322,14 @@ export default function App() {
                       </select>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2 sm:flex-nowrap sm:justify-end sm:gap-x-2">
+                      <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                         <button
                           type="button"
                           data-testid="toggle-advanced-filters-btn"
                           aria-expanded={advancedFiltersOpen}
                           onClick={() => setAdvancedFiltersOpen((v) => !v)}
-                          className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors sm:h-8 sm:px-2.5 ${
                             advancedFiltersOpen ||
                             activeAdvancedFilterCount > 0 ||
                             activeMobileDrawerFilterCount > 0
@@ -2337,9 +2337,11 @@ export default function App() {
                               : 'border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] hover:border-[#DDA86B] hover:text-[#3B2640] dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]'
                           }`}
                         >
-                          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className="sm:hidden">筛选与排序</span>
-                          <span className="hidden sm:inline">筛选</span>
+                          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>筛选</span>
+                          {activeFilterCount === 0 && (
+                            <span className="hidden min-[390px]:inline sm:hidden">与排序</span>
+                          )}
                           {activeMobileDrawerFilterCount > 0 && (
                             <span className="font-mono text-[11px] tabular-nums sm:hidden">
                               ({activeMobileDrawerFilterCount})
@@ -2362,13 +2364,13 @@ export default function App() {
                               return !prev;
                             });
                           }}
-                          className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors sm:h-8 sm:px-2.5 ${
                             batchMode
                               ? 'hero-dream-cta border-transparent'
                               : 'border-[#ECD6EA] bg-[#FFFBFD] text-[#7D5F84] hover:border-[#DDA86B] hover:text-[#3B2640] dark:border-[#493A68] dark:bg-[#231B36] dark:text-[#CDBBDD] dark:hover:border-[#ECC87E] dark:hover:text-[#FAF4FC]'
                           }`}
                         >
-                          <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                          <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{batchMode ? '退出批量' : '批量'}</span>
                         </button>
 
@@ -2377,15 +2379,15 @@ export default function App() {
                             type="button"
                             data-testid="reset-filters-inline-btn"
                             onClick={handleResetFilters}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-2 text-xs font-medium text-[#BD4E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D69AC7] hover:bg-[#FDF2F8] dark:border-[#5D3C68] dark:bg-[#2B1D3B] dark:text-[#F6B4D6] dark:hover:bg-[#38254E]"
+                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#ECD6EA] bg-[#FFFBFD] px-2 text-xs font-medium text-[#BD4E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D69AC7] hover:bg-[#FDF2F8] sm:h-8 dark:border-[#5D3C68] dark:bg-[#2B1D3B] dark:text-[#F6B4D6] dark:hover:bg-[#38254E]"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>重置</span>
                           </button>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
                         <span
                           data-testid="stat-total"
                           className="font-mono text-[12px] tabular-nums text-[#8E6F94] shrink-0 dark:text-[#BBA7CE]"
@@ -2406,7 +2408,7 @@ export default function App() {
                             aria-label="画廊网格视图"
                             title="画廊网格"
                             onClick={() => setViewMode('grid')}
-                            className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-md cursor-pointer transition-colors sm:h-7 ${
                               viewMode === 'grid'
                                 ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
                                 : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
@@ -2421,7 +2423,7 @@ export default function App() {
                             aria-label="纯海报墙视图"
                             title="纯海报墙"
                             onClick={() => setViewMode('poster')}
-                            className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-md cursor-pointer transition-colors sm:h-7 ${
                               viewMode === 'poster'
                                 ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
                                 : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
@@ -2436,7 +2438,7 @@ export default function App() {
                             aria-label="名录列表视图"
                             title="名录列表"
                             onClick={() => setViewMode('list')}
-                            className={`flex h-7 w-8 items-center justify-center rounded-md cursor-pointer transition-colors ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-md cursor-pointer transition-colors sm:h-7 ${
                               viewMode === 'list'
                                 ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
                                 : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
@@ -2635,7 +2637,7 @@ export default function App() {
                   {activeAlbum && (
                     <div
                       data-testid="active-album-banner"
-                      className="royal-court-card flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2"
+                      className="royal-court-card flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 sm:flex-1 sm:min-w-[240px]"
                     >
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#3B2640] md:text-xs dark:text-[#FAF4FC]">
                         <BookOpen
@@ -2684,7 +2686,7 @@ export default function App() {
                   {activeTag && (
                     <div
                       data-testid="active-tag-banner"
-                      className="royal-court-card flex flex-1 min-w-[240px] flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2"
+                      className="royal-court-card flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 sm:flex-1 sm:min-w-[240px]"
                     >
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-[#3B2640] md:text-xs dark:text-[#FAF4FC]">
                         <Tag
@@ -3154,10 +3156,10 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`toast-pop-in fixed left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-xl border border-white/10 bg-[#1A1816] px-4 py-2.5 text-[13px] font-medium text-[#FAF7F0] shadow-xl md:text-xs dark:border-[#D4AF6A]/35 dark:bg-[#24201B] ${
+          className={`toast-pop-in fixed left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-xl border border-[#F0D6EC]/25 bg-[#2B1D3D]/95 px-4 py-2.5 text-[13px] font-medium text-[#FAF4FC] shadow-xl backdrop-blur-md md:text-xs dark:border-[#ECC87E]/35 dark:bg-[#271B3B]/95 ${
             pendingLinkSuggestion
-              ? 'top-[calc(64px+env(safe-area-inset-top))] md:top-[76px]'
-              : 'bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6'
+              ? 'top-[calc(60px+env(safe-area-inset-top))] md:top-[76px]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-6'
           }`}
         >
           <span className="truncate">{notice}</span>
@@ -3165,7 +3167,7 @@ export default function App() {
             type="button"
             onClick={() => setNotice(null)}
             aria-label="关闭提示"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#A59D90] hover:bg-white/10 hover:text-white cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#C9B3D6] hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -3384,16 +3386,16 @@ export default function App() {
           onClick={() => setMobileDecksSheetOpen(false)}
         >
           <div
-            className="max-h-[84vh] w-full overflow-y-auto rounded-t-2xl border-t border-[#E5E2DD] bg-[#F6F5F2] px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.14)] dark:border-[#322C24] dark:bg-[#161310]"
+            className="max-h-[84vh] w-full overflow-y-auto rounded-t-2xl border-t border-[#E8CEE5] bg-[#FDF8FC] px-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_rgba(122,64,116,0.16)] dark:border-[#463664] dark:bg-[#161024]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#D5D1CA] dark:bg-[#3A342C]" />
+            <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-[#DFC4DE] dark:bg-[#493A68]" />
             <div className="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-editorial text-[17px] font-semibold tracking-[0.02em] text-[#242221] dark:text-[#F4EFE6]">
+                <h2 className="font-editorial text-[17px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
                   精选卡组
                 </h2>
-                <p className="text-[11px] text-[#6C6763] dark:text-[#9B9285]">
+                <p className="text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
                   按挚爱、最新收录、角色与影人翻阅卡组
                 </p>
               </div>
@@ -3401,7 +3403,7 @@ export default function App() {
                 type="button"
                 onClick={() => setMobileDecksSheetOpen(false)}
                 aria-label="关闭精选卡组"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E2DD] bg-[#FFFDFC] text-[#6C6763] transition-colors hover:text-[#242221] cursor-pointer dark:border-[#342E27] dark:bg-[#201C18] dark:text-[#B5ACA0]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8D2E8] bg-[#FFFBFD] text-[#8A6D8E] transition-colors hover:text-[#3B2640] cursor-pointer dark:border-[#493A68] dark:bg-[#251D39] dark:text-[#CDBBDD]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
