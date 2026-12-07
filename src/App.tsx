@@ -2034,20 +2034,6 @@ export default function App() {
               />
 
               {items.length > 0 && (
-                <div className="hidden md:block">
-                  <CuratedCardDecks
-                    items={displayItems}
-                    albums={collector.albums}
-                    heroItemId={heroItemId}
-                    onSelectItem={(it) => setSelectedItemId(it.id)}
-                    onOpenCardModal={(it) => setCardModalItemId(it.id)}
-                    onFilterByDeck={handleFilterByCuratedDeck}
-                    onJumpToSearch={jumpToSearch}
-                  />
-                </div>
-              )}
-
-              {items.length > 0 && (
                 <ThemedAlbumsSection
                   albums={collector.albums}
                   items={displayItems}
@@ -2763,12 +2749,27 @@ export default function App() {
               onResetFilters={handleResetFilters}
             />
 
+            {/* 4. Desktop Curated Card Decks (md+, paced cleanly below the main card wall) */}
+            {items.length > 0 && (
+              <div className="mx-auto hidden max-w-[1180px] px-8 md:block">
+                <CuratedCardDecks
+                  items={displayItems}
+                  albums={collector.albums}
+                  heroItemId={heroItemId}
+                  onSelectItem={(it) => setSelectedItemId(it.id)}
+                  onOpenCardModal={(it) => setCardModalItemId(it.id)}
+                  onFilterByDeck={handleFilterByCuratedDeck}
+                  onJumpToSearch={jumpToSearch}
+                />
+              </div>
+            )}
+
             {/* 5. Museum Curations Module (藏馆玩法 — Compact Expandable Row on Mobile, Full Salon on Desktop) */}
             {items.length > 0 && (
               <section
                 aria-label="藏馆玩法"
                 data-testid="gallery-studio-bar"
-                className="mx-auto max-w-[1180px] px-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3 min-[420px]:px-5 md:px-8 md:pb-14 md:pt-2"
+                className="mx-auto max-w-[1180px] px-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3 min-[420px]:px-5 md:px-8 md:pb-14 md:pt-6"
               >
                 {/* Mobile Single-Row Collapsible Entry (< md) */}
                 <div className="royal-court-card relative overflow-hidden rounded-2xl md:hidden">

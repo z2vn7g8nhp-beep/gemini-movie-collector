@@ -278,6 +278,45 @@ export function buildAlbumBinderSlots(
 }
 
 /**
+ * Resolves the currently expanded album binder ID against the live album list.
+ * Defaults to null (compact quiet shelf) and auto-clears if an expanded album is deleted.
+ */
+export function resolveExpandedAlbumId(
+  expandedAlbumId: string | null,
+  albums: ReadonlyArray<{ id: string }>
+): string | null {
+  if (!expandedAlbumId) return null;
+  return albums.some((alb) => alb.id === expandedAlbumId) ? expandedAlbumId : null;
+}
+
+/**
+ * Toggles an album's expanded binder drawer state: clicking the active album collapses it,
+ * clicking another album switches directly to it.
+ */
+export function toggleExpandedAlbumId(
+  currentId: string | null,
+  targetId: string
+): string | null {
+  if (!targetId) return null;
+  return currentId === targetId ? null : targetId;
+}
+
+/**
+ * Produces a concise, quiet status line for the compact album shelf strip.
+ */
+export function formatCompactAlbumStatus(progress: {
+  filledCount: number;
+  targetCount: number;
+  remainingCount: number;
+  isComplete: boolean;
+}): string {
+  if (progress.isComplete) {
+    return `已集齐 ${progress.filledCount}/${progress.targetCount}`;
+  }
+  return `${progress.filledCount}/${progress.targetCount} · 差 ${progress.remainingCount} 张`;
+}
+
+/**
  * Builds a lookup map from item.id -> list of themed albums containing that item.
  */
 export function buildItemAlbumMap(

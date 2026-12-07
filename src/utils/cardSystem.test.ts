@@ -6,9 +6,12 @@ import {
   buildCuratedDecks,
   buildItemAlbumMap,
   computeCollectionJourneyInsights,
+  formatCompactAlbumStatus,
   pickDefaultCuratedDeckId,
   reorderRecentDeckForHero,
   resolveCollectibleCardMeta,
+  resolveExpandedAlbumId,
+  toggleExpandedAlbumId,
 } from './cardSystem';
 
 function makeItem(overrides: Partial<ArchiveItem> = {}): ArchiveItem {
@@ -351,5 +354,42 @@ describe('computeCollectionJourneyInsights', () => {
     assert.equal(insights.mostRewatchedItem?.count, 3);
     assert.equal(insights.rhythmPoints.length, 2);
     assert.equal(insights.rhythmPoints[1]?.ratio, 100);
+  });
+});
+
+describe('compact album shelf helpers', () => {
+  it('defaults collapsed, toggles open/switch/close, and clears deleted album ids', () => {
+    const albums = [{ id: 'alb-1' }, { id: 'alb-2' }];
+    assert.equal(resolveExpandedAlbumId(null, albums), null);
+    assert.equal(resolveExpandedAlbumId('alb-1', albums), 'alb-1');
+    assert.equal(resolveExpandedAlbumId('alb-deleted', albums), null);
+
+    const opened = toggleExpandedAlbumId(null, 'alb-1');
+    assert.equal(opened, 'alb-1');
+    const switched = toggleExpandedAlbumId(opened, 'alb-2');
+    assert.equal(switched, 'alb-2');
+    const closed = toggleExpandedAlbumId(switched, 'alb-2');
+    assert.equal(closed, null);
+  });
+
+  it('formats concise compact album status for incomplete and complete albums', () => {
+    assert.equal(
+      formatCompactAlbumStatus({
+        filledCount: 0,
+        targetCount: 5,
+        remainingCount: 5,
+        isComplete: false,
+      }),
+      '0/5 · 差 5 张'
+    );
+    assert.equal(
+      formatCompactAlbumStatus({
+        filledCount: 5,
+        targetCount: 5,
+        remainingCount: 0,
+        isComplete: true,
+      }),
+      '已集齐 5/5'
+    );
   });
 });
