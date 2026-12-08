@@ -280,6 +280,59 @@ export function buildSpotlightWhisper(
   return pool[hash % pool.length] ?? pool[0];
 }
 
+export interface SpotlightExcerptResult {
+  text: string;
+  kind: 'quote' | 'note' | 'whisper';
+}
+
+const CJK_CHAR_GLOBAL_RE = /[\u3400-\u9fff]/g;
+const LATIN_LETTER_GLOBAL_RE = /[A-Za-z]/g;
+
+/**
+ * Returns true when text contains real Chinese prose rather than an English synopsis
+ * with a short appended metadata label (e.g. "... · 奖项：5 wins").
+ */
+export function isChineseDominantProse(text: string): boolean {
+  const cjkCount = (text.match(CJK_CHAR_GLOBAL_RE) ?? []).length;
+  if (cjkCount === 0) return false;
+  const latinCount = (text.match(LATIN_LETTER_GLOBAL_RE) ?? []).length;
+  if (latinCount === 0) return true;
+  return cjkCount >= 4 && cjkCount / (cjkCount + latinCount) >= 0.15;
+}
+
+/**
+ * Resolves the homepage spotlight excerpt so Chinese cards stay cohesive:
+ * prioritizes user custom quote -> item quote -> user notes -> Chinese summary,
+ * and falls back to a warm Chinese curatorial whisper instead of raw English IMDb blurbs.
+ */
+export function resolveSpotlightExcerpt(
+  item: ArchiveItem,
+  todayKey: string,
+  customQuote?: string
+): SpotlightExcerptResult {
+  const custom = customQuote?.trim();
+  if (custom) {
+    return { text: custom, kind: 'quote' };
+  }
+
+  const quote = item.quote?.trim();
+  if (quote) {
+    return { text: quote, kind: 'quote' };
+  }
+
+  const notes = item.notes?.trim();
+  if (notes) {
+    return { text: notes, kind: 'note' };
+  }
+
+  const summary = item.summary?.trim();
+  if (summary && isChineseDominantProse(summary)) {
+    return { text: summary, kind: 'note' };
+  }
+
+  return { text: buildSpotlightWhisper(item, todayKey), kind: 'whisper' };
+}
+
 export function getFavoriteShowcasePool(items: ArchiveItem[]): ArchiveItem[] {
   const favorites = items.filter((it) => it.status === 'favorite');
   if (favorites.length > 0) return favorites;

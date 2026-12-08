@@ -2067,27 +2067,24 @@ export default function App() {
             <section
               ref={collectionWallRef}
               aria-label="馆藏卡墙"
-              className="mx-auto max-w-[1180px] scroll-mt-16 px-4 pt-5 pb-1.5 min-[420px]:px-5 md:px-8 md:pt-10 md:pb-2"
+              className="mx-auto max-w-[1180px] scroll-mt-16 px-4 pt-4 pb-1 min-[420px]:px-5 md:px-8 md:pt-8 md:pb-2"
             >
               {items.length > 0 && (
                 <>
                   {/* Mobile Clean Card-Wall Header with "看全部" (Curated Decks) entry */}
-                  <div className="mb-2.5 flex items-center justify-between gap-2 md:hidden">
+                  <div className="mb-2 flex items-center justify-between gap-2 md:hidden">
                     <div className="flex items-center gap-2">
                       <RoyalSparkleCluster size={14} className="shrink-0" />
                       <h2 className="font-editorial text-[17.5px] font-semibold tracking-[0.02em] text-[#3B2640] dark:text-[#FAF4FC]">
                         馆藏卡墙
                       </h2>
-                      <span className="font-mono text-[11px] text-[#8E6F94] tabular-nums dark:text-[#BBA7CE]">
-                        {stats.total} 张
-                      </span>
                     </div>
                     <button
                       type="button"
                       data-testid="mobile-view-all-decks-btn"
                       onClick={() => setMobileDecksSheetOpen(true)}
                       aria-label="看全部与精选卡组"
-                      className="inline-flex min-h-[36px] items-center gap-0.5 rounded-lg px-2 -mr-2 text-[12px] font-medium text-[#8B6890] transition-colors hover:bg-[#FAF0F8] hover:text-[#BD4E82] cursor-pointer dark:text-[#C5B2D4] dark:hover:bg-[#271F3D] dark:hover:text-[#F6B4D6]"
+                      className="inline-flex min-h-[34px] items-center gap-0.5 rounded-lg px-2 -mr-2 text-[12px] font-medium text-[#8B6890] transition-colors hover:bg-[#FAF0F8] hover:text-[#BD4E82] cursor-pointer dark:text-[#C5B2D4] dark:hover:bg-[#271F3D] dark:hover:text-[#F6B4D6]"
                     >
                       <span>看全部</span>
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2099,8 +2096,8 @@ export default function App() {
                     <div>
                       <div className="flex items-center gap-2">
                         <RoyalSparkleCluster size={14} className="shrink-0" />
-                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#9B6B22] uppercase dark:text-[#F6D88C]">
-                          COLLECTION WALL
+                        <span className="text-[11px] font-medium tracking-[0.12em] text-[#9B6B22] dark:text-[#F6D88C]">
+                          典藏名录
                         </span>
                         <span
                           aria-hidden="true"
@@ -2143,7 +2140,7 @@ export default function App() {
                         ? '输入片名、影人或角色，回车收录…'
                         : '搜馆藏或回车联网搜…'
                     }
-                    className={`h-11 w-full rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/95 pl-9 text-[13.5px] text-[#3B283E] placeholder:text-[#9A7A9D] transition-colors focus:border-[#C66392] focus:bg-[#FFFFFF] focus:outline-none md:h-10 md:pl-10 md:pr-12 md:text-[13px] dark:border-[#43355F] dark:bg-[#231B36] dark:text-[#FAF4FC] dark:placeholder:text-[#9E8AB2] dark:focus:border-[#E8A4CE] [&::-webkit-search-cancel-button]:hidden ${
+                    className={`h-10 w-full rounded-xl border border-[#ECD6EA] bg-[#FFFBFD]/95 pl-9 text-[13.5px] text-[#3B283E] placeholder:text-[#9A7A9D] transition-colors focus:border-[#C66392] focus:bg-[#FFFFFF] focus:outline-none md:pl-10 md:pr-12 md:text-[13px] dark:border-[#43355F] dark:bg-[#231B36] dark:text-[#FAF4FC] dark:placeholder:text-[#9E8AB2] dark:focus:border-[#E8A4CE] [&::-webkit-search-cancel-button]:hidden ${
                       libraryQuery ? 'pr-9' : 'pr-3'
                     }`}
                   />
@@ -2152,7 +2149,7 @@ export default function App() {
                       type="button"
                       onClick={() => setLibraryQuery('')}
                       aria-label="清空输入"
-                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#8D6E92] hover:text-[#3B283E] dark:text-[#B8A2CA] dark:hover:text-[#FAF4FC] cursor-pointer"
+                      className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#8D6E92] hover:text-[#3B283E] dark:text-[#B8A2CA] dark:hover:text-[#FAF4FC] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -2168,7 +2165,7 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className={`h-11 shrink-0 rounded-xl px-4 text-[14px] font-medium whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors md:h-10 md:px-4 md:text-[13px] ${
+                  className={`h-10 shrink-0 rounded-xl px-4 text-[13.5px] font-medium whitespace-nowrap cursor-pointer active:scale-[0.97] transition-colors md:px-4 md:text-[13px] ${
                     libraryQuery.trim().length > 0
                       ? 'hero-dream-cta'
                       : 'border border-[#ECD6EA] bg-[#FFFBFD] text-[#6B4A70] hover:border-[#D9A7CE] hover:text-[#3B283E] dark:border-[#463764] dark:bg-[#251D39] dark:text-[#EEDCF4] dark:hover:border-[#E8A4CE]'
@@ -2183,22 +2180,20 @@ export default function App() {
                   onClick={() => setCommandPaletteOpen(true)}
                   aria-label="打开快捷指令面板"
                   title="全局快捷指令面板 (⌘K / Ctrl+K)"
-                  className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] px-3 text-[13px] font-medium text-[#7D5E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D9A7CE] hover:text-[#3B283E] active:scale-[0.97] md:h-10 md:px-3 md:text-[12px] dark:border-[#463764] dark:bg-[#251D39] dark:text-[#CDBBDD] dark:hover:border-[#E8A4CE] dark:hover:text-[#FAF4FC]"
+                  className="hidden h-10 shrink-0 items-center gap-1 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] px-3 text-[12px] font-medium text-[#7D5E82] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D9A7CE] hover:text-[#3B283E] active:scale-[0.97] md:inline-flex dark:border-[#463764] dark:bg-[#251D39] dark:text-[#CDBBDD] dark:hover:border-[#E8A4CE] dark:hover:text-[#FAF4FC]"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C25686] md:hidden dark:text-[#F4A6CE]" aria-hidden="true" />
-                  <span className="md:hidden">快捷</span>
-                  <Command className="hidden h-3.5 w-3.5 shrink-0 md:inline-block" aria-hidden="true" />
-                  <span className="hidden font-mono text-[11px] md:inline">K</span>
+                  <Command className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-[11px]">K</span>
                 </button>
               </form>
 
               {/* Editorial Underline Category Tabs + Quiet Filter/Sort/View Controls (Only when archive has items) */}
               {items.length > 0 && (
-                <div className="mt-3 flex flex-col gap-2.5 border-b border-[#EED9EC] pb-2.5 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#3D3156]">
+                <div className="mt-2.5 flex flex-col gap-2 border-b border-[#EED9EC] pb-2 lg:mt-4 lg:flex-row lg:items-end lg:justify-between lg:gap-3 lg:pb-0 dark:border-[#3D3156]">
                   <div
                     role="group"
                     aria-label="藏品分类"
-                    className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-[#EED9EC] lg:border-b-0 dark:border-[#372B4E]"
+                    className="flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-[#EED9EC] md:gap-6 lg:border-b-0 dark:border-[#372B4E]"
                   >
                     {LIBRARY_CATS.map((cat) => {
                       const active = activeCategory === cat.id;
@@ -2376,7 +2371,11 @@ export default function App() {
                       <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
                         <span
                           data-testid="stat-total"
-                          className="font-mono text-[12px] tabular-nums text-[#8E6F94] shrink-0 dark:text-[#BBA7CE]"
+                          className={`${
+                            activeFilterCount > 0 || libraryQuery.trim().length > 0
+                              ? 'inline'
+                              : 'hidden sm:inline'
+                          } font-mono text-[12px] tabular-nums text-[#8E6F94] shrink-0 dark:text-[#BBA7CE]`}
                         >
                           {filteredItems.length} 件
                         </span>

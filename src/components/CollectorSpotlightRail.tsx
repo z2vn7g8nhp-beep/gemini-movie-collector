@@ -38,6 +38,7 @@ import {
   formatSpotlightDateStamp,
   normalizeShowcaseConfig,
   resolvePrimaryShowcase,
+  resolveSpotlightExcerpt,
 } from '../utils/showcase';
 import { getRuntimeModeSync } from '../services/archiveApi';
 import { getConfiguredDoubanRelayUrl } from '../utils/doubanRelay';
@@ -264,8 +265,11 @@ export function CollectorSpotlightRail({
     showcaseConfig.customLabel?.trim() ||
     (heroItem.status === 'favorite' ? '本周心头好 · 鎏金主展' : '今日主展藏卡');
 
-  const excerptQuote = heroItem.quote?.trim();
-  const excerptNote = heroItem.notes?.trim() || heroItem.summary?.trim();
+  const spotlightExcerpt = resolveSpotlightExcerpt(
+    heroItem,
+    todayKey,
+    showcaseConfig.customQuote
+  );
   const displayCoverUrl = primaryResolved.coverUrl || heroItem.coverUrl;
   const baseUrl =
     typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL
@@ -331,7 +335,7 @@ export function CollectorSpotlightRail({
           />
 
           {/* Compact Top Exhibition Bar: Kicker + Card Code / Rarity + More Menu */}
-          <div className="relative z-20 flex items-center justify-between gap-2 border-b border-[#EAD5E8]/80 pb-2 dark:border-[#3D3158]">
+          <div className="relative z-30 flex items-center justify-between gap-2 border-b border-[#EAD5E8]/80 pb-2 dark:border-[#3D3158]">
             <div
               data-testid="mobile-hero-caption"
               className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium tracking-[0.06em] text-[#8C6120] dark:text-[#F5D68E]"
@@ -454,12 +458,12 @@ export function CollectorSpotlightRail({
 
           {/* Balanced Split Body: Crisp Jewel-Sized Mounted Poster + Editorial Plaque */}
           <div className="relative z-20 mt-3 flex items-stretch gap-3.5">
-            {/* Left: Crisp Mounted 2:3 Poster Frame (104–120px wide avoids upscaling blur) */}
+            {/* Left: Crisp Mounted 2:3 Poster Frame (104–116px wide avoids upscaling blur) */}
             <button
               type="button"
               onClick={() => onOpenDetail(heroItem)}
               aria-label={`翻看藏卡《${heroItem.title}》卡背档案`}
-              className="hero-collector-card hero-collector-card-dream group/poster block w-[104px] min-[375px]:w-[112px] min-[410px]:w-[120px] shrink-0 self-start overflow-hidden !rounded-[12px] !p-[5px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BD4E82]"
+              className="hero-collector-card hero-collector-card-dream group/poster block w-[104px] min-[375px]:w-[110px] min-[410px]:w-[116px] shrink-0 self-center overflow-hidden !rounded-[12px] !p-[5px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BD4E82]"
             >
               <div className="hero-collector-photo-well aspect-[2/3] w-full !rounded-[7px]">
                 <ArchivalImage
@@ -518,7 +522,7 @@ export function CollectorSpotlightRail({
                   )}
                 </div>
 
-                <h1 className="mt-1 line-clamp-2 font-editorial text-[20px] min-[390px]:text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-[#35203B] dark:text-[#FAF4FC]">
+                <h1 className="mt-1 line-clamp-2 font-editorial text-[20px] min-[390px]:text-[22px] font-semibold leading-[1.18] tracking-[-0.01em] text-[#35203B] dark:text-[#FAF4FC]">
                   <button
                     type="button"
                     onClick={() => onOpenDetail(heroItem)}
@@ -534,23 +538,27 @@ export function CollectorSpotlightRail({
                   </p>
                 )}
 
-                {excerptQuote ? (
-                  <p className="mt-1.5 line-clamp-2 font-editorial text-[12px] leading-[1.52] text-[#4E3656] dark:text-[#EFE0F6]">
-                    “{excerptQuote}”
+                {spotlightExcerpt.kind === 'quote' ? (
+                  <p className="mt-2 line-clamp-2 font-editorial text-[12px] leading-[1.55] text-[#4E3656] dark:text-[#EFE0F6]">
+                    “{spotlightExcerpt.text}”
                   </p>
-                ) : excerptNote ? (
-                  <p className="mt-1.5 line-clamp-2 text-[12px] leading-[1.52] text-[#5B4263] dark:text-[#D5C4E2]">
-                    {excerptNote}
+                ) : spotlightExcerpt.kind === 'note' ? (
+                  <p className="mt-2 line-clamp-2 text-[12px] leading-[1.55] text-[#5B4263] dark:text-[#D5C4E2]">
+                    {spotlightExcerpt.text}
                   </p>
                 ) : heroAlbums.length > 0 ? (
-                  <p className="mt-1.5 truncate text-[11.5px] text-[#7E5F86] dark:text-[#E3D3EA]">
+                  <p className="mt-2 truncate text-[11.5px] text-[#7E5F86] dark:text-[#E3D3EA]">
                     收录于《{heroAlbums[0].name}》
                   </p>
-                ) : null}
+                ) : (
+                  <p className="mt-2 line-clamp-2 font-editorial text-[12px] leading-[1.55] text-[#6B5074] dark:text-[#D1C0E0]">
+                    {spotlightExcerpt.text}
+                  </p>
+                )}
               </div>
 
-              {/* Compact Tactile Action Strip */}
-              <div className="mt-2.5 flex items-center gap-2">
+              {/* Compact Tactile Action Strip with Generous Breathing Gap */}
+              <div className="mt-3.5 flex items-center gap-2">
                 <button
                   type="button"
                   data-testid="mobile-hero-flip-btn"
@@ -684,10 +692,10 @@ export function CollectorSpotlightRail({
           </div>
         </div>
 
-        {/* Hero Showcase Body: Crisp Museum-Scale Poster Mount + Curatorial Plaque + Quiet Museum Ledger */}
-        <div className="relative z-10 mt-4 grid grid-cols-1 items-center gap-5 md:grid-cols-12 lg:gap-6">
+        {/* Hero Showcase Body: Precision-Aligned Poster Mount + Curatorial Plaque + Curator Ledger */}
+        <div className="relative z-10 mt-4 grid grid-cols-1 items-center gap-6 md:grid-cols-[184px_minmax(0,1fr)] lg:grid-cols-[196px_minmax(0,1fr)_252px] lg:gap-7">
           {/* Left: Crisp Museum-Scale Physical Collector Card Mount (184–196px wide keeps non-HD posters sharp) */}
-          <div className="flex justify-center md:col-span-4 lg:col-span-3">
+          <div className="flex justify-center md:justify-start">
             <div
               onClick={() => onOpenDetail(heroItem)}
               role="button"
@@ -743,7 +751,7 @@ export function CollectorSpotlightRail({
           </div>
 
           {/* Center: Dominant Curatorial Title, Clean Unboxed Metadata, Quote/Note, Actions */}
-          <div className="flex flex-col justify-between md:col-span-8 lg:col-span-6">
+          <div className="flex min-w-0 flex-col justify-between">
             <div>
               {/* Clean Unboxed Metadata Line */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#7F5E85] dark:text-[#CEBCE0]">
@@ -802,22 +810,21 @@ export function CollectorSpotlightRail({
               )}
 
               {/* Quote or Personal Review Slip */}
-              {excerptQuote ? (
+              {spotlightExcerpt.kind === 'quote' ? (
                 <blockquote className="mt-4 rounded-xl border border-[#EAD4E8]/90 bg-[#FFFBFD]/78 px-4 py-3 text-[14.5px] leading-[1.7] text-[#3B2640] backdrop-blur-xs dark:border-[#443562] dark:bg-[#241B38]/82 dark:text-[#F2E6F8]">
-                  <span className="mb-1 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] text-[#9A6E26] uppercase dark:text-[#F4D284]">
+                  <span className="mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-[0.08em] text-[#9A6E26] dark:text-[#F4D284]">
                     <Quote className="h-3 w-3" aria-hidden="true" />
                     <span>经典台词摘录</span>
                   </span>
-                  <span className="font-editorial">“{excerptQuote}”</span>
+                  <span className="font-editorial">“{spotlightExcerpt.text}”</span>
                 </blockquote>
-              ) : excerptNote ? (
-                <p className="mt-4 line-clamp-4 text-[14.5px] leading-[1.75] text-[#5B4263] dark:text-[#D5C4E2]">
-                  {excerptNote}
+              ) : spotlightExcerpt.kind === 'note' ? (
+                <p className="mt-4 line-clamp-3 text-[14.5px] leading-[1.75] text-[#5B4263] dark:text-[#D5C4E2]">
+                  {spotlightExcerpt.text}
                 </p>
               ) : (
-                <p className="mt-4 text-[13.5px] leading-relaxed text-[#6E5377] dark:text-[#C5B3D6]">
-                  {primaryResolved.quote ||
-                    '已归入私人光影宫廷卡册 · 打开卡背档案可补全观影手记、经典台词与票根记录。'}
+                <p className="mt-4 font-editorial text-[14.5px] leading-[1.75] text-[#6E5377] dark:text-[#C5B3D6]">
+                  {spotlightExcerpt.text}
                 </p>
               )}
 
@@ -874,12 +881,12 @@ export function CollectorSpotlightRail({
           </div>
 
           {/* Right Column (lg+): Quiet Royal Court Curator Ledger */}
-          <aside className="hidden lg:col-span-3 lg:flex lg:flex-col lg:justify-between lg:self-stretch lg:rounded-xl lg:border lg:border-[#EAD6E8]/85 lg:bg-[#FFFBFD]/72 lg:p-4 lg:backdrop-blur-md dark:lg:border-[#3D3158] dark:lg:bg-[#211936]/75">
+          <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:self-stretch lg:rounded-xl lg:border lg:border-[#EAD6E8]/85 lg:bg-[#FFFBFD]/72 lg:p-4 lg:backdrop-blur-md dark:lg:border-[#3D3158] dark:lg:bg-[#211936]/75">
             <div>
               <div className="flex items-center justify-between border-b border-[#EFE0EE] pb-2.5 dark:border-[#3D3158]">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#9A6E26] uppercase dark:text-[#F4D284]">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-[0.06em] text-[#9A6E26] dark:text-[#F4D284]">
                   <RoyalCrownEmblem size={12} className="text-[#CFA052] dark:text-[#F4D284]" />
-                  <span>CURATOR</span>
+                  <span>馆主手账</span>
                 </span>
                 <button
                   type="button"

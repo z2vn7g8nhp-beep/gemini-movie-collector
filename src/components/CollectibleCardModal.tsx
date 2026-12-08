@@ -159,7 +159,7 @@ export function CollectibleCardModal({
       }}
     >
       {/* Top Bar */}
-      <div className="mb-3 flex w-full max-w-[388px] items-center justify-between text-[#F5E8FA] md:max-w-[360px]">
+      <div className="mb-3 flex w-full max-w-[320px] items-center justify-between text-[#F5E8FA] md:max-w-[316px]">
         <div className="flex items-center gap-2 font-mono text-[13px] tabular-nums md:text-xs">
           <RoyalCrownEmblem size={14} className="text-[#F5D68E]" />
           <span>{item.accessionNo}</span>
@@ -194,7 +194,7 @@ export function CollectibleCardModal({
       {exportOpen ? (
         <div
           data-testid="collectible-card-export-panel"
-          className="royal-velvet-stage flex w-full max-w-[388px] flex-col gap-3 rounded-3xl p-4 text-[#FFFDFB] shadow-2xl md:max-w-[360px]"
+          className="royal-velvet-stage flex w-full max-w-[320px] flex-col gap-3 rounded-3xl p-4 text-[#FFFDFB] shadow-2xl md:max-w-[316px]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-editorial text-sm font-medium text-[#FAF7F0]">
@@ -261,9 +261,9 @@ export function CollectibleCardModal({
         <>
 
       {/* 3D Flip Card Stage */}
-      <div className="card-perspective w-full max-w-[388px] md:max-w-[360px]">
+      <div className="card-perspective w-full max-w-[320px] md:max-w-[316px]">
         <div
-          className={`card-preserve-3d relative h-[min(548px,calc(100dvh-180px))] w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`card-preserve-3d relative h-[min(476px,calc(100dvh-180px))] w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             flipped ? 'card-rotate-y-180' : ''
           }`}
         >
@@ -469,7 +469,7 @@ export function CollectibleCardModal({
       </div>
 
       {/* Bottom Controls */}
-      <div className="mt-4 flex w-full max-w-[388px] items-center justify-between gap-2 md:max-w-[360px]">
+      <div className="mt-4 flex w-full max-w-[320px] items-center justify-between gap-2 md:max-w-[316px]">
         <button
           type="button"
           disabled={!hasSiblings}

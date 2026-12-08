@@ -127,15 +127,25 @@ export function ThemedAlbumsSection({
         </div>
       ) : (
         <>
-          {/* Compact Low-Profile Shelf Strip (Default View on Both Mobile & Desktop) */}
+          {/* Tactile Mini-Binder Shelf (Default View on Both Mobile & Desktop) */}
           <div
             data-testid="compact-albums-shelf"
-            className="deck-scroll-rail mt-2 flex items-stretch gap-2 overflow-x-auto pb-0.5 md:flex-wrap"
+            className={`deck-scroll-rail mt-2 flex items-stretch gap-2.5 overflow-x-auto pb-0.5 md:grid md:overflow-visible ${
+              evaluatedAlbums.length === 1
+                ? 'md:grid-cols-1'
+                : evaluatedAlbums.length === 2
+                  ? 'md:grid-cols-2'
+                  : 'md:grid-cols-2 lg:grid-cols-3'
+            }`}
           >
             {evaluatedAlbums.map(({ album, progress }) => {
               const isExpanded = expandedAlbumId === album.id;
               const isSelected = activeAlbumId === album.id;
               const previewItem = progress.matchedItems[0] ?? null;
+              const desktopSlotCap = evaluatedAlbums.length === 1 ? 5 : 4;
+              const miniSlotTotal = Math.min(Math.max(progress.targetCount, 3), desktopSlotCap);
+              const filledMiniItems = progress.matchedItems.slice(0, miniSlotTotal);
+              const emptyMiniSlots = Math.max(0, miniSlotTotal - filledMiniItems.length);
 
               return (
                 <button
@@ -145,66 +155,101 @@ export function ThemedAlbumsSection({
                   aria-expanded={isExpanded}
                   aria-label={`${isExpanded ? '收起' : '展开'}专题收藏册「${album.name}」，当前进度 ${progress.filledCount}/${progress.targetCount}`}
                   onClick={() => handleToggleExpand(album.id)}
-                  className={`group relative flex min-h-[50px] shrink-0 items-center gap-2.5 overflow-hidden rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+                  className={`group relative flex min-h-[56px] shrink-0 items-center justify-between gap-3 overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                     evaluatedAlbums.length === 1
-                      ? 'w-full md:w-auto md:min-w-[248px]'
-                      : 'min-w-[200px] max-w-[260px]'
+                      ? 'w-full'
+                      : 'min-w-[248px] max-w-[290px] md:min-w-0 md:max-w-none'
                   } ${
                     isExpanded || isSelected
                       ? 'border-[#DFB4D6] bg-[#FFFBFD] text-[#3B2640] shadow-[0_4px_14px_-10px_rgba(176,92,150,0.28)] dark:border-[#6C5294] dark:bg-[#28203E] dark:text-[#FAF4FC]'
-                      : 'border-[#EFE0EE]/90 bg-[#FFFBFD]/72 text-[#4B3650] hover:border-[#E2C2DF] hover:bg-[#FFFBFD] dark:border-[#3A2F54]/90 dark:bg-[#201833]/72 dark:text-[#E8DCF2] dark:hover:border-[#534276] dark:hover:bg-[#251D39]'
+                      : 'border-[#EFE0EE]/90 bg-[#FFFBFD]/78 text-[#4B3650] hover:border-[#E2C2DF] hover:bg-[#FFFBFD] dark:border-[#3A2F54]/90 dark:bg-[#201833]/78 dark:text-[#E8DCF2] dark:hover:border-[#534276] dark:hover:bg-[#251D39]'
                   }`}
                 >
-                  {/* Tiny Cover Preview or Subtle Book Glyph */}
-                  <div className="relative h-8 w-6 shrink-0 overflow-hidden rounded-[5px] border border-[#EAD4E8] bg-[#F8EFF9] dark:border-[#473866] dark:bg-[#2A2140]">
-                    {previewItem ? (
-                      <ArchivalImage
-                        src={previewItem.coverUrl}
-                        alt={previewItem.title}
-                        category={previewItem.category}
-                        title={previewItem.title}
-                        compact
-                        className="h-full w-full"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[#B890BA] dark:text-[#8E79AE]">
-                        <BookOpen className="h-3 w-3" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Quiet Title + Tabular Progress */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`truncate text-[13px] font-medium leading-tight ${
-                          isSelected
-                            ? 'text-[#BD4E82] dark:text-[#F6D88C]'
-                            : 'text-[#3F2A45] dark:text-[#F5ECFA]'
-                        }`}
-                      >
-                        {album.name}
-                      </span>
-                      {progress.isComplete && (
-                        <Award
-                          className="h-3 w-3 shrink-0 text-[#CFA052] dark:text-[#F5D68E]"
-                          aria-hidden="true"
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    {/* Lead Cover Thumbnail or Subtle Book Emblem */}
+                    <div className="relative h-9 w-[26px] shrink-0 overflow-hidden rounded-[5px] border border-[#EAD4E8] bg-[#F8EFF9] dark:border-[#473866] dark:bg-[#2A2140]">
+                      {previewItem ? (
+                        <ArchivalImage
+                          src={previewItem.coverUrl}
+                          alt={previewItem.title}
+                          category={previewItem.category}
+                          title={previewItem.title}
+                          compact
+                          className="h-full w-full"
                         />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[#B890BA] dark:text-[#8E79AE]">
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        </div>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate font-mono text-[10.5px] text-[#947698] tabular-nums dark:text-[#A996BE]">
-                      {album.tag ? `#${album.tag} · ` : ''}
-                      {formatCompactAlbumStatus(progress)}
-                    </p>
+
+                    {/* Title + Tag & Tabular Progress */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`truncate text-[13.5px] font-medium leading-tight ${
+                            isSelected
+                              ? 'text-[#BD4E82] dark:text-[#F6D88C]'
+                              : 'text-[#3F2A45] dark:text-[#F5ECFA]'
+                          }`}
+                        >
+                          {album.name}
+                        </span>
+                        {progress.isComplete && (
+                          <Award
+                            className="h-3.5 w-3.5 shrink-0 text-[#CFA052] dark:text-[#F5D68E]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+                      <p className="mt-0.5 truncate font-mono text-[10.5px] text-[#947698] tabular-nums dark:text-[#A996BE]">
+                        {album.tag ? `#${album.tag} · ` : ''}
+                        {formatCompactAlbumStatus(progress)}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Subtle Expand Chevron */}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-[#A484A8] transition-transform duration-200 dark:text-[#9E8AB2] ${
-                      isExpanded ? 'rotate-180 text-[#BD4E82] dark:text-[#F6B4D6]' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
+                  {/* Tactile Mini Card-Slot Preview Strip (Filled Posters + Dashed Empty Pockets) */}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <div
+                      aria-hidden="true"
+                      className="flex items-center gap-1"
+                    >
+                      {filledMiniItems.map((item) => (
+                        <span
+                          key={item.id}
+                          className="block h-8 w-[22px] overflow-hidden rounded-[4px] border border-[#E5C6E2] bg-[#F7EFFA] shadow-2xs md:h-9 md:w-[25px] dark:border-[#534276] dark:bg-[#251D3A]"
+                        >
+                          <ArchivalImage
+                            src={item.coverUrl}
+                            alt=""
+                            category={item.category}
+                            title={item.title}
+                            compact
+                            className="h-full w-full"
+                          />
+                        </span>
+                      ))}
+                      {Array.from({ length: emptyMiniSlots }).map((_, idx) => (
+                        <span
+                          key={`mini-empty-${album.id}-${idx}`}
+                          className={`flex h-8 w-[22px] items-center justify-center rounded-[4px] border border-dashed border-[#E5CCE3] bg-[#FCF6FC]/90 text-[#C6A2C8] md:h-9 md:w-[25px] dark:border-[#493A68] dark:bg-[#1D162F]/80 dark:text-[#766396] ${
+                            idx >= 3 ? 'hidden sm:flex' : ''
+                          }`}
+                        >
+                          <Plus className="h-2.5 w-2.5 opacity-75" />
+                        </span>
+                      ))}
+                    </div>
+
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 shrink-0 text-[#A484A8] transition-transform duration-200 dark:text-[#9E8AB2] ${
+                        isExpanded ? 'rotate-180 text-[#BD4E82] dark:text-[#F6B4D6]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
 
                   {/* Hairline Progress Sliver Along Bottom Edge */}
                   <span

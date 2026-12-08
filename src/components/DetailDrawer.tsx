@@ -1229,7 +1229,7 @@ function DetailDrawerShell({
     <div
       className={
         useWideLayout
-          ? 'mx-auto w-full max-w-[268px]'
+          ? 'mx-auto w-full max-w-[208px]'
           : 'w-[122px] shrink-0 self-start min-[420px]:w-[136px] sm:w-[152px]'
       }
     >
@@ -3085,7 +3085,7 @@ function DetailDrawerShell({
                       {/* Centered Protagonist Collectible Card */}
                       <div
                         data-testid="mobile-hero-card"
-                        className="relative mx-auto w-[212px]"
+                        className="relative mx-auto w-[162px] min-[390px]:w-[172px]"
                       >
                         <div
                           className={`collectible-card-frame ${cardArchetypeClass} p-2 shadow-[0_18px_38px_-16px_rgba(128,74,154,0.36)] dark:shadow-[0_22px_44px_-16px_rgba(8,4,22,0.82)]`}

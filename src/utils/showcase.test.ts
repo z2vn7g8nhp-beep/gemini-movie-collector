@@ -14,6 +14,7 @@ import {
   isShowcaseCustomized,
   normalizeShowcaseConfig,
   resolvePrimaryShowcase,
+  resolveSpotlightExcerpt,
 } from './showcase';
 
 test('normalizeShowcaseConfig falls back safely on invalid or empty inputs', () => {
@@ -234,5 +235,47 @@ test('formatHeroCardNumber extracts real accession numbers cleanly for mobile he
   assert.equal(formatHeroCardNumber(undefined), '');
   assert.equal(formatHeroCardNumber('CA-000'), '');
 });
+
+test('resolveSpotlightExcerpt prefers Chinese quote/note/summary and replaces raw English plot with a Chinese whisper', () => {
+  const englishOnlyFilm = {
+    ...SEED_COLLECTION[0],
+    id: 'thor-en',
+    title: '雷神',
+    quote: '',
+    notes: '',
+    summary:
+      'The powerful but arrogant god Thor is cast out of Asgard to live amongst humans. · 奖项：5 wins & 30 nominations total',
+  };
+  const fallback = resolveSpotlightExcerpt(englishOnlyFilm, '2026-12-07');
+  assert.equal(fallback.kind, 'whisper');
+  assert.equal(fallback.text, buildSpotlightWhisper(englishOnlyFilm, '2026-12-07'));
+
+  const chineseSummaryFilm = {
+    ...englishOnlyFilm,
+    summary: '在《雷神》中饰演托尔。',
+  };
+  assert.deepEqual(resolveSpotlightExcerpt(chineseSummaryFilm, '2026-12-07'), {
+    text: '在《雷神》中饰演托尔。',
+    kind: 'note',
+  });
+
+  const quotedFilm = {
+    ...englishOnlyFilm,
+    quote: '凡举起此锤者，若配得上，便拥有雷神之力。',
+  };
+  assert.deepEqual(resolveSpotlightExcerpt(quotedFilm, '2026-12-07'), {
+    text: '凡举起此锤者，若配得上，便拥有雷神之力。',
+    kind: 'quote',
+  });
+
+  assert.deepEqual(
+    resolveSpotlightExcerpt(quotedFilm, '2026-12-07', '自定展签寄语'),
+    {
+      text: '自定展签寄语',
+      kind: 'quote',
+    }
+  );
+});
+
 
 
