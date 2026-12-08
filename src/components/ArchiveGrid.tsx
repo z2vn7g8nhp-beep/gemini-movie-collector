@@ -27,13 +27,15 @@ import {
   computeProgressPercent,
   formatProgressCompact,
 } from '../utils/watchProgress';
+import { formatHalfStarRating } from '../utils/richArchive';
+import { ArchiveBinderView } from './ArchiveBinderView';
 import { ArchivalImage } from './ArchivalImage';
 import { QuickStatusPopover } from './QuickStatusPopover';
 import exhibitionFilmPlate from '../assets/images/film_mood_for_love_1795056021110.jpg';
 import exhibitionDirectorPlate from '../assets/images/person_director_portrait_1795056021998.jpg';
 import exhibitionCharacterPlate from '../assets/images/char_chow_mowan_1795056022176.jpg';
 
-export type ArchiveViewMode = 'grid' | 'poster' | 'list';
+export type ArchiveViewMode = 'grid' | 'poster' | 'list' | 'binder';
 
 const EXHIBITION_PLATES: Array<{
   num: string;
@@ -514,6 +516,17 @@ export function ArchiveGrid({
     );
   }
 
+  if (viewMode === 'binder') {
+    return (
+      <ArchiveBinderView
+        items={items}
+        onSelectItem={onSelectItem}
+        onOpenCardModal={onOpenCardModal}
+        onQuickUpdateStatus={onQuickUpdateStatus}
+      />
+    );
+  }
+
   if (viewMode === 'poster') {
     return (
       <section
@@ -584,7 +597,7 @@ export function ArchiveGrid({
                       {item.rating > 0 && (
                         <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F6D88C]">
                           <Star className="h-2.5 w-2.5 fill-current" />
-                          {item.rating}.0
+                          {formatHalfStarRating(item.rating)}
                         </span>
                       )}
                     </div>
@@ -816,7 +829,7 @@ export function ArchiveGrid({
                             aria-hidden="true"
                           />
                           <span className="font-medium text-[#3B2640] dark:text-[#FAF4FC]">
-                            {item.rating}.0
+                            {formatHalfStarRating(item.rating)}
                           </span>
                         </>
                       ) : (
@@ -1113,7 +1126,7 @@ export function ArchiveGrid({
                               aria-hidden="true"
                             />
                             <span className="font-mono font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
-                              {item.rating}.0
+                              {formatHalfStarRating(item.rating)}
                             </span>
                           </>
                         ) : (

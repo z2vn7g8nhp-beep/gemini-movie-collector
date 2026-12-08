@@ -39,6 +39,10 @@ interface ServerArchiveItem {
   quote?: string;
   notes: string;
   rating: number;
+  dimensionRatings?: Record<string, number>;
+  stillGallery?: Array<Record<string, any>>;
+  soundtrack?: Record<string, any>;
+  relationLabels?: Record<string, string>;
   status: 'favorite' | 'watched' | 'watching' | 'watchlist';
   tags: string[];
   relatedIds: string[];
@@ -315,9 +319,17 @@ async function createServer() {
         }
       }
     }
-    if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
-      if (patch.progress === null || patch.progress === undefined) {
-        delete updated.progress;
+    for (const objField of [
+      'progress',
+      'soundtrack',
+      'dimensionRatings',
+      'stillGallery',
+      'relationLabels',
+    ] as const) {
+      if (Object.prototype.hasOwnProperty.call(patch, objField)) {
+        if (patch[objField] === null || patch[objField] === undefined) {
+          delete updated[objField];
+        }
       }
     }
     const next = [...items];
@@ -355,7 +367,11 @@ async function createServer() {
 
   // 2b. Collector Rituals & Custom Albums API (check-in streak + themed collector sets)
   app.get('/api/collector', (_req: Request, res: Response) => {
-    res.json(readStoredCollectorState());
+    const initialized = fs.existsSync(COLLECTOR_FILE);
+    res.json({
+      initialized,
+      ...readStoredCollectorState(),
+    });
   });
 
   app.put('/api/collector', (req: Request, res: Response) => {

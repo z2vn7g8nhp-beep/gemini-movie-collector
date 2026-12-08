@@ -13,6 +13,7 @@ import {
   pickWatchlistBlindBoxItem,
 } from '../utils/curation';
 import { computeItemDisplayMedals } from '../utils/medals';
+import { formatHalfStarRating } from '../utils/richArchive';
 import { ArchivalImage } from './ArchivalImage';
 import { CinemaMedalSvg } from './CinemaMedalSvg';
 
@@ -395,7 +396,7 @@ export function RandomEncounterModal({
                               className="h-3 w-3 fill-[#F6D58E] text-[#F6D58E]"
                               aria-hidden="true"
                             />
-                            {activeItem.rating}.0
+                            {formatHalfStarRating(activeItem.rating)}
                           </span>
                         </>
                       )}

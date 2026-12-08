@@ -22,6 +22,7 @@ import type {
   CollectorState,
 } from '../types/archive';
 import { getStatusLabel } from '../utils/archive';
+import { formatHalfStarRating } from '../utils/richArchive';
 import {
   buildCollectorRank,
   computeAlbumProgress,
@@ -516,7 +517,7 @@ export function CollectorSpotlightRail({
                       </span>
                       <span className="inline-flex items-center gap-0.5 font-mono font-semibold text-[#9B6B22] tabular-nums dark:text-[#F8DA92]">
                         <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-                        <span>{heroItem.rating}.0</span>
+                        <span>{formatHalfStarRating(heroItem.rating)}</span>
                       </span>
                     </>
                   )}
@@ -775,7 +776,7 @@ export function CollectorSpotlightRail({
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#9B6B22] tabular-nums dark:text-[#F0D28D]">
                       <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                      <span>{heroItem.rating}.0</span>
+                      <span>{formatHalfStarRating(heroItem.rating)}</span>
                     </span>
                   </>
                 )}

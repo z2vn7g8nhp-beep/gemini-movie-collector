@@ -48,6 +48,22 @@ export interface CharacterProfile {
   enrichedAt?: string;
 }
 
+export type DimensionKey = 'story' | 'visuals' | 'music' | 'acting' | 'aftertaste';
+
+export type DimensionRatings = Partial<Record<DimensionKey, number>>;
+
+export interface StillFrameItem {
+  id: string;
+  url: string;
+  caption?: string;
+}
+
+export interface SoundtrackMeta {
+  title: string;
+  artist?: string;
+  note?: string;
+}
+
 export interface ArchiveItem {
   id: string;
   accessionNo: string;
@@ -63,6 +79,10 @@ export interface ArchiveItem {
   quote?: string;
   notes: string;
   rating: number;
+  dimensionRatings?: DimensionRatings;
+  stillGallery?: StillFrameItem[];
+  soundtrack?: SoundtrackMeta;
+  relationLabels?: Record<string, string>;
   status: CollectionStatus;
   tags: string[];
   relatedIds: string[];
@@ -119,6 +139,10 @@ export interface ArchiveDraftInput {
   quote?: string;
   notes?: string;
   rating: number;
+  dimensionRatings?: DimensionRatings;
+  stillGallery?: StillFrameItem[];
+  soundtrack?: SoundtrackMeta;
+  relationLabels?: Record<string, string>;
   status: CollectionStatus;
   tags: string[];
   relatedIds?: string[];

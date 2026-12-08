@@ -131,12 +131,23 @@ import {
   resolvePrimaryShowcase,
 } from './utils/showcase';
 import {
-  applyThemeToDocument,
-  loadSavedTheme,
-  saveThemePreference,
-  toggleThemeMode,
+  applySkinToDocument,
+  isSkinDark,
+  loadSavedSkin,
+  saveSkinPreference,
+  toggleThemeSkin,
   type ThemeMode,
+  type ThemeSkin,
 } from './utils/theme';
+import {
+  loadSoundEnabled,
+  playArchivalSound,
+  saveSoundEnabled,
+} from './utils/soundEffects';
+import {
+  removeRelationLabelEntry,
+  setBidirectionalRelationLabel,
+} from './utils/richArchive';
 import {
   applyItemPatch,
   pruneDeletedItemReferences,
@@ -158,7 +169,9 @@ const SPOTLIGHT_COLLAPSED_KEY = 'cinearchive.spotlightCollapsed.v1';
 function loadViewMode(): ArchiveViewMode {
   try {
     const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-    if (saved === 'list' || saved === 'poster') return saved;
+    if (saved === 'list' || saved === 'poster' || saved === 'binder') {
+      return saved;
+    }
     return 'grid';
   } catch {
     return 'grid';
@@ -181,6 +194,8 @@ const EMPTY_COLLECTOR: CollectorState = {
   albums: [],
 };
 
+const LEGACY_SAMPLE_ALBUM_IDS = new Set(['alb-1795064732764-gah9']);
+
 function loadLocalFallback(): ArchiveItem[] | null {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -188,7 +203,10 @@ function loadLocalFallback(): ArchiveItem[] | null {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
     return (parsed as ArchiveItem[]).filter(
-      (item) => typeof item?.id === 'string' && !item.id.startsWith('seed-')
+      (item) =>
+        typeof item?.id === 'string' &&
+        !item.id.startsWith('seed-') &&
+        !item.id.startsWith('arc-test-')
     );
   } catch {
     return null;
@@ -208,11 +226,19 @@ function loadLocalCollector(): CollectorState {
     const raw = window.localStorage.getItem(COLLECTOR_STORAGE_KEY);
     if (!raw) return EMPTY_COLLECTOR;
     const parsed = JSON.parse(raw) as Partial<CollectorState>;
+    const filteredAlbums = Array.isArray(parsed?.albums)
+      ? parsed.albums.filter(
+          (a) =>
+            a &&
+            typeof a.id === 'string' &&
+            !LEGACY_SAMPLE_ALBUM_IDS.has(a.id)
+        )
+      : [];
     return {
       checkInDates: Array.isArray(parsed?.checkInDates)
         ? parsed.checkInDates
         : [],
-      albums: Array.isArray(parsed?.albums) ? parsed.albums : [],
+      albums: filteredAlbums,
       ...(parsed?.showcase
         ? { showcase: normalizeShowcaseConfig(parsed.showcase) }
         : {}),
@@ -296,7 +322,11 @@ export default function App() {
   const [spotlightCollapsed, setSpotlightCollapsed] = useState<boolean>(() =>
     loadSpotlightCollapsed()
   );
-  const [theme, setTheme] = useState<ThemeMode>(() => loadSavedTheme());
+  const [skin, setSkin] = useState<ThemeSkin>(() => loadSavedSkin());
+  const theme: ThemeMode = isSkinDark(skin) ? 'dark' : 'light';
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() =>
+    loadSoundEnabled()
+  );
   const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
   const collectionWallRef = useRef<HTMLElement | null>(null);
 
@@ -310,12 +340,31 @@ export default function App() {
   }, [mobileDecksSheetOpen]);
 
   useEffect(() => {
-    applyThemeToDocument(theme);
-    saveThemePreference(theme);
-  }, [theme]);
+    applySkinToDocument(skin);
+    saveSkinPreference(skin);
+  }, [skin]);
 
   const handleToggleTheme = () => {
-    setTheme((prev) => toggleThemeMode(prev));
+    setSkin((prev) => toggleThemeSkin(prev));
+  };
+
+  const handleSelectSkin = (nextSkin: ThemeSkin) => {
+    setSkin(nextSkin);
+    playArchivalSound('pageFlip');
+  };
+
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      saveSoundEnabled(next);
+      if (next) {
+        playArchivalSound('chime');
+        setNotice('已开启轻拟真交互音效');
+      } else {
+        setNotice('已静音交互音效');
+      }
+      return next;
+    });
   };
 
   // Batch curation state
@@ -472,6 +521,9 @@ export default function App() {
                 setItems(data.items);
                 saveLocalFallback(data.items);
               }
+              setSelectedItemId((prev) =>
+                prev && data.items.some((it) => it.id === prev) ? prev : null
+              );
             } else {
               saveLocalFallback(loadedItems);
               await fetch('/api/collection/init', {
@@ -483,7 +535,9 @@ export default function App() {
           }
 
           if (collectorRes.ok) {
-            const cData = (await collectorRes.json()) as Partial<CollectorState>;
+            const cData = (await collectorRes.json()) as Partial<CollectorState> & {
+              initialized?: boolean;
+            };
             const serverDates = Array.isArray(cData.checkInDates)
               ? cData.checkInDates
               : [];
@@ -494,6 +548,7 @@ export default function App() {
               ? normalizeShowcaseConfig(cData.showcase)
               : undefined;
             if (
+              cData.initialized ||
               serverDates.length > 0 ||
               serverAlbums.length > 0 ||
               serverShowcase
@@ -510,6 +565,9 @@ export default function App() {
                 setCollector(loadedCollector);
                 saveLocalCollector(loadedCollector);
               }
+              setActiveAlbumId((prev) =>
+                prev && serverAlbums.some((a) => a.id === prev) ? prev : ''
+              );
             }
           }
         }
@@ -849,6 +907,7 @@ export default function App() {
       setNotice('藏馆暂无条目，先联网收录几件吧');
       return;
     }
+    playArchivalSound('shutter');
     setEncounterInitialMode('all');
     setEncounterItemId(picked.id);
     setEncounterDrawCount((n) => n + 1);
@@ -864,6 +923,7 @@ export default function App() {
     if (picked && !encounterItemId) {
       setEncounterItemId(picked.id);
     }
+    playArchivalSound('shutter');
     setEncounterInitialMode('watchlist');
     setEncounterOpen(true);
   };
@@ -903,6 +963,7 @@ export default function App() {
       return;
     }
     const nextState: CollectorState = { ...currentCollector, checkInDates: dates };
+    playArchivalSound('stamp');
     await persistCollector(nextState);
     const streak = computeCheckInStreak(dates, checkInDay);
     setNotice(`今日巡馆已盖章 · 连续 ${streak.currentStreak} 天`);
@@ -1207,6 +1268,7 @@ export default function App() {
       updatedAt: now,
     };
     const nextItems = buildItemsWithNewAndBidirectionalLinks(newItem, currentItems);
+    playArchivalSound('chime');
     await persistSnapshot(nextItems);
     const recs = findRecommendedUnlinkedItems(newItem, nextItems, 6);
     if (recs.length > 0) {
@@ -1249,6 +1311,7 @@ export default function App() {
       updatedAt: now,
     };
     const nextItems = buildItemsWithNewAndBidirectionalLinks(newItem, currentItems);
+    playArchivalSound('chime');
     await persistSnapshot(nextItems);
     const recs = findRecommendedUnlinkedItems(newItem, nextItems, 6);
     if (recs.length > 0) {
@@ -1319,16 +1382,20 @@ export default function App() {
     const now = new Date().toISOString();
     const nextItems = itemsRef.current.map((it) => {
       if (it.id === sourceId) {
+        const nextLabels = removeRelationLabelEntry(it.relationLabels, targetId);
         return {
           ...it,
           relatedIds: it.relatedIds.filter((rid) => rid !== targetId),
+          relationLabels: nextLabels,
           updatedAt: now,
         };
       }
       if (it.id === targetId) {
+        const nextLabels = removeRelationLabelEntry(it.relationLabels, sourceId);
         return {
           ...it,
           relatedIds: it.relatedIds.filter((rid) => rid !== sourceId),
+          relationLabels: nextLabels,
           updatedAt: now,
         };
       }
@@ -1336,6 +1403,24 @@ export default function App() {
     });
     await persistSnapshot(nextItems);
     setNotice('已取消关联');
+  };
+
+  const handleSetRelationLabel = async (
+    sourceId: string,
+    targetId: string,
+    label: string
+  ) => {
+    const now = new Date().toISOString();
+    const nextItems = setBidirectionalRelationLabel(
+      itemsRef.current,
+      sourceId,
+      targetId,
+      label,
+      now
+    );
+    await persistSnapshot(nextItems);
+    const cleaned = label.trim();
+    setNotice(cleaned ? `已标注羁绊称谓「${cleaned}」` : '已清除自定义羁绊称谓');
   };
 
   const handleCollectAndLink = async (
@@ -1437,6 +1522,7 @@ export default function App() {
   ) => {
     const changed = item.status !== nextStatus;
     if (changed) {
+      if (nextStatus === 'favorite') playArchivalSound('chime');
       await handleUpdateItem(item.id, { status: nextStatus });
     }
     setNotice(
@@ -1971,6 +2057,7 @@ export default function App() {
         needsDailyCheckIn={showTopCheckInIcon}
         onQuickCheckIn={() => void handleCheckInToday()}
         theme={theme}
+        skin={skin}
         onToggleTheme={handleToggleTheme}
       />
 
@@ -2430,6 +2517,24 @@ export default function App() {
                             }`}
                           >
                             <List className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="view-mode-binder"
+                            aria-pressed={viewMode === 'binder'}
+                            aria-label="实体卡册双页视图"
+                            title="实体卡册"
+                            onClick={() => {
+                              playArchivalSound('pageFlip');
+                              setViewMode('binder');
+                            }}
+                            className={`flex h-8 w-8 items-center justify-center rounded-md cursor-pointer transition-colors sm:h-7 ${
+                              viewMode === 'binder'
+                                ? 'bg-[#FFFBFD] text-[#BD4E82] shadow-2xs dark:bg-[#342650] dark:text-[#F6D88C]'
+                                : 'text-[#8E6F94] hover:text-[#3B2640] dark:text-[#A894BC] dark:hover:text-[#FAF4FC]'
+                            }`}
+                          >
+                            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -3131,7 +3236,11 @@ export default function App() {
             collector={collector}
             runtimeMode={runtimeMode}
             theme={theme}
+            skin={skin}
             onToggleTheme={handleToggleTheme}
+            onSelectSkin={handleSelectSkin}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
             onCheckInToday={handleCheckInToday}
             onReplaceAll={handleReplaceAll}
             onFilterByTag={handleFilterByTag}
@@ -3232,6 +3341,7 @@ export default function App() {
         onCollectAndLink={handleCollectAndLink}
         onLinkExisting={handleLinkExisting}
         onUnlinkItems={handleUnlinkItems}
+        onSetRelationLabel={handleSetRelationLabel}
         onQuickCreateRelated={handleQuickCreateRelated}
       />
 

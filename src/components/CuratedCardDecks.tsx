@@ -18,6 +18,7 @@ import type {
   CollectorAlbum,
 } from '../types/archive';
 import { getStatusLabel } from '../utils/archive';
+import { formatHalfStarRating } from '../utils/richArchive';
 import {
   buildCuratedDecks,
   buildItemAlbumMap,
@@ -401,7 +402,7 @@ export function CuratedCardDecks({
                       {item.rating > 0 ? (
                         <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-semibold text-[#BD4E82] tabular-nums dark:text-[#F6D88C]">
                           <Star className="h-2.5 w-2.5 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]" aria-hidden="true" />
-                          {item.rating}.0
+                          {formatHalfStarRating(item.rating)}
                         </span>
                       ) : (
                         <span className="shrink-0 font-mono text-[9.5px] font-semibold text-[#9B6B22] dark:text-[#F6D88C]">
@@ -544,7 +545,7 @@ export function CuratedCardDecks({
                             className="h-2.5 w-2.5 fill-current"
                             aria-hidden="true"
                           />
-                          {item.rating}.0
+                          {formatHalfStarRating(item.rating)}
                         </span>
                       )}
                     </div>

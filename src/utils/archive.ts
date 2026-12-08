@@ -15,6 +15,12 @@ import {
 } from './relationMatching';
 import { computeItemCompleteness } from './collector';
 import { itemMatchesRegion, matchYearToDecade } from './curation';
+import {
+  normalizeHalfStarRating,
+  sanitizeDimensionRatings,
+  sanitizeSoundtrack,
+  sanitizeStillGallery,
+} from './richArchive';
 
 export const CATEGORY_LABELS: Record<ArchiveCategory, string> = {
   film: '影视',
@@ -509,8 +515,25 @@ export function parseImportPayload(jsonText: string): {
         : 'watched';
       const rating =
         typeof entry.rating === 'number' && entry.rating >= 0 && entry.rating <= 5
-          ? Math.round(entry.rating)
+          ? normalizeHalfStarRating(entry.rating)
           : 0;
+      const dimensionRatings = sanitizeDimensionRatings(entry.dimensionRatings);
+      const stillGallery = sanitizeStillGallery(entry.stillGallery);
+      const soundtrack = sanitizeSoundtrack(entry.soundtrack);
+      const relationLabels =
+        entry.relationLabels && typeof entry.relationLabels === 'object'
+          ? Object.fromEntries(
+              Object.entries(entry.relationLabels as Record<string, unknown>)
+                .filter(
+                  ([k, v]) =>
+                    typeof k === 'string' &&
+                    k.trim() &&
+                    typeof v === 'string' &&
+                    v.trim()
+                )
+                .map(([k, v]) => [k, (v as string).trim().slice(0, 18)])
+            )
+          : undefined;
 
       cleaned.push({
         id:
@@ -534,6 +557,12 @@ export function parseImportPayload(jsonText: string): {
         quote: typeof entry.quote === 'string' ? entry.quote : undefined,
         notes: typeof entry.notes === 'string' ? entry.notes : '',
         rating,
+        ...(dimensionRatings ? { dimensionRatings } : {}),
+        ...(stillGallery ? { stillGallery } : {}),
+        ...(soundtrack ? { soundtrack } : {}),
+        ...(relationLabels && Object.keys(relationLabels).length > 0
+          ? { relationLabels }
+          : {}),
         status,
         tags: Array.isArray(entry.tags)
           ? entry.tags.filter((t: unknown): t is string => typeof t === 'string')

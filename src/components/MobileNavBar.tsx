@@ -8,7 +8,11 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
-import type { ThemeMode } from '../utils/theme';
+import {
+  getSkinMeta,
+  type ThemeMode,
+  type ThemeSkin,
+} from '../utils/theme';
 import { BrandLogo } from './BrandLogo';
 import { PWAInstallButton } from './PWAInstallButton';
 import { RoyalSparkleCluster } from './RoyalCourtOrnaments';
@@ -90,6 +94,7 @@ interface AppTopBarProps {
   needsDailyCheckIn?: boolean;
   onQuickCheckIn?: () => void;
   theme?: ThemeMode;
+  skin?: ThemeSkin;
   onToggleTheme?: () => void;
 }
 
@@ -108,9 +113,11 @@ export function AppTopBar({
   needsDailyCheckIn = false,
   onQuickCheckIn,
   theme = 'light',
+  skin = 'dawn',
   onToggleTheme,
 }: AppTopBarProps) {
   const isDark = theme === 'dark';
+  const skinLabel = getSkinMeta(skin).name.slice(0, 2);
 
   return (
     <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#E8C8E0]/85 bg-[#FFFBFD]/95 backdrop-blur-xl pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_1px_12px_-6px_rgba(196,134,176,0.18)] transition-colors duration-200 dark:border-[#493866]/90 dark:bg-[#19122A]/95">
@@ -257,12 +264,12 @@ export function AppTopBar({
               {isDark ? (
                 <>
                   <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>晨曦</span>
+                  <span>{skinLabel}</span>
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>星夜</span>
+                  <span>{skinLabel}</span>
                 </>
               )}
             </button>

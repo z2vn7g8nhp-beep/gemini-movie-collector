@@ -85,7 +85,22 @@ import { MobileTopProgressSlider } from './MobileTopProgressSlider';
 import { PersonNetworkGraph } from './PersonNetworkGraph';
 import { WatchLogSection } from './WatchLogSection';
 import { WatchProgressSection } from './WatchProgressSection';
+import { DetailRichDossierSection } from './DetailRichDossierSection';
 import { formatProgressCompact } from '../utils/watchProgress';
+import {
+  buildAmbientWashStyle,
+  computeFallbackAmbientPalette,
+  extractAmbientPaletteFromImage,
+  type AmbientPalette,
+} from '../utils/ambientColor';
+import {
+  formatHalfStarRating,
+  getBondPresetsForPair,
+  getRelationBondLabel,
+  getStarVisualState,
+  normalizeHalfStarRating,
+} from '../utils/richArchive';
+import { playArchivalSound } from '../utils/soundEffects';
 import {
   type DrawerPhase,
   type DrawerPresenceState,
@@ -161,6 +176,11 @@ interface DetailDrawerProps {
   ) => Promise<void>;
   onLinkExisting: (sourceId: string, targetId: string) => Promise<void>;
   onUnlinkItems: (sourceId: string, targetId: string) => Promise<void>;
+  onSetRelationLabel?: (
+    sourceId: string,
+    targetId: string,
+    label: string
+  ) => Promise<void>;
   onQuickCreateRelated: (
     sourceItem: ArchiveItem,
     targetCategory: ArchiveCategory
@@ -297,6 +317,7 @@ function DetailDrawerShell({
   onCollectAndLink,
   onLinkExisting,
   onUnlinkItems,
+  onSetRelationLabel,
   onQuickCreateRelated,
 }: DetailDrawerShellProps) {
   const [switchDirection, setSwitchDirection] =
@@ -494,6 +515,25 @@ function DetailDrawerShell({
   }, [savedItem, imdbId, needsProfile, resolvedFilm]);
   const [syncedItemId, setSyncedItemId] = useState(item.id);
   const [rating, setRating] = useState(item.rating);
+  const [ambientPalette, setAmbientPalette] = useState<AmbientPalette>(() =>
+    computeFallbackAmbientPalette(item.title, item.category)
+  );
+  const [editingBondTargetId, setEditingBondTargetId] = useState<string | null>(null);
+  const [bondDraft, setBondDraft] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setAmbientPalette(computeFallbackAmbientPalette(item.title, item.category));
+    void extractAmbientPaletteFromImage(item.coverUrl, item.title, item.category).then(
+      (palette) => {
+        if (!cancelled) setAmbientPalette(palette);
+      }
+    );
+    setEditingBondTargetId(null);
+    return () => {
+      cancelled = true;
+    };
+  }, [item.id, item.coverUrl, item.title, item.category]);
   const [status, setStatus] = useState<CollectionStatus>(item.status);
   const [quote, setQuote] = useState(item.quote || '');
   const [notes, setNotes] = useState(item.notes || '');
@@ -1078,9 +1118,13 @@ function DetailDrawerShell({
   }, [bodyHydrated, item.category, tabInteractionMode]);
 
   const handleQuickRating = (starVal: number) => {
-    const nextRating = rating === starVal ? 0 : starVal;
+    const normalized = normalizeHalfStarRating(starVal);
+    const nextRating = rating === normalized ? 0 : normalized;
     setRating(nextRating);
-    setSavedFeedback(nextRating > 0 ? `已评 ${nextRating}.0 星` : '已清除评分');
+    setSavedFeedback(
+      nextRating > 0 ? `已评 ${formatHalfStarRating(nextRating)} 星` : '已清除评分'
+    );
+    if (nextRating > 0) playArchivalSound('chime');
     void onUpdateItem(item.id, { rating: nextRating });
   };
 
@@ -1088,6 +1132,7 @@ function DetailDrawerShell({
     if (nextStatus === status) return;
     setStatus(nextStatus);
     setSavedFeedback(`状态已更新为「${getStatusLabel(nextStatus, item.category)}」`);
+    if (nextStatus === 'favorite') playArchivalSound('chime');
     void onUpdateItem(item.id, { status: nextStatus });
   };
 
@@ -1416,7 +1461,7 @@ function DetailDrawerShell({
 
   const quickControlsBlock = (
     <>
-      {/* Instant 1-Click 5-Star Rating */}
+      {/* Instant 1-Click Half-Star (0.5 Step) 5-Star Rating */}
       <div
         data-testid="hero-quick-rating"
         className={`${useWideLayout ? 'mt-0' : 'mt-3.5'} flex items-center gap-0.5 sm:gap-1`}
@@ -1424,40 +1469,67 @@ function DetailDrawerShell({
       >
         {[1, 2, 3, 4, 5].map((starVal) => {
           const displayVal = hoverRating ?? item.rating;
-          const filled = starVal <= displayVal;
+          const visual = getStarVisualState(displayVal, starVal);
+          const halfVal = starVal - 0.5;
           return (
-            <button
+            <div
               key={starVal}
-              type="button"
-              data-testid={`hero-star-${starVal}`}
-              onMouseEnter={() => setHoverRating(starVal)}
-              onClick={() => void handleQuickRating(starVal)}
-              aria-label={
-                item.rating === starVal
-                  ? `取消 ${starVal} 星评分`
-                  : `评为 ${starVal} 星`
-              }
-              aria-pressed={item.rating >= starVal}
-              className="flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110 active:scale-95 cursor-pointer disabled:opacity-50 sm:h-8 sm:w-8"
+              className="relative flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-150 hover:scale-110"
             >
-              <Star
-                className={`h-[19px] w-[19px] transition-colors sm:h-[18px] sm:w-[18px] ${
-                  filled
-                    ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
-                    : 'text-[#E3CAE3] hover:text-[#DDA86B] dark:text-[#4D3D6E] dark:hover:text-[#F6D88C]/75'
-                }`}
+              {/* Visual star (full / half / empty) */}
+              <div className="pointer-events-none relative h-[19px] w-[19px] sm:h-[18px] sm:w-[18px]">
+                <Star
+                  className={`h-full w-full transition-colors ${
+                    visual === 'full'
+                      ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                      : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
+                  }`}
+                />
+                {visual === 'half' && (
+                  <span className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                    <Star className="h-[19px] w-[19px] fill-[#E0A745] text-[#D49838] sm:h-[18px] sm:w-[18px] dark:fill-[#F6D88C] dark:text-[#F6D88C]" />
+                  </span>
+                )}
+              </div>
+              {/* Left-half hit zone (.5) */}
+              <button
+                type="button"
+                data-testid={`hero-star-${halfVal}`}
+                onMouseEnter={() => setHoverRating(halfVal)}
+                onClick={() => void handleQuickRating(halfVal)}
+                aria-label={
+                  item.rating === halfVal
+                    ? `取消 ${halfVal} 星评分`
+                    : `评为 ${halfVal} 星`
+                }
+                aria-pressed={item.rating >= halfVal}
+                className="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
               />
-            </button>
+              {/* Right-half hit zone (.0) */}
+              <button
+                type="button"
+                data-testid={`hero-star-${starVal}`}
+                onMouseEnter={() => setHoverRating(starVal)}
+                onClick={() => void handleQuickRating(starVal)}
+                aria-label={
+                  item.rating === starVal
+                    ? `取消 ${starVal} 星评分`
+                    : `评为 ${starVal} 星`
+                }
+                aria-pressed={item.rating >= starVal}
+                className="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
+              />
+            </div>
           );
         })}
         <span className="ml-1.5 shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-[#7D5F84] dark:text-[#BBA7CE]">
           {item.rating > 0 ? (
             <>
-              <span>{item.rating}.0</span>
+              <span>{formatHalfStarRating(item.rating)}</span>
               <span className="hidden sm:inline"> / 5</span>
             </>
           ) : (
-            '点击评分'
+            '点击半星评分'
           )}
         </span>
       </div>
@@ -1702,6 +1774,9 @@ function DetailDrawerShell({
       {item.category === 'film' && (
         <WatchLogSection item={item} onUpdateItem={onUpdateItem} />
       )}
+
+      {/* Rich Dossier: 5-Axis Radar, Impression Soundtrack & Still Frames Gallery */}
+      <DetailRichDossierSection item={item} onUpdateItem={onUpdateItem} />
     </>
   );
 
@@ -1712,50 +1787,143 @@ function DetailDrawerShell({
           const canUnlink =
             item.relatedIds.includes(rel.id) ||
             rel.relatedIds.includes(item.id);
+          const bondLabel = getRelationBondLabel(item, rel);
+          const isEditingBond = editingBondTargetId === rel.id;
+          const bondPresets = getBondPresetsForPair(item.category, rel.category);
+
           return (
             <div
               key={rel.id}
               data-testid={`linked-item-${rel.id}`}
-              className="group/rel flex items-center justify-between gap-2 rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] p-2.5 transition-colors hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#221A34] dark:hover:border-[#F6D88C]/60"
+              className="group/rel flex flex-col rounded-xl border border-[#ECD6EA] bg-[#FFFBFD] p-2.5 transition-colors hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#221A34] dark:hover:border-[#F6D88C]/60"
             >
-              <button
-                type="button"
-                onClick={() => onSelectRelated(rel)}
-                aria-label={`跳转查看关联${CATEGORY_LABELS[rel.category]}「${rel.title}」`}
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
-              >
-                <ArchivalImage
-                  src={rel.coverUrl}
-                  alt={rel.title}
-                  title={rel.title}
-                  category={rel.category}
-                  compact
-                  className="h-12 w-9 shrink-0 rounded-lg"
-                />
-                <div className="min-w-0">
-                  <p className="text-[11px] text-[#8E6F94] dark:text-[#A894BC]">
-                    {CATEGORY_LABELS[rel.category]}
-                    {rel.year ? ` · ${rel.year}` : ''}
-                  </p>
-                  <p className="truncate font-editorial text-[14px] font-medium text-[#3B2640] transition-colors group-hover/rel:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover/rel:text-[#F6D88C]">
-                    {rel.title}
-                  </p>
-                  {rel.subtitle && (
-                    <p className="truncate text-[11px] text-[#7D5F84] dark:text-[#BBA7CE]">
-                      {rel.subtitle}
-                    </p>
-                  )}
-                </div>
-              </button>
-              {canUnlink && (
+              <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => void handleRemoveLink(rel.id)}
-                  aria-label={`取消与「${rel.title}」的关联`}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#9A9287] transition-colors hover:bg-[#F3EFE8] hover:text-[#B43B2B] cursor-pointer dark:text-[#8E8578] dark:hover:bg-[#2C2721] dark:hover:text-[#F28C7B]"
+                  onClick={() => onSelectRelated(rel)}
+                  aria-label={`跳转查看关联${CATEGORY_LABELS[rel.category]}「${rel.title}」`}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <ArchivalImage
+                    src={rel.coverUrl}
+                    alt={rel.title}
+                    title={rel.title}
+                    category={rel.category}
+                    compact
+                    className="h-12 w-9 shrink-0 rounded-lg"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#8E6F94] dark:text-[#A894BC]">
+                      {CATEGORY_LABELS[rel.category]}
+                      {rel.year ? ` · ${rel.year}` : ''}
+                      {bondLabel && (
+                        <span
+                          data-testid={`bond-label-${rel.id}`}
+                          className="ml-1.5 font-medium text-[#BD4E82] dark:text-[#F6D88C]"
+                        >
+                          · 羁绊：{bondLabel}
+                        </span>
+                      )}
+                    </p>
+                    <p className="truncate font-editorial text-[14px] font-medium text-[#3B2640] transition-colors group-hover/rel:text-[#BD4E82] dark:text-[#FAF4FC] dark:group-hover/rel:text-[#F6D88C]">
+                      {rel.title}
+                    </p>
+                    {rel.subtitle && (
+                      <p className="truncate text-[11px] text-[#7D5F84] dark:text-[#BBA7CE]">
+                        {rel.subtitle}
+                      </p>
+                    )}
+                  </div>
                 </button>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  {onSetRelationLabel && (
+                    <button
+                      type="button"
+                      data-testid={`edit-bond-btn-${rel.id}`}
+                      onClick={() => {
+                        if (isEditingBond) {
+                          setEditingBondTargetId(null);
+                        } else {
+                          setEditingBondTargetId(rel.id);
+                          setBondDraft(bondLabel ?? '');
+                        }
+                      }}
+                      aria-label={`为「${rel.title}」设置关系称谓`}
+                      title={bondLabel ? `修改关系：${bondLabel}` : '标记关系称谓'}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                        bondLabel || isEditingBond
+                          ? 'text-[#BD4E82] bg-[#FAF2FA] dark:bg-[#2C2144] dark:text-[#F6D88C]'
+                          : 'text-[#9A859F] hover:bg-[#FAF2FA] hover:text-[#BD4E82] dark:text-[#9683AD] dark:hover:bg-[#2C2144] dark:hover:text-[#F6D88C]'
+                      }`}
+                    >
+                      <PencilLine className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {canUnlink && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveLink(rel.id)}
+                      aria-label={`取消与「${rel.title}」的关联`}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#9A9287] transition-colors hover:bg-[#F3EFE8] hover:text-[#B43B2B] cursor-pointer dark:text-[#8E8578] dark:hover:bg-[#2C2721] dark:hover:text-[#F28C7B]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Inline Bond Label Editor */}
+              {isEditingBond && onSetRelationLabel && (
+                <div className="mt-2.5 space-y-2 border-t border-[#EFE0EE] pt-2.5 dark:border-[#3D3158]">
+                  <div className="flex flex-wrap gap-1">
+                    {bondPresets.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          void onSetRelationLabel(item.id, rel.id, preset);
+                          setEditingBondTargetId(null);
+                        }}
+                        className={`rounded-md border px-2 py-0.5 text-[11px] cursor-pointer transition-colors ${
+                          bondLabel === preset
+                            ? 'border-[#C25686] bg-[#C25686] text-white dark:border-[#F6D88C] dark:bg-[#F6D88C] dark:text-[#231438]'
+                            : 'border-[#E8D2E8] bg-[#FAF4FA] text-[#6B4E71] hover:border-[#DDA86B] dark:border-[#493A68] dark:bg-[#1B142C] dark:text-[#D9C7E8]'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={bondDraft}
+                      maxLength={18}
+                      onChange={(e) => setBondDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void onSetRelationLabel(item.id, rel.id, bondDraft);
+                          setEditingBondTargetId(null);
+                        }
+                      }}
+                      placeholder="自定义关系称谓（如 宿敌、缪斯）"
+                      data-testid={`bond-input-${rel.id}`}
+                      className="h-8 min-w-0 flex-1 rounded-lg border border-[#E8D2E8] bg-[#FAF4FA] px-2.5 text-xs text-[#3B2640] focus:border-[#C25686] focus:outline-none dark:border-[#493A68] dark:bg-[#1B142C] dark:text-[#FAF4FC]"
+                    />
+                    <button
+                      type="button"
+                      data-testid={`save-bond-btn-${rel.id}`}
+                      onClick={() => {
+                        void onSetRelationLabel(item.id, rel.id, bondDraft);
+                        setEditingBondTargetId(null);
+                      }}
+                      className="inline-flex h-8 shrink-0 items-center rounded-lg bg-[#BD4E82] px-2.5 text-[11px] font-medium text-white cursor-pointer dark:bg-[#F6D88C] dark:text-[#231438]"
+                    >
+                      保存
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
           );
@@ -2249,32 +2417,51 @@ function DetailDrawerShell({
             </div>
           </div>
 
-          {/* 44px Touch Star Rating */}
+          {/* 44px Touch Half-Star Rating */}
           <div>
             <span className="block text-[13px] font-medium text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
-              个人评分
+              个人评分（支持半星）
             </span>
             <div className="mt-1.5 flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((starVal) => (
-                <button
-                  key={starVal}
-                  type="button"
-                  onClick={() => setRating(rating === starVal ? 0 : starVal)}
-                  aria-label={`评为 ${starVal} 星`}
-                  aria-pressed={rating >= starVal}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#FAF2FA] cursor-pointer dark:hover:bg-[#2A2040]"
-                >
-                  <Star
-                    className={`h-6 w-6 ${
-                      starVal <= rating
-                        ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
-                        : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
-                    }`}
-                  />
-                </button>
-              ))}
+              {[1, 2, 3, 4, 5].map((starVal) => {
+                const visual = getStarVisualState(rating, starVal);
+                const halfVal = starVal - 0.5;
+                return (
+                  <div
+                    key={starVal}
+                    className="relative flex h-11 w-11 items-center justify-center rounded-xl hover:bg-[#FAF2FA] dark:hover:bg-[#2A2040]"
+                  >
+                    <div className="pointer-events-none relative h-6 w-6">
+                      <Star
+                        className={`h-6 w-6 ${
+                          visual === 'full'
+                            ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                            : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
+                        }`}
+                      />
+                      {visual === 'half' && (
+                        <span className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                          <Star className="h-6 w-6 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]" />
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRating(rating === halfVal ? 0 : halfVal)}
+                      aria-label={`评为 ${halfVal} 星`}
+                      className="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setRating(rating === starVal ? 0 : starVal)}
+                      aria-label={`评为 ${starVal} 星`}
+                      className="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
+                    />
+                  </div>
+                );
+              })}
               <span className="ml-2 font-mono text-[13px] tabular-nums text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
-                {rating > 0 ? `${rating}.0 / 5` : '未评'}
+                {rating > 0 ? `${formatHalfStarRating(rating)} / 5` : '未评'}
               </span>
             </div>
           </div>
@@ -3012,11 +3199,22 @@ function DetailDrawerShell({
           </nav>
         )}
 
-        {/* Scrollable Sheet Body */}
+        {/* Scrollable Sheet Body with Dynamic Poster Ambient Color Wash */}
         <div
           ref={bodyScrollRef}
           onScroll={handleBodyScroll}
-          className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-12 ${
+          data-ambient-color={ambientPalette.primary}
+          style={{
+            backgroundImage: buildAmbientWashStyle(
+              ambientPalette,
+              typeof document !== 'undefined' &&
+                document.documentElement.classList.contains('dark')
+                ? 'dark'
+                : 'light'
+            ),
+            backgroundRepeat: 'no-repeat',
+          }}
+          className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-12 transition-[background-image] duration-500 ${
             isMobileViewport
               ? 'px-4 py-4'
               : 'px-4 py-5 min-[420px]:px-5 sm:px-6'
@@ -3226,19 +3424,34 @@ function DetailDrawerShell({
                               item.rating > 0 ? `个人评分 ${item.rating} 星` : '尚未评分'
                             }
                           >
-                            {[1, 2, 3, 4, 5].map((starVal) => (
-                              <Star
-                                key={starVal}
-                                className={`h-3.5 w-3.5 ${
-                                  starVal <= item.rating
-                                    ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
-                                    : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
-                                }`}
-                                aria-hidden="true"
-                              />
-                            ))}
+                            {[1, 2, 3, 4, 5].map((starVal) => {
+                              const visual = getStarVisualState(item.rating, starVal);
+                              return (
+                                <span
+                                  key={starVal}
+                                  className="relative inline-block h-3.5 w-3.5"
+                                >
+                                  <Star
+                                    className={`h-3.5 w-3.5 ${
+                                      visual === 'full'
+                                        ? 'fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]'
+                                        : 'text-[#E3CAE3] dark:text-[#4D3D6E]'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                  {visual === 'half' && (
+                                    <span className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                                      <Star
+                                        className="h-3.5 w-3.5 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]"
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  )}
+                                </span>
+                              );
+                            })}
                             <span className="ml-1 font-mono text-[12px] font-medium tabular-nums text-[#3B2640] dark:text-[#FAF4FC]">
-                              {item.rating > 0 ? `${item.rating}.0` : '未评'}
+                              {formatHalfStarRating(item.rating)}
                             </span>
                           </span>
 

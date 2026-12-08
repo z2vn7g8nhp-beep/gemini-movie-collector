@@ -1,17 +1,5 @@
 {
-  "updatedAt": "2026-12-07T03:45:25.484Z",
+  "updatedAt": "2026-12-08T04:45:00.000Z",
   "checkInDates": [],
-  "albums": [
-    {
-      "id": "alb-1795064732764-gah9",
-      "name": "漫威专题图鉴",
-      "tag": "漫威",
-      "targetCount": 5,
-      "createdAt": "2026-11-19T05:05:32.764Z"
-    }
-  ],
-  "showcase": {
-    "primaryMode": "daily",
-    "secondaryMode": "albums"
-  }
+  "albums": []
 }

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  Disc3,
   ExternalLink,
+  Image as ImageIcon,
   Pause,
   Play,
   Sparkles,
@@ -10,7 +12,14 @@ import {
   X,
 } from 'lucide-react';
 import type { ArchiveItem } from '../types/archive';
+import {
+  computeFallbackAmbientPalette,
+  extractAmbientPaletteFromImage,
+  type AmbientPalette,
+} from '../utils/ambientColor';
 import { CATEGORY_LABELS, getStatusLabel } from '../utils/archive';
+import { formatHalfStarRating } from '../utils/richArchive';
+import { playArchivalSound } from '../utils/soundEffects';
 import { detectHorizontalSwipe, type TouchPoint } from '../utils/touchGestures';
 import { ArchivalImage } from './ArchivalImage';
 
@@ -35,6 +44,10 @@ export function DarkroomExhibitionModal({
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [progressKey, setProgressKey] = useState(0);
+  const [activeStillId, setActiveStillId] = useState<string | null>(null);
+  const [ambientPalette, setAmbientPalette] = useState<AmbientPalette | null>(
+    null
+  );
   const swipeStartRef = useRef<TouchPoint | null>(null);
 
   const favoriteCount = useMemo(
@@ -51,6 +64,7 @@ export function DarkroomExhibitionModal({
     if (favoriteCount > 0) setPool('favorites');
     else setPool('all');
     setIndex(0);
+    setActiveStillId(null);
     setPlaying(true);
     setProgressKey((k) => k + 1);
   }, [open, favoriteCount]);
@@ -70,14 +84,48 @@ export function DarkroomExhibitionModal({
   const safeIndex = slides.length > 0 ? index % slides.length : 0;
   const current = slides[safeIndex];
 
+  // Reset selected still frame & extract ambient color when slide changes
+  useEffect(() => {
+    setActiveStillId(null);
+    if (!open || !current) {
+      setAmbientPalette(null);
+      return;
+    }
+    let cancelled = false;
+    const fallback = computeFallbackAmbientPalette(
+      `${current.id}-${current.title}`,
+      current.category
+    );
+    setAmbientPalette(fallback);
+    if (current.coverUrl) {
+      void extractAmbientPaletteFromImage(
+        current.coverUrl,
+        `${current.id}-${current.title}`,
+        current.category
+      ).then((pal) => {
+        if (!cancelled) setAmbientPalette(pal);
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [open, current?.id, current?.coverUrl, current?.title, current?.category]);
+
+  const activeStill = useMemo(() => {
+    if (!current?.stillGallery || !activeStillId) return null;
+    return current.stillGallery.find((s) => s.id === activeStillId) ?? null;
+  }, [current?.stillGallery, activeStillId]);
+
   const goNext = () => {
     if (slides.length <= 1) return;
+    playArchivalSound('shutter');
     setIndex((prev) => (prev + 1) % slides.length);
     setProgressKey((k) => k + 1);
   };
 
   const goPrev = () => {
     if (slides.length <= 1) return;
+    playArchivalSound('shutter');
     setIndex((prev) => (prev - 1 + slides.length) % slides.length);
     setProgressKey((k) => k + 1);
   };
@@ -114,6 +162,10 @@ export function DarkroomExhibitionModal({
 
   if (!open) return null;
 
+  const ambientRadialBg = ambientPalette
+    ? `radial-gradient(ellipse 72% 58% at 28% 42%, rgba(${ambientPalette.rgbPrimary[0]}, ${ambientPalette.rgbPrimary[1]}, ${ambientPalette.rgbPrimary[2]}, 0.42) 0%, transparent 66%), radial-gradient(ellipse 64% 52% at 78% 72%, rgba(${ambientPalette.rgbSecondary[0]}, ${ambientPalette.rgbSecondary[1]}, ${ambientPalette.rgbSecondary[2]}, 0.26) 0%, transparent 64%)`
+    : undefined;
+
   return (
     <div
       className="fixed inset-0 z-[85] flex flex-col overflow-hidden bg-[#0D0B09] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#F5EFE4]"
@@ -121,16 +173,26 @@ export function DarkroomExhibitionModal({
       aria-modal="true"
       aria-label="暗房巡礼全屏展映"
       data-testid="darkroom-exhibition-modal"
+      data-ambient-color={ambientPalette?.primary}
     >
+      {/* Ambient Color Glow Wash */}
+      {ambientRadialBg && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-all duration-700"
+          style={{ backgroundImage: ambientRadialBg }}
+        />
+      )}
+
       {/* Ambient Blurred Backdrop */}
       {current?.coverUrl && (
         <div
           aria-hidden="true"
           key={`bg-${current.id}`}
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-35 transition-opacity duration-700"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-30 transition-opacity duration-700"
         >
           <ArchivalImage
-            src={current.coverUrl}
+            src={activeStill?.url || current.coverUrl}
             alt=""
             title={current.title}
             category={current.category}
@@ -222,21 +284,82 @@ export function DarkroomExhibitionModal({
             else if (dir === 'right') goPrev();
           }}
         >
-          {/* Ken Burns Framed Poster */}
-          <div className="relative w-[178px] shrink-0 min-[400px]:w-[196px] sm:w-[260px] md:w-[320px]">
+          {/* Ken Burns Framed Poster or Selected Still Frame */}
+          <div className="flex shrink-0 flex-col items-center gap-2.5">
             <div
-              key={`poster-${current.id}-${progressKey}`}
-              className="aspect-[2/3] overflow-hidden rounded-[16px] border border-[#D4AF6A]/35 bg-[#1B1815] shadow-[0_32px_70px_-20px_rgba(0,0,0,0.85)]"
+              className={
+                activeStill
+                  ? 'relative w-[280px] sm:w-[380px] md:w-[440px]'
+                  : 'relative w-[178px] min-[400px]:w-[196px] sm:w-[260px] md:w-[320px]'
+              }
             >
-              <ArchivalImage
-                src={current.coverUrl}
-                alt={current.title}
-                title={current.title}
-                category={current.category}
-                className="h-full w-full"
-                imgClassName="darkroom-ken-burns"
-              />
+              <div
+                key={`poster-${current.id}-${activeStill?.id ?? 'cover'}-${progressKey}`}
+                className={`${
+                  activeStill ? 'aspect-[16/10]' : 'aspect-[2/3]'
+                } overflow-hidden rounded-[16px] border border-[#D4AF6A]/35 bg-[#1B1815] shadow-[0_32px_70px_-20px_rgba(0,0,0,0.85)]`}
+              >
+                <ArchivalImage
+                  src={activeStill?.url || current.coverUrl}
+                  alt={activeStill?.caption || current.title}
+                  title={current.title}
+                  category={current.category}
+                  className="h-full w-full"
+                  imgClassName="darkroom-ken-burns"
+                />
+              </div>
+              {activeStill?.caption && (
+                <p className="mt-1.5 text-center text-[11px] text-[#DEC8A2]">
+                  名场面 · {activeStill.caption}
+                </p>
+              )}
             </div>
+
+            {/* Optional Still-Frames Strip inside Darkroom */}
+            {current.stillGallery && current.stillGallery.length > 0 && (
+              <div
+                aria-label="切换名场面剧照"
+                className="no-scrollbar flex max-w-[300px] items-center gap-1.5 overflow-x-auto rounded-xl border border-white/12 bg-black/35 p-1.5 backdrop-blur-md sm:max-w-[380px]"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveStillId(null)}
+                  className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border px-2 text-[10px] font-medium cursor-pointer transition-colors ${
+                    !activeStillId
+                      ? 'border-[#D4AF6A] bg-[#D4AF6A]/20 text-[#F8E2B4]'
+                      : 'border-white/12 text-[#B8AFA2] hover:text-white'
+                  }`}
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  主海报
+                </button>
+                {current.stillGallery.slice(0, 6).map((frame) => {
+                  const selected = activeStillId === frame.id;
+                  return (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      onClick={() => {
+                        setPlaying(false);
+                        setActiveStillId(frame.id);
+                      }}
+                      aria-label={frame.caption || '查看名场面剧照'}
+                      className={`h-10 w-14 shrink-0 overflow-hidden rounded-lg border cursor-pointer transition-all ${
+                        selected
+                          ? 'border-[#F5D68E] ring-1 ring-[#F5D68E]/60'
+                          : 'border-white/15 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={frame.url}
+                        alt={frame.caption || '剧照'}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Editorial Exhibition Plaque */}
@@ -269,10 +392,26 @@ export function DarkroomExhibitionModal({
               {current.rating > 0 && (
                 <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#E8C882]">
                   <Star className="h-3.5 w-3.5 fill-[#E8C882] text-[#E8C882]" />
-                  {current.rating}.0
+                  {formatHalfStarRating(current.rating)}
                 </span>
               )}
             </div>
+
+            {/* Impression Soundtrack Vinyl Plaque */}
+            {current.soundtrack?.title && (
+              <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-[#D4AF6A]/35 bg-white/[0.06] px-3 py-1 text-[11.5px] text-[#F5E4C2] backdrop-blur-md">
+                <Disc3
+                  className="h-3.5 w-3.5 shrink-0 text-[#E8C882]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {current.soundtrack.title}
+                  {current.soundtrack.artist
+                    ? ` · ${current.soundtrack.artist}`
+                    : ''}
+                </span>
+              </div>
+            )}
 
             {current.quote?.trim() ? (
               <blockquote className="mt-3.5 line-clamp-3 border-t border-white/12 pt-3 font-editorial text-[15px] leading-relaxed text-[#F3E9D7] sm:mt-6 sm:line-clamp-none sm:pt-5 sm:text-xl">

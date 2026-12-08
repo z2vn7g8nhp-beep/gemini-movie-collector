@@ -35,7 +35,9 @@ import {
   type ArchivalTicketStub,
   type TicketFilterMode,
 } from '../utils/ticketStub';
+import { formatHalfStarRating } from '../utils/richArchive';
 import { ArchivalImage } from './ArchivalImage';
+import { PosterCalendarView } from './PosterCalendarView';
 import {
   RoyalCrownEmblem,
   RoyalFiligreeCorners,
@@ -62,6 +64,7 @@ const CAT_FILTERS: Array<{ id: 'all' | ArchiveCategory; label: string }> = [
 const VIEW_MODES: Array<{ id: TimelineViewMode; label: string }> = [
   { id: 'collected', label: '按收录' },
   { id: 'watched', label: '按观影' },
+  { id: 'calendar', label: '海报月历' },
   { id: 'tickets', label: '票根册' },
   { id: 'era', label: '按年代' },
 ];
@@ -181,11 +184,13 @@ export function TimelineMemoriesView({
         : `共珍藏 ${timeline.summary.totalItems} 段光影记忆`
       : viewMode === 'watched'
         ? `共记录 ${watchedTimeline.totalEvents} 次银幕相逢`
-        : viewMode === 'tickets'
-          ? `共收存 ${ticketBook.totalCount} 张纪念电影票根`
-          : eraTimeline.earliestYear && eraTimeline.latestYear
-            ? `${eraTimeline.earliestYear} — ${eraTimeline.latestYear} 影史纵览`
-            : '按上映年代回溯光影';
+        : viewMode === 'calendar'
+          ? '光影海报月历'
+          : viewMode === 'tickets'
+            ? `共收存 ${ticketBook.totalCount} 张纪念电影票根`
+            : eraTimeline.earliestYear && eraTimeline.latestYear
+              ? `${eraTimeline.earliestYear} — ${eraTimeline.latestYear} 影史纵览`
+              : '按上映年代回溯光影';
 
   const headerSubtitle =
     viewMode === 'collected'
@@ -196,9 +201,11 @@ export function TimelineMemoriesView({
           : '按收录顺序重温每一次心动'
       : viewMode === 'watched'
         ? `手动打卡 ${watchedTimeline.explicitLogCount} 次 · 重温二刷 ${watchedTimeline.rewatchCount} 次`
-        : viewMode === 'tickets'
-          ? `影院 / IMAX ${ticketBook.cinemaCount} 张 · 重温留念 ${ticketBook.rewatchCount} 张 · 点击任意票根高清导出`
-          : `共跨越 ${eraTimeline.decades.length} 个年代 · ${eraTimeline.totalDatedItems} 件含年份档案`;
+        : viewMode === 'calendar'
+          ? '以月历格网镶嵌每日观影与收录海报 · 支持一键导出高清纪念长图'
+          : viewMode === 'tickets'
+            ? `影院 / IMAX ${ticketBook.cinemaCount} 张 · 重温留念 ${ticketBook.rewatchCount} 张 · 点击任意票根高清导出`
+            : `共跨越 ${eraTimeline.decades.length} 个年代 · ${eraTimeline.totalDatedItems} 件含年份档案`;
 
   return (
     <section
@@ -219,9 +226,11 @@ export function TimelineMemoriesView({
                   ? '收录时间轴'
                   : viewMode === 'watched'
                     ? '观影与重温轴'
-                    : viewMode === 'tickets'
-                      ? '复古票根收集本'
-                      : '作品年代史'}
+                    : viewMode === 'calendar'
+                      ? '海报月历画报'
+                      : viewMode === 'tickets'
+                        ? '复古票根收集本'
+                        : '作品年代史'}
               </span>
             </p>
             <h2 className="mt-1 font-editorial text-[23px] font-medium leading-tight text-[#FFF9FF] min-[420px]:text-[25px] md:text-2xl">
@@ -232,34 +241,36 @@ export function TimelineMemoriesView({
             </p>
           </div>
 
-          <button
-            type="button"
-            data-testid="timeline-order-toggle"
-            onClick={() => setOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-            aria-label={
-              order === 'desc' ? '切换为正序排列' : '切换为倒序排列'
-            }
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#F5D68E]/30 bg-white/10 px-3 text-[13px] font-medium text-[#FFF9FF] whitespace-nowrap cursor-pointer active:scale-[0.97] hover:bg-white/15 md:min-h-[40px] md:text-xs"
-          >
-            <ArrowDownUp className="h-3.5 w-3.5 text-[#F6D88C]" aria-hidden="true" />
-            <span>
-              {viewMode === 'era'
-                ? order === 'desc'
-                  ? '当代优先'
-                  : '经典优先'
-                : order === 'desc'
-                  ? '最新在前'
-                  : '最初起步'}
-            </span>
-          </button>
+          {viewMode !== 'calendar' && (
+            <button
+              type="button"
+              data-testid="timeline-order-toggle"
+              onClick={() => setOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+              aria-label={
+                order === 'desc' ? '切换为正序排列' : '切换为倒序排列'
+              }
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#F5D68E]/30 bg-white/10 px-3 text-[13px] font-medium text-[#FFF9FF] whitespace-nowrap cursor-pointer active:scale-[0.97] hover:bg-white/15 md:min-h-[40px] md:text-xs"
+            >
+              <ArrowDownUp className="h-3.5 w-3.5 text-[#F6D88C]" aria-hidden="true" />
+              <span>
+                {viewMode === 'era'
+                  ? order === 'desc'
+                    ? '当代优先'
+                    : '经典优先'
+                  : order === 'desc'
+                    ? '最新在前'
+                    : '最初起步'}
+              </span>
+            </button>
+          )}
         </div>
 
-        {/* 4-Perspective Segmented Switcher inside Royal Velvet Header */}
+        {/* 5-Perspective Segmented Switcher inside Royal Velvet Header */}
         <div
           role="tablist"
           aria-label="时间轴视角切换"
           data-testid="timeline-mode-switcher"
-          className="relative z-10 mt-4 grid grid-cols-4 gap-1 rounded-xl border border-[#F5D68E]/20 bg-[#1B102E]/55 p-1"
+          className="relative z-10 mt-4 grid grid-cols-5 gap-1 rounded-xl border border-[#F5D68E]/20 bg-[#1B102E]/55 p-1"
         >
           {VIEW_MODES.map((m) => {
             const active = viewMode === m.id;
@@ -271,7 +282,7 @@ export function TimelineMemoriesView({
                 data-testid={`timeline-mode-${m.id}`}
                 aria-selected={active}
                 onClick={() => setViewMode(m.id)}
-                className={`min-h-[42px] rounded-lg px-2 text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors md:min-h-[38px] md:text-xs ${
+                className={`min-h-[42px] rounded-lg px-1 text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors sm:px-2 sm:text-[13.5px] md:min-h-[38px] md:text-xs ${
                   active
                     ? 'bg-gradient-to-b from-[#FFFDF9] to-[#FCEFF8] text-[#3B2640] shadow-xs'
                     : 'text-[#DEC8EA] hover:text-white'
@@ -571,7 +582,7 @@ export function TimelineMemoriesView({
               );
             })}
           </div>
-        ) : (
+        ) : viewMode !== 'calendar' ? (
           <div
             role="group"
             aria-label="按类型筛选时间轴"
@@ -596,8 +607,13 @@ export function TimelineMemoriesView({
               );
             })}
           </div>
-        )}
+        ) : null}
       </div>
+
+      {/* 3E. POSTER CALENDAR MODE */}
+      {viewMode === 'calendar' && (
+        <PosterCalendarView items={items} onSelectItem={onSelectItem} />
+      )}
 
       {/* 3A. COLLECTED MODE */}
       {viewMode === 'collected' &&
@@ -788,7 +804,7 @@ export function TimelineMemoriesView({
                                           className="h-3.5 w-3.5 fill-[#E0A745] text-[#D49838] md:h-3 md:w-3 dark:fill-[#F6D88C] dark:text-[#F6D88C]"
                                           aria-hidden="true"
                                         />
-                                        {item.rating}.0
+                                        {formatHalfStarRating(item.rating)}
                                       </span>
                                     )}
                                     {relatedCount > 0 && (
@@ -935,7 +951,7 @@ export function TimelineMemoriesView({
                                       className="h-3 w-3 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]"
                                       aria-hidden="true"
                                     />
-                                    {ev.item.rating}.0
+                                    {formatHalfStarRating(ev.item.rating)}
                                   </span>
                                 )}
                                 {ev.item.year && <span>{ev.item.year}</span>}
@@ -1030,7 +1046,7 @@ export function TimelineMemoriesView({
                                 className="h-3 w-3 fill-[#E0A745] text-[#D49838] dark:fill-[#F6D88C] dark:text-[#F6D88C]"
                                 aria-hidden="true"
                               />
-                              {item.rating}.0
+                              {formatHalfStarRating(item.rating)}
                             </span>
                           )}
                           {item.tags.length > 0 && (

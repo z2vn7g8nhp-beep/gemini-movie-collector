@@ -6,10 +6,13 @@ import {
   Download,
   Link2,
   Moon,
+  Palette,
   Sparkles,
   Sun,
   Trash2,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type {
   ArchiveCategory,
@@ -32,7 +35,11 @@ import {
   type MedalCategory,
 } from '../utils/medals';
 import type { RuntimeMode } from '../utils/runtimeEnv';
-import type { ThemeMode } from '../utils/theme';
+import {
+  THEME_SKINS,
+  type ThemeMode,
+  type ThemeSkin,
+} from '../utils/theme';
 import {
   CLOUDFLARE_WORKER_SNIPPET,
   getConfiguredDoubanRelayUrl,
@@ -56,7 +63,11 @@ interface ProfileBackupViewProps {
   collector: CollectorState;
   runtimeMode?: RuntimeMode;
   theme?: ThemeMode;
+  skin?: ThemeSkin;
   onToggleTheme?: () => void;
+  onSelectSkin?: (skin: ThemeSkin) => void;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
   onCheckInToday: () => Promise<void>;
   onReplaceAll: (items: ArchiveItem[]) => Promise<void>;
   onFilterByTag?: (tag: string) => void;
@@ -72,7 +83,11 @@ export function ProfileBackupView({
   collector,
   runtimeMode = 'static',
   theme = 'light',
+  skin = 'dawn',
   onToggleTheme,
+  onSelectSkin,
+  soundEnabled = false,
+  onToggleSound,
   onCheckInToday,
   onReplaceAll,
   onFilterByTag,
@@ -351,44 +366,144 @@ export function ProfileBackupView({
             onJumpToSearch={onJumpToSearch}
           />
 
-          {/* 3.5 Gallery Appearance / Theme Switcher Card */}
-          {onToggleTheme && (
+          {/* 3.5 Archival Binding Skins & Subtle Foley Audio Card */}
+          {(onSelectSkin || onToggleTheme || onToggleSound) && (
             <div
               data-testid="profile-theme-card"
-              className="royal-court-card p-4 min-[420px]:p-5"
+              className="royal-court-card space-y-4 p-4 min-[420px]:p-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="font-editorial text-[18px] font-semibold text-[#3B2640] md:text-base dark:text-[#FAF4FC]">
-                    宫廷光影昼夜
+                  <h2 className="flex items-center gap-1.5 font-editorial text-[18px] font-semibold text-[#3B2640] md:text-base dark:text-[#FAF4FC]">
+                    <Palette
+                      className="h-4 w-4 text-[#C25686] dark:text-[#F6D88C]"
+                      aria-hidden="true"
+                    />
+                    <span>卡册装帧皮肤</span>
                   </h2>
-                  <p className="mt-0.5 text-[13px] text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
-                    {theme === 'dark'
-                      ? '当前为星夜绒殿模式，已自动记忆偏好'
-                      : '当前为晨曦瓷白沙龙模式，可切换星夜配色'}
+                  <p className="mt-0.5 text-[12.5px] text-[#7D5F84] md:text-xs dark:text-[#BBA7CE]">
+                    四套实体装帧纸色与光影氛围，自动记忆你的选择
                   </p>
                 </div>
-                <button
-                  type="button"
-                  data-testid="profile-theme-toggle-btn"
-                  onClick={onToggleTheme}
-                  aria-pressed={theme === 'dark'}
-                  aria-label={theme === 'dark' ? '切换至浅色沙龙模式' : '切换至星夜模式'}
-                  className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E7C9DE] bg-gradient-to-b from-[#FFFFFF] to-[#FDF1F8] px-3.5 text-[13px] font-medium text-[#6C3A62] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D498C4] active:scale-[0.97] md:min-h-[38px] md:text-xs dark:border-[#534073] dark:from-[#2E2349] dark:to-[#231A38] dark:text-[#F6D6EC] dark:hover:border-[#ECC87E]"
-                >
-                  {theme === 'dark' ? (
-                    <>
-                      <Sun className="h-4 w-4 text-[#F5D68E]" aria-hidden="true" />
-                      <span>切回晨曦</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="h-4 w-4 text-[#C25686]" aria-hidden="true" />
-                      <span>切换星夜</span>
-                    </>
-                  )}
-                </button>
+                {onToggleTheme && (
+                  <button
+                    type="button"
+                    data-testid="profile-theme-toggle-btn"
+                    onClick={onToggleTheme}
+                    aria-pressed={theme === 'dark'}
+                    aria-label={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E7C9DE] bg-gradient-to-b from-[#FFFFFF] to-[#FDF1F8] px-3 text-xs font-medium text-[#6C3A62] whitespace-nowrap cursor-pointer transition-colors hover:border-[#D498C4] active:scale-[0.97] dark:border-[#534073] dark:from-[#2E2349] dark:to-[#231A38] dark:text-[#F6D6EC] dark:hover:border-[#ECC87E]"
+                  >
+                    {theme === 'dark' ? (
+                      <>
+                        <Sun className="h-3.5 w-3.5 text-[#F5D68E]" aria-hidden="true" />
+                        <span>切浅色</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="h-3.5 w-3.5 text-[#C25686]" aria-hidden="true" />
+                        <span>切深色</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
+
+              {onSelectSkin && (
+                <div
+                  role="radiogroup"
+                  aria-label="选择卡册装帧皮肤"
+                  className="grid grid-cols-2 gap-2.5"
+                >
+                  {THEME_SKINS.map((meta) => {
+                    const active = skin === meta.id;
+                    return (
+                      <button
+                        key={meta.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        data-testid={`skin-option-${meta.id}`}
+                        onClick={() => onSelectSkin(meta.id)}
+                        className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left cursor-pointer transition-all active:scale-[0.98] ${
+                          active
+                            ? 'border-[#C25686] bg-[#FFF2F8]/90 ring-1 ring-[#C25686]/35 dark:border-[#F6D88C] dark:bg-[#31244C]/90 dark:ring-[#F6D88C]/35'
+                            : 'border-[#EFE0EE] bg-[#FFFBFD]/85 hover:border-[#DDA86B] dark:border-[#3E3159] dark:bg-[#211934]/85 dark:hover:border-[#ECC87E]/65'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/10 shadow-xs"
+                          style={{ backgroundColor: meta.swatches[0] }}
+                        >
+                          <span
+                            className="h-3.5 w-3.5 rounded-full"
+                            style={{ backgroundColor: meta.swatches[2] }}
+                          />
+                          <span
+                            className="absolute right-0.5 bottom-0.5 h-2 w-2 rounded-full"
+                            style={{ backgroundColor: meta.swatches[3] }}
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
+                            {meta.name}
+                          </span>
+                          <span className="block truncate text-[11px] text-[#8E6F94] dark:text-[#BBA7CE]">
+                            {meta.subtitle}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {onToggleSound && (
+                <div className="flex items-center justify-between gap-3 border-t border-[#EFE0EE] pt-3.5 dark:border-[#3D3158]">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[#3B2640] dark:text-[#FAF4FC]">
+                      {soundEnabled ? (
+                        <Volume2
+                          className="h-4 w-4 text-[#C25686] dark:text-[#F6D88C]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <VolumeX
+                          className="h-4 w-4 text-[#9E83A1] dark:text-[#8E7AA4]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>轻拟真交互音效</span>
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-[#7D5F84] dark:text-[#BBA7CE]">
+                      盖章落印、翻阅卡册与暗房快门声（纯本地合成，默认静音）
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={soundEnabled}
+                    data-testid="profile-sound-toggle-btn"
+                    onClick={onToggleSound}
+                    className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border p-0.5 cursor-pointer transition-colors ${
+                      soundEnabled
+                        ? 'border-[#C25686] bg-[#C25686] dark:border-[#F6D88C] dark:bg-[#D49F4A]'
+                        : 'border-[#DFC6E2] bg-[#F1E4F2] dark:border-[#4B3B6B] dark:bg-[#241B38]'
+                    }`}
+                  >
+                    <span className="sr-only">
+                      {soundEnabled ? '关闭轻拟真交互音效' : '开启轻拟真交互音效'}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                        soundEnabled ? 'translate-x-6' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -523,8 +638,8 @@ export function ProfileBackupView({
                     className={`group flex flex-col items-center rounded-2xl border p-2.5 text-center transition-all cursor-pointer active:scale-[0.98] ${
                       medal.unlocked
                         ? isGoldOrCrimson
-                          ? 'border-[#E6C38A] bg-gradient-to-b from-[#FFFFFF] via-[#FFF9F2] to-[#FFF4FA] shadow-[0_6px_16px_-10px_rgba(202,146,72,0.36)] hover:border-[#D49D4C] dark:border-[#ECC87E]/55 dark:from-[#33244C] dark:to-[#241A39] dark:hover:border-[#F8DC96]'
-                          : 'border-[#E7CCE4] bg-gradient-to-b from-[#FFFFFF] via-[#FFF8FC] to-[#F7F1FF] shadow-[0_5px_14px_-10px_rgba(164,96,158,0.28)] hover:border-[#D48CB8] dark:border-[#534073] dark:from-[#2C2144] dark:to-[#221A36] dark:hover:border-[#F2B4D8]'
+                          ? 'border-[#E6C38A] bg-gradient-to-b from-[#FFFFFF] via-[#FFF9F2] to-[#FFF4FA] shadow-[0_6px_16px_-10px_rgba(202,146,72,0.36)] hover:border-[#D49D4C] dark:border-[#ECC87E]/55 dark:from-[#33244C] dark:via-[#2B1F43] dark:to-[#241A39] dark:hover:border-[#F8DC96]'
+                          : 'border-[#E7CCE4] bg-gradient-to-b from-[#FFFFFF] via-[#FFF8FC] to-[#F7F1FF] shadow-[0_5px_14px_-10px_rgba(164,96,158,0.28)] hover:border-[#D48CB8] dark:border-[#534073] dark:from-[#2C2144] dark:via-[#271D3D] dark:to-[#221A36] dark:hover:border-[#F2B4D8]'
                         : 'border-[#EFE0EE] bg-[#FCF7FC]/85 hover:border-[#DEC6E2] dark:border-[#392E52] dark:bg-[#211932]/85 dark:hover:border-[#524172]'
                     }`}
                   >
@@ -606,8 +721,8 @@ export function ProfileBackupView({
                     className={`flex flex-col items-center rounded-2xl border p-2.5 text-center transition-all ${
                       stamp.unlocked
                         ? isGold
-                          ? 'border-[#E8C994] bg-gradient-to-b from-[#FFFFFF] via-[#FFFBF2] to-[#FFF6FA] shadow-[0_4px_12px_-6px_rgba(202,152,68,0.28)] dark:border-[#ECC87E]/50 dark:from-[#302446] dark:to-[#241B38]'
-                          : 'border-[#EBC8DC] bg-gradient-to-b from-[#FFFFFF] via-[#FFF6FA] to-[#F8F2FF] shadow-[0_4px_12px_-6px_rgba(192,90,148,0.22)] dark:border-[#5D4478] dark:from-[#302246] dark:to-[#231936]'
+                          ? 'border-[#E8C994] bg-gradient-to-b from-[#FFFFFF] via-[#FFFBF2] to-[#FFF6FA] shadow-[0_4px_12px_-6px_rgba(202,152,68,0.28)] dark:border-[#ECC87E]/50 dark:from-[#302446] dark:via-[#2A1F3F] dark:to-[#241B38]'
+                          : 'border-[#EBC8DC] bg-gradient-to-b from-[#FFFFFF] via-[#FFF6FA] to-[#F8F2FF] shadow-[0_4px_12px_-6px_rgba(192,90,148,0.22)] dark:border-[#5D4478] dark:from-[#302246] dark:via-[#291D3E] dark:to-[#231936]'
                         : 'border-[#EFE0EE] bg-[#FCF7FC]/85 dark:border-[#392E52] dark:bg-[#211932]/85'
                     }`}
                   >

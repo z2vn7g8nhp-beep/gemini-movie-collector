@@ -1,4 +1,5 @@
 import { Calendar, MapPin, Star, Ticket, Users } from 'lucide-react';
+import { formatHalfStarRating } from '../utils/richArchive';
 import type { ArchivalTicketStub } from '../utils/ticketStub';
 import { ArchivalImage } from './ArchivalImage';
 
@@ -150,7 +151,7 @@ export function TicketStubCard({
           {stub.item.rating > 0 && (
             <div className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#1A1816] dark:text-[#F3EFE6]">
               <Star className="h-3 w-3 fill-[#C9A45C] text-[#C9A45C]" />
-              <span>{stub.item.rating}.0</span>
+              <span>{formatHalfStarRating(stub.item.rating)}</span>
             </div>
           )}
         </div>

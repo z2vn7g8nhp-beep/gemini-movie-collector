@@ -1,6 +1,7 @@
 import type { ArchiveCategory, ArchiveItem } from '../types/archive';
 import { getRelatedItems } from './archive';
 import { isThematicTag } from './medals';
+import { getRelationBondLabel } from './richArchive';
 
 export type RelationEdgeKind = 'direct' | 'bridge' | 'tag';
 
@@ -226,8 +227,10 @@ export function buildRelationGraph(
     const isStrong =
       sharedTags.length > 0 || mutualCount > 0 || relNeighbors.length >= 2;
     const strength: 2 | 3 = isStrong ? 3 : 2;
-    const reason =
-      sharedTags.length > 0 && mutualCount > 0
+    const customBond = getRelationBondLabel(centerItem, rel);
+    const reason = customBond
+      ? `羁绊「${customBond}」${sharedTags.length > 0 ? ` · 共签「${sharedTags[0]}」` : ''}`
+      : sharedTags.length > 0 && mutualCount > 0
         ? `强直连 · ${mutualCount}项共联 · 共签「${sharedTags[0]}」`
         : sharedTags.length > 0
           ? `直连 · 共签「${sharedTags[0]}」`
@@ -241,7 +244,7 @@ export function buildRelationGraph(
       item: rel,
       hop: 1,
       strength,
-      strengthLabel: strength === 3 ? '强关联' : '直连',
+      strengthLabel: customBond || (strength === 3 ? '强关联' : '直连'),
       reason,
       bridgeParentIds: [],
       edgeKind: 'direct',

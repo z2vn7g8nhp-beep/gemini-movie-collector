@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Disc3,
   Download,
   Edit3,
   Loader2,
@@ -22,7 +23,10 @@ import {
   saveOrShareDataUrl,
   type ExportTheme,
 } from '../utils/cardCanvasExport';
+import { resolveCollectibleCardMeta } from '../utils/cardSystem';
 import { computeItemCompleteness } from '../utils/collector';
+import { formatHalfStarRating } from '../utils/richArchive';
+import { playArchivalSound } from '../utils/soundEffects';
 import { ArchivalImage } from './ArchivalImage';
 import {
   RoyalCrownEmblem,
@@ -51,12 +55,43 @@ export function CollectibleCardModal({
   const [exportTheme, setExportTheme] = useState<ExportTheme>('darkroom');
   const [exportUrl, setExportUrl] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setFlipped(false);
     setExportOpen(false);
     setExportUrl(null);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   }, [item?.id]);
+
+  // Subtle mobile gyroscope tilt when supported & reduced-motion is off
+  useEffect(() => {
+    if (!item || exportOpen) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof window === 'undefined') return;
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.beta === null || e.gamma === null) return;
+      const ry = Math.max(-10, Math.min(10, (e.gamma / 35) * 10));
+      const rx = Math.max(-10, Math.min(10, ((e.beta - 45) / 35) * -10));
+      const gx = Math.max(8, Math.min(92, 50 + ry * 3.5));
+      const gy = Math.max(8, Math.min(92, 50 - rx * 3.5));
+      setTilt({ rx, ry, gx, gy, active: true });
+    };
+    window.addEventListener('deviceorientation', handleOrientation);
+    return () => window.removeEventListener('deviceorientation', handleOrientation);
+  }, [item, exportOpen]);
+
+  const handleToggleFlip = (nextFlipped?: boolean) => {
+    setFlipped((prev) => {
+      const target = typeof nextFlipped === 'boolean' ? nextFlipped : !prev;
+      if (target !== prev) playArchivalSound('pageFlip');
+      return target;
+    });
+  };
 
   useEffect(() => {
     if (!item) return;
@@ -67,11 +102,13 @@ export function CollectibleCardModal({
       } else if (e.key === ' ' || e.key === 'Enter') {
         if ((e.target as HTMLElement)?.tagName !== 'BUTTON') {
           e.preventDefault();
-          setFlipped((f) => !f);
+          handleToggleFlip();
         }
       } else if (e.key === 'ArrowRight' && allItems.length > 1 && currentIndex >= 0) {
+        playArchivalSound('pageFlip');
         onSelectItem(allItems[(currentIndex + 1) % allItems.length]);
       } else if (e.key === 'ArrowLeft' && allItems.length > 1 && currentIndex >= 0) {
+        playArchivalSound('pageFlip');
         onSelectItem(
           allItems[(currentIndex - 1 + allItems.length) % allItems.length]
         );
@@ -84,10 +121,36 @@ export function CollectibleCardModal({
   if (!item) return null;
 
   const completeness = computeItemCompleteness(item);
+  const cardMeta = resolveCollectibleCardMeta(item);
   const isMasterpiece = completeness.tier === 'masterpiece';
+  const isHoloRare =
+    item.status === 'favorite' || item.rating >= 4.5 || isMasterpiece;
   const related = getRelatedItems(item, allItems);
   const currentIndex = allItems.findIndex((i) => i.id === item.id);
   const hasSiblings = allItems.length > 1 && currentIndex >= 0;
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const ry = (px - 0.5) * 18;
+    const rx = (0.5 - py) * 16;
+    setTilt({
+      rx,
+      ry,
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+      active: true,
+    });
+  };
+
+  const handleStagePointerLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
 
   const goPrev = () => {
     if (!hasSiblings) return;
@@ -260,27 +323,58 @@ export function CollectibleCardModal({
       ) : (
         <>
 
-      {/* 3D Flip Card Stage */}
-      <div className="card-perspective w-full max-w-[320px] md:max-w-[316px]">
+      {/* 3D Tilt + Flip Holographic Card Stage */}
+      <div
+        ref={stageRef}
+        data-testid="holo-card-stage"
+        data-holo-rare={isHoloRare ? 'true' : 'false'}
+        onPointerMove={handleStagePointerMove}
+        onPointerLeave={handleStagePointerLeave}
+        className="card-perspective w-full max-w-[320px] md:max-w-[316px]"
+      >
         <div
-          className={`card-preserve-3d relative h-[min(476px,calc(100dvh-180px))] w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          style={{
+            transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+            transition: tilt.active
+              ? 'transform 90ms ease-out'
+              : 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
+            transformStyle: 'preserve-3d',
+          }}
+          className="relative h-[min(476px,calc(100dvh-180px))] w-full"
+        >
+        <div
+          className={`card-preserve-3d relative h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             flipped ? 'card-rotate-y-180' : ''
           }`}
         >
-          {/* FRONT FACE: European Royal Court Velvet-Amethyst & Gold Card */}
+          {/* FRONT FACE: European Royal Court Velvet-Amethyst & Holographic Gold Card */}
           <div
             data-testid="collectible-card-front"
-            onClick={() => setFlipped(true)}
+            onClick={() => handleToggleFlip(true)}
             className={`royal-velvet-stage card-backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-3xl border-2 p-4 text-[#FFFDFB] shadow-2xl cursor-pointer ${
               isMasterpiece ? 'border-[#F4D284]' : 'border-[#E6BE86]/75'
             }`}
           >
+            {/* Dynamic Holographic Foil Shimmer Overlay */}
+            <div
+              aria-hidden="true"
+              data-testid="holo-foil-layer"
+              className="pointer-events-none absolute inset-0 z-20 rounded-3xl transition-opacity duration-200"
+              style={{
+                opacity: tilt.active ? (isHoloRare ? 0.85 : 0.42) : isHoloRare ? 0.24 : 0.08,
+                mixBlendMode: 'color-dodge',
+                backgroundImage: isHoloRare
+                  ? `radial-gradient(circle 220px at ${tilt.gx}% ${tilt.gy}%, rgba(255, 241, 198, 0.52) 0%, rgba(246, 174, 218, 0.32) 34%, rgba(154, 196, 255, 0.24) 62%, transparent 80%), linear-gradient(${Math.round(115 + tilt.ry * 3)}deg, transparent 22%, rgba(252, 224, 152, 0.34) 48%, rgba(255, 255, 255, 0.28) 52%, transparent 76%)`
+                  : `radial-gradient(circle 200px at ${tilt.gx}% ${tilt.gy}%, rgba(255, 244, 220, 0.34) 0%, transparent 72%)`,
+              }}
+            />
+
             <RoyalFiligreeCorners variant="velvet" size="md" insetClassName="inset-[6px]" />
 
             {/* Card Serial Header */}
             <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 text-[12px] md:text-[11px]">
               <span className="min-w-0 truncate font-mono tracking-[0.1em] text-[#E6D4F4] tabular-nums">
-                ✦ {item.accessionNo} · {CATEGORY_LABELS[item.category]}
+                ✦ {item.accessionNo} · {cardMeta.rarityCode}
               </span>
               <span
                 className={`shrink-0 rounded-lg border px-2 py-0.5 font-editorial text-[12px] tracking-[0.12em] md:text-[11px] ${
@@ -339,7 +433,7 @@ export function CollectibleCardModal({
                       className="h-3.5 w-3.5 fill-[#FCE198] text-[#FCE198]"
                       aria-hidden="true"
                     />
-                    {item.rating}.0
+                    {formatHalfStarRating(item.rating)}
                   </span>
                 )}
               </div>
@@ -370,7 +464,7 @@ export function CollectibleCardModal({
           {/* BACK FACE: Royal Porcelain Filigree Dossier & Completeness Checklist */}
           <div
             data-testid="collectible-card-back"
-            onClick={() => setFlipped(false)}
+            onClick={() => handleToggleFlip(false)}
             className={`royal-court-card card-backface-hidden card-rotate-y-180 absolute inset-0 flex flex-col overflow-hidden rounded-3xl border-2 p-5 text-[#3B2640] shadow-2xl cursor-pointer dark:text-[#FAF4FC] ${
               isMasterpiece
                 ? 'border-[#E6C082]'
@@ -443,8 +537,17 @@ export function CollectibleCardModal({
               <p className="truncate">
                 <span className="text-[#9E80A4] dark:text-[#9884B0]">状态：</span>
                 {getStatusLabel(item.status, item.category)}
-                {item.rating > 0 ? ` · ${item.rating}.0 星` : ''}
+                {item.rating > 0 ? ` · ${formatHalfStarRating(item.rating)} 星` : ''}
               </p>
+              {item.soundtrack?.title && (
+                <p className="flex items-center gap-1 truncate">
+                  <Disc3 className="h-3 w-3 shrink-0 text-[#C25686] dark:text-[#F6D88C]" aria-hidden="true" />
+                  <span className="truncate">
+                    {item.soundtrack.title}
+                    {item.soundtrack.artist ? ` · ${item.soundtrack.artist}` : ''}
+                  </span>
+                </p>
+              )}
               {item.tags.length > 0 && (
                 <p className="truncate">
                   <span className="text-[#9E80A4] dark:text-[#9884B0]">标签：</span>
@@ -466,6 +569,7 @@ export function CollectibleCardModal({
             </div>
           </div>
         </div>
+        </div>
       </div>
 
       {/* Bottom Controls */}
@@ -473,7 +577,10 @@ export function CollectibleCardModal({
         <button
           type="button"
           disabled={!hasSiblings}
-          onClick={goPrev}
+          onClick={() => {
+            playArchivalSound('pageFlip');
+            goPrev();
+          }}
           aria-label="上一张藏卡"
           className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-[#F2CE82]/35 bg-white/10 text-[#FFFDFB] cursor-pointer disabled:opacity-30 md:h-11 md:w-11"
         >
@@ -482,7 +589,7 @@ export function CollectibleCardModal({
 
         <button
           type="button"
-          onClick={() => setFlipped((f) => !f)}
+          onClick={() => handleToggleFlip()}
           aria-label={flipped ? '翻回正面封面' : '翻面查看档案'}
           className="inline-flex h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#F2CE82]/40 bg-white/12 px-3 text-[13px] font-medium text-[#FFFDFB] whitespace-nowrap cursor-pointer active:scale-[0.98] md:h-11 md:text-xs"
         >

@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  THEME_SKIN_STORAGE_KEY,
+  THEME_SKINS,
   DARK_THEME_COLOR,
   LIGHT_THEME_COLOR,
   THEME_STORAGE_KEY,
+  isSkinDark,
   normalizeThemeMode,
+  normalizeThemeSkin,
+  resolveInitialSkin,
   resolveInitialTheme,
   toggleThemeMode,
+  toggleThemeSkin,
 } from './theme';
 
 test('normalizeThemeMode accepts only valid light/dark values', () => {
@@ -35,6 +41,24 @@ test('toggleThemeMode flips cleanly between light and dark', () => {
 
 test('theme constants remain stable for storage and browser chrome', () => {
   assert.equal(THEME_STORAGE_KEY, 'cinearchive.theme.v1');
+  assert.equal(THEME_SKIN_STORAGE_KEY, 'cinearchive.skin.v1');
   assert.equal(LIGHT_THEME_COLOR, '#FFFBFD');
   assert.equal(DARK_THEME_COLOR, '#19122A');
+});
+
+test('archival binding skins resolve, toggle, and map dark mode accurately', () => {
+  assert.equal(THEME_SKINS.length, 4);
+  assert.equal(normalizeThemeSkin('vintage'), 'vintage');
+  assert.equal(normalizeThemeSkin('cyanotype'), 'cyanotype');
+  assert.equal(normalizeThemeSkin('unknown'), null);
+  assert.equal(isSkinDark('dawn'), false);
+  assert.equal(isSkinDark('vintage'), false);
+  assert.equal(isSkinDark('starlight'), true);
+  assert.equal(isSkinDark('cyanotype'), true);
+  assert.equal(resolveInitialSkin('vintage', 'dark', true), 'vintage');
+  assert.equal(resolveInitialSkin(null, 'dark', false), 'starlight');
+  assert.equal(resolveInitialSkin(null, null, false), 'dawn');
+  assert.equal(toggleThemeSkin('dawn'), 'starlight');
+  assert.equal(toggleThemeSkin('vintage'), 'cyanotype');
+  assert.equal(toggleThemeSkin('cyanotype'), 'vintage');
 });

@@ -2129,6 +2129,217 @@ html.dark {
     0 16px 38px -14px rgba(48, 20, 74, 0.58);
 }
 
+/* ==========================================================================
+   PHYSICAL COLLECTOR BINDER SPREAD ANIMATIONS & FOIL SHEEN
+   ========================================================================== */
 
+@keyframes binderSpreadNext {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(-4deg) translateX(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+  }
+}
 
+@keyframes binderSpreadPrev {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(4deg) translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+  }
+}
 
+.binder-spread-next {
+  animation: binderSpreadNext 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.binder-spread-prev {
+  animation: binderSpreadPrev 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.binder-foil-sheen {
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgba(255, 244, 214, 0.26) 44%,
+    rgba(244, 198, 226, 0.2) 52%,
+    transparent 74%
+  );
+  opacity: 0.45;
+  transition: opacity 220ms ease;
+}
+
+.group:hover .binder-foil-sheen {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binder-spread-next,
+  .binder-spread-prev {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   ADDITIONAL ARCHIVAL BINDING SKINS: VINTAGE FILM & CYANOTYPE BLUEPRINT
+   ========================================================================== */
+
+/* Skin 3: 复古胶片 (Vintage Film — Warm Archival Parchment, Sepia Ink & Copper Foil) */
+html[data-skin="vintage"] {
+  --color-canvas: #F5EFE2;
+  --color-surface: #FFFDF7;
+  --color-surface-muted: #EFE5D3;
+  --color-ink: #38291E;
+  --color-ink-muted: #725B47;
+  --color-ink-subtle: #99816A;
+  --color-hairline: #E2D3BC;
+  --color-vermilion: #A4532E;
+  --color-vermilion-dark: #883E1E;
+  --color-foil: #B97D32;
+  --pie-slice-stroke: #FFFDF7;
+  --pie-empty-fill: #E2D3BC;
+  color-scheme: light;
+}
+
+html[data-skin="vintage"] body {
+  background-color: #F4EDE0;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 12% 4%, rgba(226, 186, 134, 0.34) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 44% at 88% 8%, rgba(210, 152, 114, 0.24) 0%, transparent 64%),
+    radial-gradient(ellipse 58% 36% at 50% 88%, rgba(234, 206, 160, 0.28) 0%, transparent 68%),
+    linear-gradient(180deg, #F7F1E5 0%, #EFE6D5 100%);
+  color: #38291E;
+}
+
+html[data-skin="vintage"] header,
+html[data-skin="vintage"] nav[data-testid="mobile-nav-bar"] {
+  background-color: rgba(252, 248, 238, 0.94);
+  border-color: rgba(212, 188, 154, 0.85);
+}
+
+html[data-skin="vintage"] .royal-court-card,
+html[data-skin="vintage"] .album-binder-sheet,
+html[data-skin="vintage"] .album-binder-page,
+html[data-skin="vintage"] .dossier-verso-header-plate {
+  border-color: rgba(206, 174, 132, 0.78);
+  background: linear-gradient(168deg, rgba(255, 253, 247, 0.98) 0%, rgba(250, 243, 230, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 10px 26px -16px rgba(96, 62, 32, 0.22);
+}
+
+html[data-skin="vintage"] .royal-velvet-stage,
+html[data-skin="vintage"] .gallery-card-dark {
+  border-color: rgba(224, 184, 120, 0.56);
+  background-image:
+    radial-gradient(ellipse 68% 52% at 14% 6%, rgba(212, 140, 82, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 48% at 88% 12%, rgba(164, 96, 56, 0.24) 0%, transparent 60%),
+    linear-gradient(160deg, #3B281E 0%, #2A1C15 54%, #1E140F 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 194, 0.18),
+    0 16px 36px -14px rgba(56, 32, 16, 0.56);
+}
+
+html[data-skin="vintage"] .hero-dream-stage {
+  border-color: rgba(206, 166, 118, 0.75);
+  background: linear-gradient(158deg, rgba(255, 252, 244, 0.97) 0%, rgba(247, 239, 224, 0.95) 56%, rgba(244, 231, 210, 0.96) 100%);
+}
+
+html[data-skin="vintage"] .hero-dream-cta {
+  background: linear-gradient(135deg, #B45932 0%, #9A4826 52%, #7D3B22 100%);
+  border-color: rgba(244, 212, 162, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 224, 0.36),
+    0 6px 18px -6px rgba(138, 66, 34, 0.48);
+}
+
+html[data-skin="vintage"] .collectible-card-frame,
+html[data-skin="vintage"] .foil-album-card,
+html[data-skin="vintage"] .hero-collector-card {
+  border-color: rgba(202, 162, 108, 0.8);
+  background: linear-gradient(170deg, #FFFDF8 0%, #FAF3E4 100%);
+}
+
+/* Skin 4: 蓝晒氰版 (Cyanotype Blueprint — Prussian Indigo Darkroom & Silver-Cyan Drafting Grid) */
+html[data-skin="cyanotype"] {
+  --color-canvas: #0B1628;
+  --color-surface: #13233E;
+  --color-surface-muted: #1B3052;
+  --color-ink: #EEF5FF;
+  --color-ink-muted: #AFC6E6;
+  --color-ink-subtle: #7B9AC4;
+  --color-hairline: #28426B;
+  --color-vermilion: #68B2F8;
+  --color-vermilion-dark: #4B96E0;
+  --color-foil: #C8DCF5;
+  --pie-slice-stroke: #13233E;
+  --pie-empty-fill: #243C62;
+  color-scheme: dark;
+}
+
+html[data-skin="cyanotype"] body {
+  background-color: #0B1628;
+  background-image:
+    radial-gradient(rgba(154, 206, 255, 0.16) 0.9px, transparent 0.9px),
+    radial-gradient(ellipse 68% 44% at 14% 6%, rgba(56, 134, 218, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 44% at 86% 10%, rgba(108, 178, 246, 0.18) 0%, transparent 62%),
+    linear-gradient(180deg, #0E1D34 0%, #091222 100%);
+  background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+  color: #EEF5FF;
+}
+
+html[data-skin="cyanotype"] header,
+html[data-skin="cyanotype"] nav[data-testid="mobile-nav-bar"] {
+  background-color: rgba(12, 24, 44, 0.94);
+  border-color: rgba(62, 104, 158, 0.65);
+}
+
+html[data-skin="cyanotype"] .royal-court-card,
+html[data-skin="cyanotype"] .album-binder-sheet,
+html[data-skin="cyanotype"] .album-binder-page,
+html[data-skin="cyanotype"] .dossier-verso-header-plate {
+  border-color: rgba(114, 174, 236, 0.34);
+  background: linear-gradient(168deg, rgba(22, 41, 70, 0.96) 0%, rgba(15, 29, 52, 0.96) 58%, rgba(18, 35, 62, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(196, 224, 255, 0.14),
+    0 16px 36px -16px rgba(3, 8, 20, 0.85);
+}
+
+html[data-skin="cyanotype"] .royal-velvet-stage,
+html[data-skin="cyanotype"] .gallery-card-dark {
+  border-color: rgba(146, 198, 252, 0.44);
+  background-image:
+    radial-gradient(ellipse 68% 54% at 14% 6%, rgba(92, 168, 248, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 52% at 88% 10%, rgba(162, 212, 255, 0.2) 0%, transparent 60%),
+    linear-gradient(160deg, #173054 0%, #102340 52%, #0B1930 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(206, 232, 255, 0.2),
+    0 16px 38px -14px rgba(3, 10, 26, 0.78);
+}
+
+html[data-skin="cyanotype"] .hero-dream-stage {
+  border-color: rgba(132, 188, 246, 0.44);
+  background: linear-gradient(158deg, rgba(22, 43, 74, 0.95) 0%, rgba(14, 29, 54, 0.95) 54%, rgba(19, 39, 68, 0.95) 100%);
+}
+
+html[data-skin="cyanotype"] .hero-dream-cta {
+  background: linear-gradient(135deg, #2D75B8 0%, #245FA0 52%, #1C4B86 100%);
+  border-color: rgba(176, 218, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 240, 255, 0.34),
+    0 6px 18px -6px rgba(24, 88, 162, 0.58);
+}
+
+html[data-skin="cyanotype"] .collectible-card-frame,
+html[data-skin="cyanotype"] .foil-album-card,
+html[data-skin="cyanotype"] .hero-collector-card {
+  border-color: rgba(124, 182, 242, 0.42);
+  background: linear-gradient(170deg, #182F52 0%, #10213C 100%);
+}

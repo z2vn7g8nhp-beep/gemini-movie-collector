@@ -264,7 +264,7 @@ export function buildTimelineGroups(
   };
 }
 
-export type TimelineViewMode = 'collected' | 'watched' | 'tickets' | 'era';
+export type TimelineViewMode = 'collected' | 'watched' | 'calendar' | 'tickets' | 'era';
 
 export interface WatchedTimelineEvent {
   eventId: string;

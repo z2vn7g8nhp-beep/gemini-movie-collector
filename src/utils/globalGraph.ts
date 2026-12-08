@@ -8,6 +8,7 @@ import {
   type InferredFilmographyEdge,
 } from './filmographyInference';
 import { isThematicTag } from './medals';
+import { getRelationBondLabel } from './richArchive';
 
 export type RelationStrengthTier = 1 | 2 | 3;
 export type NodeIntensityTier = 0 | 1 | 2 | 3;
@@ -759,6 +760,16 @@ export function describeRelationBetween(
       shortLabel: tag ? `#${Array.from(tag).slice(0, 4).join('')}` : '共签',
       description: tag ? `共享主题标签「${tag}」` : '共享主题标签',
       sharedTags: tag && !sharedTags.includes(tag) ? [tag, ...sharedTags] : sharedTags,
+    };
+  }
+
+  const customBond = getRelationBondLabel(from, to);
+  if (customBond) {
+    const chars = Array.from(customBond);
+    return {
+      shortLabel: chars.length > 6 ? `${chars.slice(0, 5).join('')}…` : customBond,
+      description: `羁绊称谓「${customBond}」`,
+      sharedTags,
     };
   }
 

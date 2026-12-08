@@ -34,9 +34,17 @@ export function serializeClearablePatch(
       }
     }
   }
-  if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
-    if (patch.progress === undefined || patch.progress === null) {
-      payload.progress = null;
+  for (const objField of [
+    'progress',
+    'soundtrack',
+    'dimensionRatings',
+    'stillGallery',
+    'relationLabels',
+  ] as const) {
+    if (Object.prototype.hasOwnProperty.call(patch, objField)) {
+      if (patch[objField] === undefined || patch[objField] === null) {
+        payload[objField] = null;
+      }
     }
   }
   return payload;
@@ -69,10 +77,18 @@ export function applyItemPatch(
     }
   }
 
-  if (Object.prototype.hasOwnProperty.call(patch, 'progress')) {
-    const rawProgress = (patch as Record<string, unknown>).progress;
-    if (rawProgress === null || rawProgress === undefined) {
-      delete next.progress;
+  for (const objField of [
+    'progress',
+    'soundtrack',
+    'dimensionRatings',
+    'stillGallery',
+    'relationLabels',
+  ] as const) {
+    if (Object.prototype.hasOwnProperty.call(patch, objField)) {
+      const rawObj = (patch as Record<string, unknown>)[objField];
+      if (rawObj === null || rawObj === undefined) {
+        delete next[objField];
+      }
     }
   }
 
